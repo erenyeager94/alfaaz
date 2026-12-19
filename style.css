@@ -456,6 +456,9 @@ footer span {
   overflow-wrap: anywhere;
   text-shadow: 0 2px 12px #000c;
 }
+.reader-category {
+  display: none !important;
+}
 
 .reader-author {
   margin-top: 30px;
