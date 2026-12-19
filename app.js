@@ -152,8 +152,8 @@ function parseShayari(text) {
 
   const end = /(?:!{3,}|[.…]{2,}!{2,})\s*$/;
 
-  const strip = s =>
-    s.replace(/[.!…\s]+$/, "");
+  // const strip = s =>
+  //   s.replace(/[.!…\s]+$/, "");
 
   const lines = text
     .replace(/[\u200b-\u200d\ufeff]/g, "")
@@ -172,7 +172,7 @@ function parseShayari(text) {
     }
 
     if (end.test(line)) {
-      buf.push(strip(line));
+      buf.push(line);
 
       const poem = buf.filter(Boolean).join("\n");
 

@@ -451,10 +451,16 @@ footer span {
 
 .reader-poem {
   color: #fff;
-  font: 500 clamp(19px, 3vw, 28px)/2.1 "Noto Serif Devanagari", serif;
+
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: clamp(25px, 3.5vw, 36px);
+  font-weight: 500;
+
+  line-height: 2.15;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 12px #000c;
+
+  text-shadow: 0 3px 14px rgba(0,0,0,.9);
 }
 .reader-category {
   display: none !important;
@@ -510,9 +516,11 @@ footer span {
 /* MOBILE */
 
 @media(max-width: 650px) {
-  .head {
-    padding-top: 20px;
+  .reader-poem {
+    font-size: 25px;
+    line-height: 2.1;
   }
+}
 
   .head h1 {
     font-size: 36px;
@@ -563,7 +571,7 @@ footer span {
     width: 38px;
     height: 38px;
   }
-}
+
 
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after {
