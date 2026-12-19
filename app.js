@@ -1,159 +1,170 @@
 
-const $ = id => document.getElementById(id);
+"use strict";
 
-const el = (tag, cls, content) => {
-  const node = document.createElement(tag);
-  if (cls) node.className = cls;
-  if (content != null) node.textContent = content;
-  return node;
-};
+// =============================================
+// ALFAAZ — MAIN CONFIGURATION
+// =============================================
 
-// ==========================================
-// 1. WEBSITE SETTINGS
-// ==========================================
-
-const PAGE = 24;
-
-// Total images in images folder
+// Images ki total quantity yahan set karo.
 const IMAGE_COUNT = 13;
 
+// Image naming: img (1).jpg, img (2).jpg ...
 const IMAGES = Array.from(
   { length: IMAGE_COUNT },
   (_, i) => `images/img%20(${i + 1}).jpg`
 );
 
-const CATS = [
-  { k: "attitude", n: "Attitude", f: "data/attitude.txt" },
-  { k: "love", n: "Love", f: "data/love.txt" },
-  { k: "heart", n: "Heart Touching", f: "data/heart.txt" },
-  { k: "sad", n: "Sad · Bewafa", f: "data/sad.txt" },
-  { k: "classic", n: "Mashhoor Shayar", f: "data/shayaris.json" }
-];
+const PAGE_SIZE = 12;
 
-const NAME = Object.fromEntries(
-  CATS.map(c => [c.k, c.n])
-);
-
-// ==========================================
-// 2. RANDOM COLOUR COLLECTION
-// ==========================================
-
-const THEMES = [
+// Shayari categories
+const CATEGORIES = [
   {
-    name: "Rose Dream",
-    accent: "#ffc4df",
-    overlay: "rgba(57, 18, 45, .43)"
+    key: "all",
+    name: "All",
+    file: null,
+    icon: "✧",
+    color: "#d8a9c8"
   },
   {
-    name: "Lavender Sky",
-    accent: "#d7c5ff",
-    overlay: "rgba(34, 22, 66, .43)"
+    key: "attitude",
+    name: "Attitude",
+    file: "data/attitude.txt",
+    icon: "✦",
+    color: "#e9bd91"
   },
   {
-    name: "Peach Glow",
-    accent: "#ffd2b4",
-    overlay: "rgba(75, 36, 22, .42)"
+    key: "love",
+    name: "Love",
+    file: "data/love.txt",
+    icon: "♡",
+    color: "#f0a8c7"
   },
   {
-    name: "Ocean Blue",
-    accent: "#b9e5ff",
-    overlay: "rgba(13, 35, 58, .46)"
+    key: "heart",
+    name: "Heart Touching",
+    file: "data/heart.txt",
+    icon: "☾",
+    color: "#9fcde8"
   },
   {
-    name: "Mint Dreams",
-    accent: "#c3f4dc",
-    overlay: "rgba(17, 47, 40, .43)"
+    key: "sad",
+    name: "Sad · Bewafa",
+    file: "data/sad.txt",
+    icon: "❀",
+    color: "#bba3e8"
   },
   {
-    name: "Cherry Night",
-    accent: "#ffb6c8",
-    overlay: "rgba(65, 16, 32, .48)"
-  },
-  {
-    name: "Golden Hour",
-    accent: "#ffe2a8",
-    overlay: "rgba(69, 44, 17, .43)"
-  },
-  {
-    name: "Moonlight",
-    accent: "#dce0ff",
-    overlay: "rgba(24, 27, 55, .46)"
-  },
-  {
-    name: "Lilac Love",
-    accent: "#edc7ff",
-    overlay: "rgba(55, 25, 66, .43)"
-  },
-  {
-    name: "Sage Garden",
-    accent: "#d4e9bd",
-    overlay: "rgba(34, 46, 26, .44)"
+    key: "classic",
+    name: "Mashhoor Shayar",
+    file: "data/shayaris.json",
+    icon: "❝",
+    color: "#d5b47e"
   }
 ];
 
-let all = [];
-let cat = "all";
-let shown = PAGE;
+const CATEGORY_MAP = Object.fromEntries(
+  CATEGORIES.map(c => [c.key, c])
+);
+
+// Random reader themes
+const THEMES = [
+  { accent: "#ffc8e4", overlay: "rgba(47,17,40,.43)" },
+  { accent: "#d5c5ff", overlay: "rgba(30,21,59,.44)" },
+  { accent: "#ffdab5", overlay: "rgba(64,34,19,.43)" },
+  { accent: "#bce6ff", overlay: "rgba(15,37,59,.45)" },
+  { accent: "#c6f0d8", overlay: "rgba(17,43,34,.44)" },
+  { accent: "#ffc2cb", overlay: "rgba(62,15,32,.46)" },
+  { accent: "#ffe4a9", overlay: "rgba(63,44,17,.43)" },
+  { accent: "#e0d9ff", overlay: "rgba(25,24,55,.46)" },
+  { accent: "#efc5ff", overlay: "rgba(52,24,65,.44)" },
+  { accent: "#d6e9c0", overlay: "rgba(29,44,27,.45)" }
+];
+
+// =============================================
+// APP STATE
+// =============================================
+
+const $ = id => document.getElementById(id);
+
+let allShayaris = [];
+let visibleCount = PAGE_SIZE;
+
+let activeCategory = "all";
+let searchQuery = "";
+let sortMode = "random";
 
 let currentShayari = null;
 let currentImage = "";
-let currentTheme = THEMES[0];
+let currentTheme = null;
 
-let previousImage = "";
-let previousTheme = -1;
+let lastImage = "";
+let lastThemeIndex = -1;
 
-// ==========================================
-// 3. RANDOM IMAGE
-// ==========================================
+let toastTimer;
 
-function randomImage() {
+// =============================================
+// UTILITIES
+// =============================================
+
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function getRandomImage() {
   if (!IMAGES.length) return "";
 
-  let image;
+  let image = randomItem(IMAGES);
 
-  if (IMAGES.length === 1) return IMAGES[0];
+  if (IMAGES.length > 1) {
+    while (image === lastImage) {
+      image = randomItem(IMAGES);
+    }
+  }
 
-  do {
-    image = IMAGES[
-      Math.floor(Math.random() * IMAGES.length)
-    ];
-  } while (image === previousImage);
-
-  previousImage = image;
-
+  lastImage = image;
   return image;
 }
 
-// ==========================================
-// 4. RANDOM THEME
-// ==========================================
+function getRandomTheme() {
+  let index = Math.floor(Math.random() * THEMES.length);
 
-function randomTheme() {
-  let index;
+  if (THEMES.length > 1) {
+    while (index === lastThemeIndex) {
+      index = Math.floor(Math.random() * THEMES.length);
+    }
+  }
 
-  if (THEMES.length === 1) return THEMES[0];
-
-  do {
-    index = Math.floor(Math.random() * THEMES.length);
-  } while (index === previousTheme);
-
-  previousTheme = index;
+  lastThemeIndex = index;
 
   return THEMES[index];
 }
 
-// ==========================================
-// 5. SHAYARI PARSER
-// ==========================================
+function showToast(message) {
+  const toast = $("toast");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2000);
+}
+
+// =============================================
+// SHAYARI TEXT PARSER
+// =============================================
+
+// IMPORTANT:
+// Original ending punctuation bilkul preserve hota hai.
+// Example: ......!!! remains ......!!!
 
 function parseShayari(text) {
-  const out = [];
-  let buf = [];
+  const result = [];
+  let buffer = [];
 
-  const end = /(?:!{3,}|[.…]{2,}!{2,})\s*$/;
-
-  // const strip = s =>
-  //   s.replace(/[.!…\s]+$/, "");
+  const ending = /(?:!{3,}|[.…]{2,}!{2,})\s*$/;
 
   const lines = text
     .replace(/[\u200b-\u200d\ufeff]/g, "")
@@ -164,6 +175,7 @@ function parseShayari(text) {
 
     if (!line) continue;
 
+    // Heading skip
     if (
       !/[\u0900-\u097F]/.test(line) &&
       /shayari|messages collection/i.test(line)
@@ -171,93 +183,49 @@ function parseShayari(text) {
       continue;
     }
 
-    if (end.test(line)) {
-      buf.push(line);
+    buffer.push(line);
 
-      const poem = buf.filter(Boolean).join("\n");
-
-      if (poem) out.push(poem);
-
-      buf = [];
-    } else {
-      buf.push(line);
+    if (ending.test(line)) {
+      result.push(buffer.join("\n"));
+      buffer = [];
     }
   }
 
-  if (buf.length) {
-    out.push(buf.join("\n"));
+  // Last poem, even if it has no ending marker
+  if (buffer.length) {
+    result.push(buffer.join("\n"));
   }
 
-  return out.filter(Boolean);
+  return result.filter(Boolean);
 }
 
-// ==========================================
-// 6. TOAST
-// ==========================================
+// =============================================
+// LOAD DATA FILES
+// =============================================
 
-let toastTimer;
+async function loadShayaris() {
+  $("count").textContent = "Loading poems...";
 
-function toast(message) {
-  const t = $("toast");
+  const requests = CATEGORIES
+    .filter(c => c.file)
+    .map(async category => {
 
-  t.textContent = message;
-  t.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    t.classList.remove("show");
-  }, 2000);
-}
-
-// ==========================================
-// 7. COPY SHAYARI
-// ==========================================
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const input = document.createElement("textarea");
-
-    input.value = text;
-    document.body.appendChild(input);
-
-    input.select();
-    document.execCommand("copy");
-
-    input.remove();
-  }
-
-  toast("♡ Shayari copied!");
-}
-
-// ==========================================
-// 8. LOAD ALL SHAYARIS
-// ==========================================
-
-async function load() {
-  $("count").textContent = "Loading...";
-
-  const results = await Promise.all(
-    CATS.map(async c => {
       try {
-        const response = await fetch(c.f);
+        const response = await fetch(category.file);
 
         if (!response.ok) {
-          console.warn("File not found:", c.f);
-          return [];
+          throw new Error(`Cannot load ${category.file}`);
         }
 
-        if (c.f.endsWith(".json")) {
+        if (category.file.endsWith(".json")) {
           const data = await response.json();
 
           return data
-            .filter(s => s.poem)
-            .map(s => ({
-              poem: s.poem,
-              author: s.author || "",
-              cat: c.k
+            .filter(item => item.poem)
+            .map(item => ({
+              poem: item.poem,
+              author: item.author || "",
+              category: category.key
             }));
         }
 
@@ -266,24 +234,25 @@ async function load() {
         return parseShayari(text).map(poem => ({
           poem,
           author: "",
-          cat: c.k
+          category: category.key
         }));
 
       } catch (error) {
-        console.error("Loading error:", c.f, error);
+        console.error(error);
         return [];
       }
-    })
-  );
+    });
 
-  all = results.flat();
+  const results = await Promise.all(requests);
 
-  // Remove duplicate poems
+  allShayaris = results.flat();
+
+  // Duplicate removal
 
   const seen = new Set();
 
-  all = all.filter(s => {
-    const key = s.poem.replace(/\s+/g, "");
+  allShayaris = allShayaris.filter(item => {
+    const key = item.poem.replace(/\s+/g, "");
 
     if (seen.has(key)) return false;
 
@@ -291,153 +260,209 @@ async function load() {
     return true;
   });
 
-  // Shuffle poems
-
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [all[i], all[j]] = [all[j], all[i]];
-  }
-
-  render();
+  renderEverything();
 }
 
-// ==========================================
-// 9. CATEGORY FILTERS
-// ==========================================
+// =============================================
+// CATEGORY DESIGN
+// =============================================
 
-function renderChips() {
+function renderCategories() {
   const container = $("chips");
 
   container.replaceChildren();
 
-  function makeChip(key, name, count) {
-    const button = el(
-      "button",
-      "chip" + (cat === key ? " on" : ""),
-      name
-    );
+  CATEGORIES.forEach(category => {
+    const count = category.key === "all"
+      ? allShayaris.length
+      : allShayaris.filter(
+          s => s.category === category.key
+        ).length;
 
-    button.append(el("small", "", count));
+    if (category.key !== "all" && count === 0) return;
+
+    const button = document.createElement("button");
+
+    button.className =
+      "category-card" +
+      (activeCategory === category.key ? " active" : "");
+
+    button.style.setProperty("--cat-color", category.color);
+
+    const icon = document.createElement("span");
+    icon.className = "category-icon";
+    icon.textContent = category.icon;
+
+    const name = document.createElement("span");
+    name.className = "category-name";
+    name.textContent = category.name;
+
+    const total = document.createElement("span");
+    total.className = "category-count";
+    total.textContent = `${count} Shayari`;
+
+    button.append(icon, name, total);
 
     button.onclick = () => {
-      cat = key;
-      shown = PAGE;
+      activeCategory = category.key;
+      visibleCount = PAGE_SIZE;
 
-      render();
+      renderEverything();
 
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+      $("collection").scrollIntoView?.({
+        behavior: "smooth",
+        block: "start"
       });
     };
 
     container.append(button);
-  }
-
-  makeChip("all", "Sabhi", all.length);
-
-  CATS.forEach(c => {
-    const count = all.filter(s => s.cat === c.k).length;
-
-    if (count) {
-      makeChip(c.k, c.n, count);
-    }
   });
+
+  $("totalCount").textContent =
+    `${allShayaris.length} poems`;
 }
 
-// ==========================================
-// 10. SHAYARI CARDS
-// ==========================================
+// =============================================
+// SEARCH
+// =============================================
 
-function render() {
-  renderChips();
+function getFilteredShayaris() {
+  let list = allShayaris.filter(item => {
 
-  const list = all.filter(
-    s => cat === "all" || s.cat === cat
-  );
+    const categoryMatch =
+      activeCategory === "all" ||
+      item.category === activeCategory;
 
-  $("count").textContent = `${list.length} Shayari`;
+    const searchMatch =
+      !searchQuery ||
+      item.poem.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.author.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return categoryMatch && searchMatch;
+  });
+
+  if (sortMode === "random") {
+    list = [...list];
+
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  return list;
+}
+
+// =============================================
+// POEM CARD
+// =============================================
+
+function createPoemCard(item, index) {
+  const card = document.createElement("article");
+  card.className = "poem-card";
+
+  const top = document.createElement("div");
+  top.className = "poem-top";
+
+  const number = document.createElement("span");
+  number.className = "poem-index";
+  number.textContent = `NO. ${String(index + 1).padStart(3, "0")}`;
+
+  const category = document.createElement("span");
+  category.className = "poem-category";
+  category.textContent =
+    CATEGORY_MAP[item.category]?.name || "Shayari";
+
+  top.append(number, category);
+
+  const poem = document.createElement("div");
+  poem.className = "poem-text";
+  poem.textContent = item.poem;
+
+  card.append(top, poem);
+
+  if (item.author) {
+    const author = document.createElement("div");
+    author.className = "poem-author";
+    author.textContent = "— " + item.author;
+    card.append(author);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "poem-actions";
+
+  const view = document.createElement("button");
+  view.className = "view-btn";
+  view.textContent = "◉ View";
+  view.onclick = () => openReader(item);
+
+  const copy = document.createElement("button");
+  copy.textContent = "▣ Copy";
+  copy.onclick = () => copyShayari(item);
+
+  const download = document.createElement("button");
+  download.textContent = "↓ Download";
+  download.onclick = () => downloadPoster(item);
+
+  actions.append(view, copy, download);
+
+  card.append(actions);
+
+  return card;
+}
+
+// =============================================
+// RENDER COLLECTION
+// =============================================
+
+function renderCollection() {
+  const list = getFilteredShayaris();
 
   const feed = $("feed");
-
   feed.replaceChildren();
 
+  $("count").textContent =
+    `${list.length} Shayari`;
+
+  const active = CATEGORY_MAP[activeCategory];
+
+  $("collectionTitle").textContent =
+    activeCategory === "all"
+      ? "All the words."
+      : active.name + ".";
+
   if (!list.length) {
-    feed.append(
-      el("div", "empty", "Abhi koi Shayari nahi mili.")
-    );
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent =
+      "No Shayari found. Try another search or category.";
+
+    feed.append(empty);
 
     $("more").hidden = true;
-
     return;
   }
 
-  list.slice(0, shown).forEach(s => {
-    const card = el("article", "card");
-
-    card.append(
-      el("span", "tag", NAME[s.cat] || "Shayari")
-    );
-
-    card.append(
-      el("div", "p", s.poem)
-    );
-
-    if (s.author) {
-      card.append(el("div", "a", s.author));
-    }
-
-    const actions = el("div", "card-actions");
-
-    const view = el("button", "view-btn", "◉ View");
-
-    view.onclick = () => openShayari(s);
-
-    const copy = el("button", "download-card", "▣ Copy");
-
-    copy.onclick = () => {
-      copyText(
-        s.poem +
-        (s.author ? "\n\n— " + s.author : "")
-      );
-    };
-
-    const download = el(
-      "button",
-      "download-card",
-      "↓ Download"
-    );
-
-    download.onclick = () => downloadShayari(s);
-
-    actions.append(view, copy, download);
-
-    card.append(actions);
-
-    feed.append(card);
+  list.slice(0, visibleCount).forEach((item, index) => {
+    feed.append(createPoemCard(item, index));
   });
 
-  $("more").hidden = list.length <= shown;
+  $("more").hidden = list.length <= visibleCount;
 }
 
-// ==========================================
-// 11. OPEN FULL SCREEN READER
-// ==========================================
+// =============================================
+// FULL SCREEN READER
+// =============================================
 
-function openShayari(shayari) {
-  currentShayari = shayari;
+function openReader(item) {
+  currentShayari = item;
+  currentImage = getRandomImage();
+  currentTheme = getRandomTheme();
 
-  currentImage = randomImage();
-  currentTheme = randomTheme();
-
-  $("readerPoem").textContent = shayari.poem;
+  $("readerPoem").textContent = item.poem;
 
   $("readerAuthor").textContent =
-    shayari.author ? "— " + shayari.author : "";
-
-  $("readerCategory").textContent =
-    NAME[shayari.cat] || "SHAYARI";
+    item.author ? "— " + item.author : "";
 
   $("readerBg").style.backgroundImage =
     `url("${currentImage}")`;
@@ -450,17 +475,11 @@ function openShayari(shayari) {
     currentTheme.accent
   );
 
-  const modal = $("viewModal");
-
-  modal.classList.add("show");
-  modal.setAttribute("aria-hidden", "false");
+  $("viewModal").classList.add("show");
+  $("viewModal").setAttribute("aria-hidden", "false");
 
   document.body.style.overflow = "hidden";
 }
-
-// ==========================================
-// 12. CLOSE READER
-// ==========================================
 
 function closeReader() {
   $("viewModal").classList.remove("show");
@@ -472,77 +491,88 @@ function closeReader() {
 
 $("closeModal").onclick = closeReader;
 
-$("modalBackdrop").onclick = closeReader;
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
+$("viewModal").addEventListener("click", event => {
+  if (event.target === $("viewModal")) {
     closeReader();
   }
 });
 
-// ==========================================
-// 13. DRAW TEXT ON CANVAS
-// ==========================================
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeReader();
+  }
+});
 
-function wrapText(ctx, text, maxWidth) {
-  const result = [];
+// =============================================
+// COPY SHAYARI
+// =============================================
+
+async function copyShayari(item) {
+  const text = item.poem +
+    (item.author ? "\n\n— " + item.author : "");
+
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    document.body.append(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+  }
+
+  showToast("♡ Copied successfully!");
+}
+
+// =============================================
+// CANVAS TEXT WRAPPING
+// =============================================
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
 
   text.split("\n").forEach(paragraph => {
-    const words = paragraph.split(/\s+/);
     let line = "";
 
-    words.forEach(word => {
+    for (const word of paragraph.split(/\s+/)) {
       const test = line ? line + " " + word : word;
 
-      if (
-        ctx.measureText(test).width > maxWidth &&
-        line
-      ) {
-        result.push(line);
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
         line = word;
       } else {
         line = test;
       }
-    });
+    }
 
-    result.push(line);
+    lines.push(line);
   });
 
-  return result;
+  return lines;
 }
 
-// ==========================================
-// 14. DOWNLOAD SHAYARI AS JPG
-// ==========================================
+// =============================================
+// DOWNLOAD POSTER
+// =============================================
 
-async function downloadShayari(shayari) {
-  const poem = shayari.poem;
-
-  // Reader se download karne par wahi image/theme use hogi.
-  // Card se download karne par nayi random image/theme milegi.
-
-  const isCurrent =
-    currentShayari === shayari &&
+async function downloadPoster(item) {
+  const isOpen =
+    currentShayari === item &&
     $("viewModal").classList.contains("show");
 
-  const imagePath = isCurrent ? currentImage : randomImage();
+  const imagePath = isOpen
+    ? currentImage
+    : getRandomImage();
 
-  const theme = isCurrent ? currentTheme : randomTheme();
+  const theme = isOpen
+    ? currentTheme
+    : getRandomTheme();
 
   try {
-    toast("Preparing your Shayari...");
+    showToast("Creating your poetry poster...");
 
-    await document.fonts.load('40px "Noto Serif Devanagari"');
     await document.fonts.ready;
-
-    const image = new Image();
-
-    image.src = imagePath;
-
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = reject;
-    });
 
     const canvas = document.createElement("canvas");
 
@@ -555,168 +585,218 @@ async function downloadShayari(shayari) {
     const H = canvas.height;
 
     // Background image
+    const image = new Image();
+    image.src = imagePath;
 
-    const scale = Math.max(
-      W / image.width,
-      H / image.height
-    );
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+      });
 
-    const iw = image.width * scale;
-    const ih = image.height * scale;
+      const scale = Math.max(
+        W / image.width,
+        H / image.height
+      );
 
-    ctx.drawImage(
-      image,
-      (W - iw) / 2,
-      (H - ih) / 2,
-      iw,
-      ih
-    );
+      const iw = image.width * scale;
+      const ih = image.height * scale;
 
-    // Same theme overlay as reader
+      ctx.drawImage(
+        image,
+        (W - iw) / 2,
+        (H - ih) / 2,
+        iw,
+        ih
+      );
+    } catch {
+      // Image unavailable: use a fallback background
+      const gradient = ctx.createLinearGradient(0, 0, W, H);
+      gradient.addColorStop(0, "#30203b");
+      gradient.addColorStop(1, "#121923");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+    }
 
+    // Theme overlay
     ctx.fillStyle = theme.overlay;
     ctx.fillRect(0, 0, W, H);
 
-    // Soft dark gradient for readable text
-
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-
-    gradient.addColorStop(0, "rgba(10,8,17,.12)");
-    gradient.addColorStop(.5, "rgba(10,8,17,.12)");
-    gradient.addColorStop(1, "rgba(10,8,17,.38)");
-
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, W, H);
-
-    // Minimal border
-
-    ctx.strokeStyle = theme.accent + "90";
+    // Elegant border
+    ctx.strokeStyle = theme.accent + "99";
     ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, W - 76, H - 76);
 
-    ctx.strokeRect(35, 35, W - 70, H - 70);
-
-    // Category
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = theme.accent;
-    ctx.font = "bold 23px Inter";
-
-    ctx.fillText(
-      (NAME[shayari.cat] || "SHAYARI").toUpperCase(),
-      W / 2,
-      250
-    );
-
-    // Calculate poem lines
-
-    let fontSize = 43;
-    let lineHeight = 85;
+    // Poem text
+    let fontSize = 46;
+    let lineHeight;
     let lines = [];
 
     while (fontSize >= 24) {
-      ctx.font = `${fontSize}px "Noto Serif Devanagari", serif`;
+      ctx.font =
+        `${fontSize}px "Noto Serif Devanagari", serif`;
 
-      lines = wrapText(ctx, poem, 880);
+      lines = wrapCanvasText(ctx, item.poem, 880);
 
-      lineHeight = fontSize * 2.0;
+      lineHeight = fontSize * 2.05;
 
-      if (lines.length * lineHeight <= 790) break;
+      if (lines.length * lineHeight <= 850) break;
 
       fontSize -= 2;
     }
 
-    // Centre poem
-
     const poemHeight = lines.length * lineHeight;
-
-    const authorSpace = shayari.author ? 100 : 0;
+    const authorHeight = item.author ? 90 : 0;
 
     const startY =
-      (H - poemHeight - authorSpace) / 2 + 50;
+      (H - poemHeight - authorHeight) / 2 + 35;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.font =
+      `${fontSize}px "Noto Serif Devanagari", serif`;
 
-    ctx.font = `${fontSize}px "Noto Serif Devanagari", serif`;
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = "#000000";
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 14;
 
-    lines.forEach((line, index) => {
+    lines.forEach((line, i) => {
       ctx.fillText(
         line,
         W / 2,
-        startY + index * lineHeight,
-        900
+        startY + i * lineHeight,
+        920
       );
     });
 
     ctx.shadowBlur = 0;
 
     // Author
-
-    if (shayari.author) {
+    if (item.author) {
       ctx.fillStyle = theme.accent;
       ctx.font = "italic 29px Georgia";
 
       ctx.fillText(
-        "— " + shayari.author,
+        "— " + item.author,
         W / 2,
-        startY + poemHeight + 55
+        startY + poemHeight + 50
       );
     }
 
-    // Download exact poster design
-
+    // Download JPG
     const link = document.createElement("a");
 
     link.download = "Alfaaz-Shayari.jpg";
-
     link.href = canvas.toDataURL("image/jpeg", 0.96);
 
-    document.body.appendChild(link);
-
+    document.body.append(link);
     link.click();
-
     link.remove();
 
-    toast("♡ Your Shayari is ready!");
+    showToast("♡ Poster downloaded!");
 
   } catch (error) {
-    console.error("Download error:", error);
-
-    toast("Download failed. Please check your image.");
+    console.error("Poster error:", error);
+    showToast("Download nahi ho paya. Please try again.");
   }
 }
 
-// ==========================================
-// 15. DARK / LIGHT MODE
-// ==========================================
+// =============================================
+// SURPRISE ME
+// =============================================
 
-function setTheme(theme) {
-  document.body.dataset.theme = theme;
+$("randomBtn").onclick = () => {
+  if (!allShayaris.length) {
+    showToast("No Shayari available yet.");
+    return;
+  }
+
+  const item = randomItem(allShayaris);
+
+  openReader(item);
+};
+
+// =============================================
+// SEARCH EVENTS
+// =============================================
+
+$("searchInput").addEventListener("input", event => {
+  searchQuery = event.target.value.trim();
+  visibleCount = PAGE_SIZE;
+  renderCollection();
+});
+
+$("clearSearch").onclick = () => {
+  $("searchInput").value = "";
+  searchQuery = "";
+  visibleCount = PAGE_SIZE;
+  renderCollection();
+  $("searchInput").focus();
+};
+
+// =============================================
+// SORT EVENTS
+// =============================================
+
+$("sortSelect").onchange = event => {
+  sortMode = event.target.value;
+  visibleCount = PAGE_SIZE;
+  renderCollection();
+};
+
+// =============================================
+// LOAD MORE
+// =============================================
+
+$("more").onclick = () => {
+  visibleCount += PAGE_SIZE;
+  renderCollection();
+};
+
+// =============================================
+// DARK / LIGHT MODE
+// =============================================
+
+function setTheme(mode) {
+  document.body.classList.toggle("light", mode === "light");
 
   $("themeBtn").textContent =
-    theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    mode === "light" ? "☾" : "☼";
+
+  $("themeBtn").setAttribute(
+    "aria-label",
+    mode === "light" ? "Switch to dark mode" : "Switch to light mode"
+  );
+
+  try {
+    localStorage.setItem("alfaaz-theme", mode);
+  } catch {}
 }
 
 $("themeBtn").onclick = () => {
-  const current = document.body.dataset.theme;
+  const isLight = document.body.classList.contains("light");
 
-  setTheme(current === "dark" ? "light" : "dark");
+  setTheme(isLight ? "dark" : "light");
 };
 
-// ==========================================
-// 16. LOAD MORE
-// ==========================================
+// =============================================
+// RENDER EVERYTHING
+// =============================================
 
-$("more").onclick = () => {
-  shown += PAGE;
-  render();
-};
+function renderEverything() {
+  renderCategories();
+  renderCollection();
+}
 
-// ==========================================
-// 17. START
-// ==========================================
+// =============================================
+// START WEBSITE
+// =============================================
 
-load();
+try {
+  const savedTheme = localStorage.getItem("alfaaz-theme");
+  setTheme(savedTheme === "light" ? "light" : "dark");
+} catch {
+  setTheme("dark");
+}
+
+loadShayaris();
