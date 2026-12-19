@@ -22,9 +22,10 @@ jobs:
           script: |
             const fs = require('fs');
             const issue = context.payload.issue;
-            const [head, ...rest] = (issue.body || '').replace(/\r\n/g, '\n').split('\n---\n');
+            const m = (issue.body || '').replace(/\r\n/g, '\n').match(/^([\s\S]*?)\n\s*---\s*\n([\s\S]*)$/);
+            const head = m ? m[1] : '';
             const author = ((head.match(/^Author:(.*)$/m) || [])[1] || '').trim() || 'Anonymous';
-            const poem = rest.join('\n---\n').trim().slice(0, 1500);
+            const poem = (m ? m[2] : '').trim().slice(0, 1500);
             if (!poem) { core.setFailed('Empty poem'); return; }
             const file = 'data/shayaris.json';
             const data = JSON.parse(fs.readFileSync(file, 'utf8'));

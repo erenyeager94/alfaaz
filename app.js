@@ -48,7 +48,7 @@ $("publish").onclick = () => {
   if (!poem) { toast("Pehle shayari likho!"); $("poem").focus(); return; }
   const author = $("author").value.trim() || "Anonymous";
   const title = "[Shayari] " + author;
-  const body = `Author: ${author}\n---\n${poem}`;
+  const body = `Author: ${author}\n\n---\n\n${poem}`;
   window.open(`https://github.com/${CONFIG.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
   $("poem").value = ""; $("author").value = ""; livePreview(); show("read");
   toast("GitHub par 'Submit new issue' dabao ✓");
