@@ -4,42 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fff6f8">
-<meta name="description" content="Alfaaz — shayari padho aur apni shayari likho.">
+<meta name="description" content="Alfaaz — attitude, love, heart touching aur sad shayari ka collection.">
 <title>Alfaaz — Shayari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
-
 <header class="head">
-  <div class="logo">A</div>
+  <div class="logo">अ</div>
   <h1>Alfaaz</h1>
   <p>Har alfaaz mein ek kahani</p>
 </header>
-
-<nav class="tabs" id="tabs">
-  <button class="tab on" data-view="read">📖 Shayari</button>
-  <button class="tab" data-view="write">✎ Likho</button>
-</nav>
-
+<nav class="chips" id="chips" aria-label="Category"></nav>
 <main class="wrap">
-  <section id="read" class="view on">
-    <div class="feed" id="feed"></div>
-  </section>
-
-  <section id="write" class="view">
-    <div class="box">
-      <h2>Apni shayari likho</h2>
-      <label for="poem">Shayari</label>
-      <textarea id="poem" maxlength="1500" placeholder="Apne dil ke alfaaz yahan likho…"></textarea>
-      <div class="hint"><span>Har line waise hi dikhegi</span><span id="chars">0 / 1500</span></div>
-      <label for="author">Aapka naam</label>
-      <input id="author" maxlength="45" placeholder="Jaise: Eren">
-      <div class="preview" id="preview"></div>
-      <button class="btn main" id="publish">Publish ↗</button>
-      <p class="note">Publish dabane par GitHub khulega (account chahiye). Review ke baad shayari site par aa jayegi.</p>
-    </div>
-  </section>
+  <div class="count" id="count"></div>
+  <section class="feed" id="feed"></section>
+  <button class="more" id="more" hidden>Aur dikhao ↓</button>
+  <footer>Alfaaz · Made with ♡ for your words</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
