@@ -1,0 +1,130 @@
+[
+  {
+    "id": "seed-1",
+    "category": "ishq",
+    "title": "Subah",
+    "author": "Alfaaz",
+    "poem": "Tere naam se hi meri subah mehakti hai,\nwarna raat bhar toh bas yaadein jagti hain.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-2",
+    "category": "ishq",
+    "title": "Kiraya",
+    "author": "Alfaaz",
+    "poem": "Teri aankhon mein ghar banana chahta hoon,\nkiraya bas ek muskurahat ka rakh dena.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-3",
+    "category": "ishq",
+    "title": "Khamoshi",
+    "author": "Alfaaz",
+    "poem": "Mohabbat shor nahi karti,\nbas khamoshi mein tera naam sunati hai.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-4",
+    "category": "ishq",
+    "title": "Dua",
+    "author": "Alfaaz",
+    "poem": "Meri har dua mein ek hi naam hai,\nusse maangne ke baad kuch aur maangna baaki nahi.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-5",
+    "category": "judai",
+    "title": "Ghar",
+    "author": "Alfaaz",
+    "poem": "Tum gaye toh ghar wahi raha,\nbas usmein rehne wala main nahi raha.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-6",
+    "category": "judai",
+    "title": "Aadat",
+    "author": "Alfaaz",
+    "poem": "Tujhe bhulane ki koshish mein itna yaad kiya,\nki bhoolna bhi ek aadat ban gayi.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-7",
+    "category": "judai",
+    "title": "Paas hokar",
+    "author": "Alfaaz",
+    "poem": "Khone ka dard tab samajh aaya,\njab paas hote hue bhi tum paraye lage.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-8",
+    "category": "judai",
+    "title": "Alvida",
+    "author": "Alfaaz",
+    "poem": "Tune alvida kaha aur main muskura diya,\nrote hue dil ko bas ek jhooth se bahla diya.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-9",
+    "category": "dard",
+    "title": "Zakhm",
+    "author": "Alfaaz",
+    "poem": "Log kehte hain waqt har zakhm bhar deta hai,\nkoi unse poochhe jinka koi chehra bhoola nahi jaata.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-10",
+    "category": "dard",
+    "title": "Tasveer",
+    "author": "Alfaaz",
+    "poem": "Teri tasveer se roz do baatein karta hoon,\njawab nahi aata, par aadat nahi jaati.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-11",
+    "category": "dard",
+    "title": "Muskaan",
+    "author": "Alfaaz",
+    "poem": "Sabko lagta hai main bahut khush hoon,\nmaine muskurana itna achha jo seekh liya hai.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-12",
+    "category": "dard",
+    "title": "Raat",
+    "author": "Alfaaz",
+    "poem": "Raat bhar chaand se tumhari baatein ki,\nsubah tak woh bhi thak kar so gaya.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-13",
+    "category": "yaadein",
+    "title": "Diary",
+    "author": "Alfaaz",
+    "poem": "Purani diary mein ek sookha phool mila,\nusmein ab bhi tumhari khushboo thi.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-14",
+    "category": "yaadein",
+    "title": "Barish",
+    "author": "Alfaaz",
+    "poem": "Barish aayi toh phir tum yaad aaye,\nya shayad tum kabhi gaye hi nahi.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-15",
+    "category": "yaadein",
+    "title": "Chai",
+    "author": "Alfaaz",
+    "poem": "Chai ab bhi do cup hi banti hai,\nek pyaali bas thandi ho jaati hai.",
+    "date": "2026-12-19"
+  },
+  {
+    "id": "seed-16",
+    "category": "dil",
+    "title": "Sukoon",
+    "author": "Alfaaz",
+    "poem": "Kuch log zindagi mein aate nahi,\nsukoon ban kar thehar jaate hain.",
+    "date": "2026-12-19"
+  }
+]

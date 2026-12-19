@@ -2,41 +2,48 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fffaf5">
-<meta name="description" content="Alfaaz — shayari likho, padho aur share karo.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff6f8">
+<meta name="description" content="Alfaaz — ishq, judai aur dard ki shayari. Padho, likho aur share karo.">
 <title>Alfaaz — Shayari Community</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wrap">
-  <header class="top">
+<div class="blob b1"></div><div class="blob b2"></div>
+<header class="top">
+  <div class="top-in">
     <div class="brand"><div class="logo">अ</div><div><h1>Alfaaz</h1><p>Shayari community</p></div></div>
-    <button class="btn main" id="openWriter">✎ Shayari likho</button>
-  </header>
+    <button class="btn main" id="openWriter">✎ <span>Shayari likho</span></button>
+  </div>
+</header>
 
+<main class="wrap">
   <section class="hero">
-    <div class="kicker">WRITE · READ · FEEL</div>
-    <h2>Har alfaaz mein<br><span>ek kahani.</span></h2>
-    <p>Yahan sabki shayari ek jagah hai. Padho, pasand karo, copy karo, aur apni khud ki bhi likho.</p>
+    <div class="kicker">ISHQ · JUDAI · YAADEIN</div>
+    <h2>Jo kehna tha,<br><span>shayari ne keh diya.</span></h2>
+    <p>Dil ki baatein, adhoore ishq aur khoye hue logon ke naam. Padho, mehsoos karo aur apni bhi likho.</p>
   </section>
+
+  <section class="daily" id="daily"></section>
 
   <section class="tools">
-    <input id="search" type="search" placeholder="Shayari, title ya shayar dhundho…" aria-label="Search">
+    <input id="search" type="search" placeholder="🔍  Shayari ya shayar dhundho…" aria-label="Search">
     <select id="sort" aria-label="Sort">
-      <option value="new">Newest</option>
-      <option value="old">Oldest</option>
-      <option value="liked">Meri pasand</option>
+      <option value="new">Newest</option><option value="old">Oldest</option><option value="liked">♥ Meri pasand</option>
     </select>
-    <span id="count" class="count"></span>
   </section>
-
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count"></div>
   <section class="feed" id="feed"></section>
   <footer>Alfaaz · Made with ♡ for your words</footer>
 </main>
 
+<button class="fab" id="fab" aria-label="Shayari likho">✎</button>
+
 <dialog id="writer">
   <div class="dlg-head"><h3>✎ Nayi shayari</h3><button class="x" id="closeWriter" aria-label="Close">✕</button></div>
+  <label for="cat">Kis bare mein?</label>
+  <select id="cat"></select>
   <label for="title">Title (optional)</label>
   <input id="title" maxlength="70" placeholder="Jaise: Khamosh Raatein">
   <label for="poem">Shayari</label>
