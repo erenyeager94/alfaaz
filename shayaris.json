@@ -1,146 +1,26 @@
 [
-  {
-    "id": "s1",
-    "author": "Mirza Ghalib",
-    "poem": "Hazaaron khwahishein aisi ke har khwahish pe dam nikle,\nbahut nikle mere armaan, lekin phir bhi kam nikle.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s2",
-    "author": "Mir Taqi Mir",
-    "poem": "Patta patta boota boota haal hamaara jaane hai,\njaane na jaane gul hi na jaane, baagh toh saara jaane hai.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s3",
-    "author": "Mirza Ghalib",
-    "poem": "Ishq ne Ghalib nikamma kar diya,\nwarna hum bhi aadmi the kaam ke.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s4",
-    "author": "Allama Iqbal",
-    "poem": "Sitaaron se aage jahaan aur bhi hain,\nabhi ishq ke imtihaan aur bhi hain.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s5",
-    "author": "Mirza Ghalib",
-    "poem": "Dil hi toh hai na sang-o-khisht, dard se bhar na aaye kyun,\nroyenge hum hazaar baar, koi hamein rulaaye kyun.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s6",
-    "author": "Momin Khan Momin",
-    "poem": "Tum mere paas hote ho goya,\njab koi doosra nahin hota.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s7",
-    "author": "Bahadur Shah Zafar",
-    "poem": "Lagta nahin hai dil mera ujde dayaar mein,\nkis ki bani hai aalam-e-naa-paayedaar mein.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s8",
-    "author": "Mirza Ghalib",
-    "poem": "Ye na thi hamaari qismat ke visaal-e-yaar hota,\nagar aur jeete rehte, yahi intezaar hota.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s9",
-    "author": "Mir Taqi Mir",
-    "poem": "Ibtida-e-ishq hai, rota hai kya,\naage aage dekhiye hota hai kya.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s10",
-    "author": "Jigar Moradabadi",
-    "poem": "Ye ishq nahin aasaan, bas itna samajh leejiye,\nik aag ka dariya hai aur doob ke jaana hai.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s11",
-    "author": "Mirza Ghalib",
-    "poem": "Ishq par zor nahin, hai ye woh aatish Ghalib,\nke lagaaye na lage aur bujhaaye na bane.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s12",
-    "author": "Daagh Dehlvi",
-    "poem": "Khoob parda hai ke chilman se lage baithe hain,\nsaaf chhupte bhi nahin, saamne aate bhi nahin.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s13",
-    "author": "Alfaaz",
-    "poem": "Tum gaye toh ghar wahi raha,\nbas usmein rehne wala main nahi raha.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s14",
-    "author": "Mir Taqi Mir",
-    "poem": "Dikhaai diye yun ke bekhud kiya,\nhamein aap se bhi juda kar chale.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s15",
-    "author": "Mirza Ghalib",
-    "poem": "Hum ko maaloom hai jannat ki haqeeqat lekin,\ndil ke khush rakhne ko Ghalib ye khayaal achha hai.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s16",
-    "author": "Bahadur Shah Zafar",
-    "poem": "Bulbul ko baaghbaan se na sayyaad se gila,\nqismat mein qaid likhi thi fasl-e-bahaar mein.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s17",
-    "author": "Allama Iqbal",
-    "poem": "Khudi ko kar buland itna ke har taqdeer se pehle,\nkhuda bande se khud poochhe, bata teri raza kya hai.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s18",
-    "author": "Alfaaz",
-    "poem": "Tujhe bhulane ki koshish mein itna yaad kiya,\nki bhoolna bhi ek aadat ban gayi.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s19",
-    "author": "Mirza Ghalib",
-    "poem": "Aah ko chahiye ik umr asar hone tak,\nkaun jeeta hai teri zulf ke sar hone tak.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s20",
-    "author": "Alfaaz",
-    "poem": "Teri tasveer se roz do baatein karta hoon,\njawab nahi aata, par aadat nahi jaati.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s21",
-    "author": "Mirza Ghalib",
-    "poem": "Koi ummeed bar nahin aati,\nkoi soorat nazar nahin aati.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s22",
-    "author": "Alfaaz",
-    "poem": "Purani diary mein ek sookha phool mila,\nusmein ab bhi tumhari khushboo thi.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s23",
-    "author": "Alfaaz",
-    "poem": "Mohabbat shor nahi karti,\nbas khamoshi mein tera naam sunati hai.",
-    "date": "2026-12-19"
-  },
-  {
-    "id": "s24",
-    "author": "Alfaaz",
-    "poem": "Chai ab bhi do cup hi banti hai,\nek pyaali bas thandi ho jaati hai.",
-    "date": "2026-12-19"
-  }
+  {"id":"s1","author":"Mirza Ghalib","poem":"Hazaaron khwahishein aisi ke har khwahish pe dam nikle,\nbahut nikle mere armaan, lekin phir bhi kam nikle.","date":"2026-12-19"},
+  {"id":"s2","author":"Mir Taqi Mir","poem":"Patta patta boota boota haal hamaara jaane hai,\njaane na jaane gul hi na jaane, baagh toh saara jaane hai.","date":"2026-12-19"},
+  {"id":"s3","author":"Mirza Ghalib","poem":"Ishq ne Ghalib nikamma kar diya,\nwarna hum bhi aadmi the kaam ke.","date":"2026-12-19"},
+  {"id":"s4","author":"Allama Iqbal","poem":"Sitaaron se aage jahaan aur bhi hain,\nabhi ishq ke imtihaan aur bhi hain.","date":"2026-12-19"},
+  {"id":"s5","author":"Mirza Ghalib","poem":"Dil hi toh hai na sang-o-khisht, dard se bhar na aaye kyun,\nroyenge hum hazaar baar, koi hamein rulaaye kyun.","date":"2026-12-19"},
+  {"id":"s6","author":"Momin Khan Momin","poem":"Tum mere paas hote ho goya,\njab koi doosra nahin hota.","date":"2026-12-19"},
+  {"id":"s7","author":"Bahadur Shah Zafar","poem":"Lagta nahin hai dil mera ujde dayaar mein,\nkis ki bani hai aalam-e-naa-paayedaar mein.","date":"2026-12-19"},
+  {"id":"s8","author":"Mirza Ghalib","poem":"Ye na thi hamaari qismat ke visaal-e-yaar hota,\nagar aur jeete rehte, yahi intezaar hota.","date":"2026-12-19"},
+  {"id":"s9","author":"Mir Taqi Mir","poem":"Ibtida-e-ishq hai, rota hai kya,\naage aage dekhiye hota hai kya.","date":"2026-12-19"},
+  {"id":"s10","author":"Jigar Moradabadi","poem":"Ye ishq nahin aasaan, bas itna samajh leejiye,\nik aag ka dariya hai aur doob ke jaana hai.","date":"2026-12-19"},
+  {"id":"s11","author":"Mirza Ghalib","poem":"Ishq par zor nahin, hai ye woh aatish Ghalib,\nke lagaaye na lage aur bujhaaye na bane.","date":"2026-12-19"},
+  {"id":"s12","author":"Daagh Dehlvi","poem":"Khoob parda hai ke chilman se lage baithe hain,\nsaaf chhupte bhi nahin, saamne aate bhi nahin.","date":"2026-12-19"},
+  {"id":"s13","author":"Alfaaz","poem":"Tum gaye toh ghar wahi raha,\nbas usmein rehne wala main nahi raha.","date":"2026-12-19"},
+  {"id":"s14","author":"Mir Taqi Mir","poem":"Dikhaai diye yun ke bekhud kiya,\nhamein aap se bhi juda kar chale.","date":"2026-12-19"},
+  {"id":"s15","author":"Mirza Ghalib","poem":"Hum ko maaloom hai jannat ki haqeeqat lekin,\ndil ke khush rakhne ko Ghalib ye khayaal achha hai.","date":"2026-12-19"},
+  {"id":"s16","author":"Bahadur Shah Zafar","poem":"Bulbul ko baaghbaan se na sayyaad se gila,\nqismat mein qaid likhi thi fasl-e-bahaar mein.","date":"2026-12-19"},
+  {"id":"s17","author":"Allama Iqbal","poem":"Khudi ko kar buland itna ke har taqdeer se pehle,\nkhuda bande se khud poochhe, bata teri raza kya hai.","date":"2026-12-19"},
+  {"id":"s18","author":"Alfaaz","poem":"Tujhe bhulane ki koshish mein itna yaad kiya,\nki bhoolna bhi ek aadat ban gayi.","date":"2026-12-19"},
+  {"id":"s19","author":"Mirza Ghalib","poem":"Aah ko chahiye ik umr asar hone tak,\nkaun jeeta hai teri zulf ke sar hone tak.","date":"2026-12-19"},
+  {"id":"s20","author":"Alfaaz","poem":"Teri tasveer se roz do baatein karta hoon,\njawab nahi aata, par aadat nahi jaati.","date":"2026-12-19"},
+  {"id":"s21","author":"Mirza Ghalib","poem":"Koi ummeed bar nahin aati,\nkoi soorat nazar nahin aati.","date":"2026-12-19"},
+  {"id":"s22","author":"Alfaaz","poem":"Purani diary mein ek sookha phool mila,\nusmein ab bhi tumhari khushboo thi.","date":"2026-12-19"},
+  {"id":"s23","author":"Alfaaz","poem":"Mohabbat shor nahi karti,\nbas khamoshi mein tera naam sunati hai.","date":"2026-12-19"},
+  {"id":"s24","author":"Alfaaz","poem":"Chai ab bhi do cup hi banti hai,\nek pyaali bas thandi ho jaati hai.","date":"2026-12-19"}
 ]
