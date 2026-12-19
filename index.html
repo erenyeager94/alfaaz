@@ -3,83 +3,93 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#fbf8fc">
-  <meta name="description" content="Alfaaz - A collection of Shayari and emotions.">
+  <meta name="description" content="Alfaaz — Har alfaaz mein ek kahani.">
 
   <title>Alfaaz — Shayari Collection</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <!-- TOPBAR -->
-
+  <!-- HEADER -->
   <header class="topbar">
-
-    <a class="brand" href="#">
-      <span class="brand-logo">अ</span>
+    <a class="brand" href="#" aria-label="Alfaaz Home">
+      <span class="brand-icon">अ</span>
       <span class="brand-name">Alfaaz</span>
     </a>
 
-    <button class="theme-btn" id="themeBtn" aria-label="Change theme">
-
-      <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>
-      </svg>
-
-      <svg id="sunIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <button class="theme-toggle" id="themeBtn" aria-label="Change theme">
+      <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
       </svg>
 
+      <svg id="moonIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+      </svg>
     </button>
-
   </header>
 
 
-  <main class="container">
+  <!-- HERO -->
+  <main class="main">
 
-    <!-- COLLECTION HEADING -->
-
-    <section class="heading-section">
-
-      <div class="eyebrow">EXPLORE YOUR FEELINGS</div>
-
-      <div class="heading-row">
-        <h1>Choose your <span>mood.</span></h1>
-        <span id="totalCount">0 poems</span>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-overline">WORDS & EMOTIONS</span>
+        <h1>Alfaaz<span>.</span></h1>
+        <p>Har alfaaz mein ek kahani...</p>
       </div>
+
+      <div class="hero-decoration">
+        <span class="orbit orbit-one"></span>
+        <span class="orbit orbit-two"></span>
+        <span class="hero-letter">अ</span>
+        <span class="spark spark-one">✧</span>
+        <span class="spark spark-two">✦</span>
+      </div>
+    </section>
+
+
+    <!-- CATEGORY SECTION -->
+    <section class="mood-section" id="moods">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">EXPLORE YOUR FEELINGS</span>
+          <h2>Choose your mood.</h2>
+        </div>
+      </div>
+
+      <div class="category-grid" id="chips"></div>
 
     </section>
 
 
-    <!-- CATEGORY GRID -->
+    <!-- COLLECTION -->
+    <section class="collection" id="collection">
 
-    <section class="categories" id="chips"></section>
-
-
-    <!-- SEARCH -->
-
-    <section class="search-section">
+      <div class="collection-heading">
+        <h2 id="collectionTitle">All Shayari</h2>
+        <span class="collection-line"></span>
+      </div>
 
       <div class="search-box">
-
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="11" cy="11" r="7"/>
           <path d="m16 16 4 4"/>
         </svg>
 
         <input
-          id="searchInput"
           type="search"
+          id="searchInput"
           placeholder="Search your feelings..."
           autocomplete="off"
         >
@@ -89,31 +99,15 @@
             <path d="m18 6-12 12M6 6l12 12"/>
           </svg>
         </button>
-
       </div>
 
-    </section>
+      <div class="feed" id="feed"></div>
 
-
-    <!-- SHAYARI COLLECTION -->
-
-    <section class="collection" id="collection">
-
-      <div class="collection-header">
-
-        <div>
-          <div class="eyebrow">YOUR COLLECTION</div>
-          <h2 id="collectionTitle">All Shayari</h2>
-        </div>
-
-        <span id="count">0 Shayari</span>
-
-      </div>
-
-      <section class="feed" id="feed"></section>
-
-      <button class="more-btn" id="more" hidden>
+      <button class="more" id="more" hidden>
         Load more
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m7 10 5 5 5-5"/>
+        </svg>
       </button>
 
     </section>
@@ -121,52 +115,38 @@
   </main>
 
 
-  <!-- FULL SCREEN READER -->
+  <!-- READER -->
+  <div class="reader" id="reader" aria-hidden="true">
 
-  <section
-    class="reader"
-    id="reader"
-    aria-hidden="true"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Shayari reader"
-  >
+    <div class="reader-background" id="readerBg"></div>
+    <div class="reader-overlay"></div>
 
-    <div class="reader-bg" id="readerBg"></div>
-    <div class="reader-shade"></div>
+    <div class="reader-content" id="readerContent">
 
-    <div class="reader-inner" id="readerInner">
-
-      <div class="reader-top">
-        <span class="reader-brand">ALFAAZ</span>
-        <span class="reader-position" id="readerPosition"></span>
-      </div>
-
-      <div class="reader-center">
-
-        <div class="reader-category" id="readerCategory"></div>
-
-        <div class="reader-quote">“</div>
-
+      <div class="reader-text-area" id="readerTextArea">
         <div class="reader-poem" id="readerPoem"></div>
-
         <div class="reader-author" id="readerAuthor"></div>
-
       </div>
 
-      <div class="reader-bottom">
-        <div class="reader-progress">
-          <div id="readerProgress"></div>
-        </div>
-        <span>ALFAAZ · WORDS & EMOTIONS</span>
-      </div>
+      <!-- Appears only after long press -->
+      <button class="download-option" id="downloadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <path d="m7 10 5 5 5-5M12 15V3"/>
+        </svg>
+        Download
+      </button>
 
     </div>
 
-  </section>
+    <div class="reader-hint" id="readerHint"></div>
+
+  </div>
 
 
+  <!-- TOAST -->
   <div class="toast" id="toast"></div>
+
 
   <script src="app.js"></script>
 
