@@ -1,50 +1,77 @@
 
 "use strict";
 
+/* =========================================
+   ALFAAZ CONFIGURATION
+========================================= */
+
 const $ = id => document.getElementById(id);
 
 const PAGE_SIZE = 12;
 
-/* =====================================
-   CONFIGURATION
-===================================== */
+/*
+  Apni images yahan rakho:
+  images/img (1).jpg
+  images/img (2).jpg
+  ...
+  images/img (13).jpg
+*/
+
+const IMAGE_COUNT = 13;
+
+const IMAGES = Array.from(
+  { length: IMAGE_COUNT },
+  (_, index) => `images/img%20(${index + 1}).jpg`
+);
 
 const CATEGORIES = [
   {
     key: "all",
     name: "All",
-    color: "#b89bd9",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></svg>`
+    color: "#b69ae0",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z"/>
+    </svg>`
   },
   {
     key: "attitude",
     name: "Attitude",
-    color: "#dfa979",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z"/></svg>`
+    color: "#e5b47c",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z"/>
+    </svg>`
   },
   {
     key: "love",
     name: "Love",
-    color: "#e89dbb",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.5 4.5 0 0 1 12 6.3a4.5 4.5 0 0 1 8.8 2.5Z"/></svg>`
+    color: "#e99fbd",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.5 4.5 0 0 1 12 6.3a4.5 4.5 0 0 1 8.8 2.5Z"/>
+    </svg>`
   },
   {
     key: "heart",
     name: "Heart Touching",
-    color: "#8cb9e5",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 15.5A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20 15.5Z"/></svg>`
+    color: "#91b9e8",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M20 15.5A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20 15.5Z"/>
+    </svg>`
   },
   {
     key: "sad",
     name: "Sad · Bewafa",
-    color: "#b39de0",
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2c2 4 6 4 6 9a6 6 0 1 1-12 0c0-5 4-5 6-9Z"/></svg>`
+    color: "#b39ce3",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M12 2c2 4 6 4 6 9a6 6 0 1 1-12 0c0-5 4-5 6-9Z"/>
+    </svg>`
   },
   {
     key: "classic",
     name: "Mashhoor Shayar",
-    color: "#c8a76f",
-    icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h6v8H3V9c0-3 1-5 3-6Zm10 0h6v8h-9V9c0-3 1-5 3-6ZM3 14h9v1c0 4-2 6-6 7l-1-2c2-1 3-2 3-4H3v-2Zm10 0h9v1c0 4-2 6-6 7l-1-2c2-1 3-2 3-4h-5v-2Z"/></svg>`
+    color: "#c5a46f",
+    icon: `<svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M6 3h6v8H3V9c0-3 1-5 3-6Zm10 0h6v8h-9V9c0-3 1-5 3-6ZM3 14h9v1c0 4-2 6-6 7l-1-2c2-1 3-2 3-4H3v-2Zm10 0h9v1c0 4-2 6-6 7l-1-2c2-1 3-2 3-4h-5v-2Z"/>
+    </svg>`
   }
 ];
 
@@ -56,25 +83,10 @@ const FILES = [
   { key: "classic", path: "data/shayaris.json" }
 ];
 
-/*
-  Images folder:
-  images/img (1).jpg
-  images/img (2).jpg
-  ...
-  images/img (13).jpg
-*/
 
-const IMAGE_COUNT = 13;
-
-const IMAGES = Array.from(
-  { length: IMAGE_COUNT },
-  (_, i) => `images/img%20(${i + 1}).jpg`
-);
-
-
-/* =====================================
+/* =========================================
    STATE
-===================================== */
+========================================= */
 
 let allShayaris = [];
 let currentList = [];
@@ -85,22 +97,22 @@ let visibleCount = PAGE_SIZE;
 
 let readerIndex = -1;
 let readerImage = "";
+let previousImage = "";
 
-let lastImage = "";
+let toastTimer;
+let pressTimer;
+let hideDownloadTimer;
 
-let pressTimer = null;
-let hideDownloadTimer = null;
-let toastTimer = null;
-
-let touchStartX = 0;
-let touchStartY = 0;
 let lastTap = 0;
 let longPressed = false;
 
+let touchStartX = 0;
+let touchStartY = 0;
 
-/* =====================================
+
+/* =========================================
    TOAST
-===================================== */
+========================================= */
 
 function toast(message) {
   const element = $("toast");
@@ -116,41 +128,43 @@ function toast(message) {
 }
 
 
-/* =====================================
-   RANDOM IMAGE
-===================================== */
+/* =========================================
+   RANDOM BACKGROUND IMAGE
+========================================= */
 
 function randomImage() {
   if (!IMAGES.length) return "";
 
-  let image = IMAGES[
+  let selected = IMAGES[
     Math.floor(Math.random() * IMAGES.length)
   ];
 
   if (IMAGES.length > 1) {
-    while (image === lastImage) {
-      image = IMAGES[
+    while (selected === previousImage) {
+      selected = IMAGES[
         Math.floor(Math.random() * IMAGES.length)
       ];
     }
   }
 
-  lastImage = image;
+  previousImage = selected;
 
-  return image;
+  return selected;
 }
 
 
-/* =====================================
+/* =========================================
    SHAYARI PARSER
 
-   IMPORTANT:
-   Ending !!! and ......!!!
-   will remain exactly the same.
-===================================== */
+   Preserves:
+   ......!!!
+   ...!!!
+   !!!
+========================================= */
 
 function parseShayari(text) {
   const result = [];
+
   let buffer = [];
 
   const ending = /(?:!{3,}|[.…]{2,}!{2,})\s*$/;
@@ -164,6 +178,7 @@ function parseShayari(text) {
 
     if (!line) continue;
 
+    // Remove headings, not actual Shayari.
     if (
       !/[\u0900-\u097F]/.test(line) &&
       /shayari|messages collection/i.test(line)
@@ -183,26 +198,25 @@ function parseShayari(text) {
     result.push(buffer.join("\n"));
   }
 
+  // No punctuation stripping!
   return result.filter(Boolean);
 }
 
 
-/* =====================================
-   LOAD FILES
-===================================== */
+/* =========================================
+   LOAD SHAYARI FILES
+========================================= */
 
 async function loadData() {
-  $("feed").textContent = "Loading...";
+  $("feed").textContent = "Loading Shayari...";
 
   const results = await Promise.all(
     FILES.map(async file => {
       try {
-        const response = await fetch(
-          file.path + "?v=" + Date.now()
-        );
+        const response = await fetch(file.path);
 
         if (!response.ok) {
-          throw new Error("Unable to load " + file.path);
+          throw new Error("Cannot load " + file.path);
         }
 
         if (file.path.endsWith(".json")) {
@@ -217,7 +231,9 @@ async function loadData() {
             }));
         }
 
-        return parseShayari(await response.text()).map(poem => ({
+        const text = await response.text();
+
+        return parseShayari(text).map(poem => ({
           poem,
           author: "",
           category: file.key
@@ -232,6 +248,8 @@ async function loadData() {
 
   allShayaris = results.flat();
 
+  // Remove duplicate poems.
+
   const seen = new Set();
 
   allShayaris = allShayaris.filter(item => {
@@ -240,6 +258,7 @@ async function loadData() {
     if (seen.has(key)) return false;
 
     seen.add(key);
+
     return true;
   });
 
@@ -247,9 +266,9 @@ async function loadData() {
 }
 
 
-/* =====================================
-   CATEGORY RENDER
-===================================== */
+/* =========================================
+   CATEGORY DISPLAY
+========================================= */
 
 function renderCategories() {
   const container = $("chips");
@@ -270,20 +289,21 @@ function renderCategories() {
       category.color
     );
 
-    const symbol = document.createElement("span");
+    const icon = document.createElement("span");
 
-    symbol.className = "category-symbol";
-    symbol.innerHTML = category.icon;
+    icon.className = "category-symbol";
+    icon.innerHTML = category.icon;
 
     const name = document.createElement("span");
 
     name.className = "category-name";
     name.textContent = category.name;
 
-    button.append(symbol, name);
+    button.append(icon, name);
 
-    button.onclick = () => {
+    button.addEventListener("click", () => {
       activeCategory = category.key;
+
       visibleCount = PAGE_SIZE;
 
       render();
@@ -292,16 +312,16 @@ function renderCategories() {
         behavior: "smooth",
         block: "start"
       });
-    };
+    });
 
     container.append(button);
   });
 }
 
 
-/* =====================================
-   SEARCH FILTER
-===================================== */
+/* =========================================
+   FILTER
+========================================= */
 
 function getFiltered() {
   return allShayaris.filter(item => {
@@ -321,73 +341,58 @@ function getFiltered() {
 }
 
 
-/* =====================================
-   CREATE SHAYARI CARD
-===================================== */
+/* =========================================
+   SHAYARI CARD
+========================================= */
 
 function createCard(item) {
   const card = document.createElement("article");
 
   card.className = "poem-card";
+
   card.tabIndex = 0;
 
   card.setAttribute("role", "button");
-  card.setAttribute("aria-label", "View Shayari");
-
-  const meta = document.createElement("div");
-
-  meta.className = "card-meta";
-
-  const number = document.createElement("span");
-
-  number.className = "card-number";
-  number.textContent = "ALFAAZ";
-
-  const category = document.createElement("span");
-
-  category.className = "card-category";
-
-  category.textContent =
-    CATEGORIES.find(c => c.key === item.category)?.name || "";
-
-  meta.append(number, category);
+  card.setAttribute("aria-label", "Open Shayari");
 
   const poem = document.createElement("div");
 
   poem.className = "card-poem";
+
+  // textContent protects original text.
   poem.textContent = item.poem;
 
-  card.append(meta, poem);
+  card.append(poem);
 
   if (item.author) {
     const author = document.createElement("div");
 
     author.className = "card-author";
+
     author.textContent = "— " + item.author;
 
     card.append(author);
   }
 
-  card.onclick = () => {
-    const index = currentList.indexOf(item);
-    openReader(index);
-  };
+  card.addEventListener("click", () => {
+    openReader(currentList.indexOf(item));
+  });
 
-  card.onkeydown = event => {
+  card.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
 
       openReader(currentList.indexOf(item));
     }
-  };
+  });
 
   return card;
 }
 
 
-/* =====================================
+/* =========================================
    MAIN RENDER
-===================================== */
+========================================= */
 
 function render() {
   renderCategories();
@@ -398,16 +403,14 @@ function render() {
 
   feed.replaceChildren();
 
-  const selected = CATEGORIES.find(
-    category => category.key === activeCategory
+  const category = CATEGORIES.find(
+    item => item.key === activeCategory
   );
 
   $("collectionTitle").textContent =
-    selected ? (
-      activeCategory === "all"
-        ? "Shayari Collection"
-        : selected.name
-    ) : "Shayari Collection";
+    activeCategory === "all"
+      ? "Shayari Collection"
+      : category.name;
 
   if (!currentList.length) {
     const empty = document.createElement("div");
@@ -431,9 +434,9 @@ function render() {
 }
 
 
-/* =====================================
+/* =========================================
    SEARCH
-===================================== */
+========================================= */
 
 $("searchInput").addEventListener("input", event => {
   searchQuery = event.target.value.trim();
@@ -445,8 +448,9 @@ $("searchInput").addEventListener("input", event => {
   render();
 });
 
-$("clearSearch").onclick = () => {
+$("clearSearch").addEventListener("click", () => {
   $("searchInput").value = "";
+
   searchQuery = "";
 
   $("clearSearch").hidden = true;
@@ -454,46 +458,50 @@ $("clearSearch").onclick = () => {
   visibleCount = PAGE_SIZE;
 
   render();
-};
+});
 
 
-/* =====================================
+/* =========================================
    LOAD MORE
-===================================== */
+========================================= */
 
-$("more").onclick = () => {
+$("more").addEventListener("click", () => {
   visibleCount += PAGE_SIZE;
+
   render();
-};
+});
 
 
-/* =====================================
-   READER OPEN
-===================================== */
+/* =========================================
+   OPEN READER
+========================================= */
 
 function openReader(index) {
   if (index < 0 || index >= currentList.length) return;
 
   readerIndex = index;
+
+  // Select image only once per reader opening.
   readerImage = randomImage();
+
+  $("readerBg").style.backgroundImage =
+    `url("${readerImage}")`;
 
   const reader = $("reader");
 
   reader.classList.add("open");
+
   reader.setAttribute("aria-hidden", "false");
 
   document.body.style.overflow = "hidden";
-
-  $("readerBg").style.backgroundImage =
-    `url("${readerImage}")`;
 
   updateReader("next");
 }
 
 
-/* =====================================
-   UPDATE READER
-===================================== */
+/* =========================================
+   UPDATE SHAYARI
+========================================= */
 
 function updateReader(direction = "next") {
   const item = currentList[readerIndex];
@@ -515,16 +523,16 @@ function updateReader(direction = "next") {
   $("readerAuthor").textContent =
     item.author ? "— " + item.author : "";
 
-  $("readerBg").style.backgroundImage =
-    `url("${readerImage}")`;
+  // IMPORTANT:
+  // Background is NOT changed here.
 
   hideDownloadOption();
 }
 
 
-/* =====================================
-   READER CLOSE
-===================================== */
+/* =========================================
+   CLOSE READER
+========================================= */
 
 function closeReader() {
   const reader = $("reader");
@@ -543,22 +551,51 @@ function closeReader() {
 }
 
 
-/* =====================================
-   DOUBLE CLICK / DOUBLE TAP TO CLOSE
-===================================== */
+/* =========================================
+   NEXT / PREVIOUS SHAYARI
+========================================= */
 
-// Desktop double click
+function nextShayari() {
+  if (readerIndex >= currentList.length - 1) return;
+
+  readerIndex++;
+
+  // Image remains unchanged.
+  updateReader("next");
+}
+
+function previousShayari() {
+  if (readerIndex <= 0) return;
+
+  readerIndex--;
+
+  // Image remains unchanged.
+  updateReader("prev");
+}
+
+
+/* =========================================
+   DESKTOP DOUBLE CLICK
+
+   Double click = Next Shayari.
+========================================= */
+
 $("readerContent").addEventListener("dblclick", event => {
   if (event.target.closest("#downloadBtn")) return;
 
-  closeReader();
+  event.preventDefault();
+
+  nextShayari();
 });
 
 
-// Mobile double tap
-$("readerContent").addEventListener("touchend", event => {
-  if (event.target.closest("#downloadBtn")) return;
+/* =========================================
+   MOBILE DOUBLE TAP
 
+   Double tap = Close reader.
+========================================= */
+
+$("readerTextArea").addEventListener("touchend", event => {
   if (longPressed) {
     longPressed = false;
     return;
@@ -568,6 +605,7 @@ $("readerContent").addEventListener("touchend", event => {
 
   if (now - lastTap < 350) {
     closeReader();
+
     lastTap = 0;
   } else {
     lastTap = now;
@@ -575,9 +613,47 @@ $("readerContent").addEventListener("touchend", event => {
 }, { passive: true });
 
 
-/* =====================================
-   LONG PRESS TO SHOW DOWNLOAD
-===================================== */
+/* =========================================
+   SWIPE NAVIGATION
+
+   Left = Next
+   Right = Previous
+========================================= */
+
+$("reader").addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].screenX;
+
+  touchStartY = event.changedTouches[0].screenY;
+}, { passive: true });
+
+
+$("reader").addEventListener("touchend", event => {
+  const endX = event.changedTouches[0].screenX;
+
+  const endY = event.changedTouches[0].screenY;
+
+  const dx = endX - touchStartX;
+
+  const dy = endY - touchStartY;
+
+  if (
+    Math.abs(dx) > 65 &&
+    Math.abs(dx) > Math.abs(dy) * 1.3
+  ) {
+    if (dx < 0) {
+      nextShayari();
+    } else {
+      previousShayari();
+    }
+  }
+}, { passive: true });
+
+
+/* =========================================
+   LONG PRESS
+
+   Hold = Show Download
+========================================= */
 
 const pressArea = $("readerTextArea");
 
@@ -588,6 +664,7 @@ function startLongPress() {
 
   pressTimer = setTimeout(() => {
     longPressed = true;
+
     showDownloadOption();
   }, 550);
 }
@@ -620,13 +697,14 @@ pressArea.addEventListener("mouseleave", cancelLongPress);
 
 pressArea.addEventListener("contextmenu", event => {
   event.preventDefault();
+
   showDownloadOption();
 });
 
 
-/* =====================================
-   DOWNLOAD OPTION DISPLAY
-===================================== */
+/* =========================================
+   DOWNLOAD BUTTON VISIBILITY
+========================================= */
 
 function showDownloadOption() {
   const button = $("downloadBtn");
@@ -637,7 +715,7 @@ function showDownloadOption() {
 
   hideDownloadTimer = setTimeout(() => {
     button.classList.remove("visible");
-  }, 5000);
+  }, 6000);
 }
 
 function hideDownloadOption() {
@@ -647,77 +725,270 @@ function hideDownloadOption() {
 }
 
 
-/* =====================================
-   DOWNLOAD BUTTON
-===================================== */
+/* =========================================
+   COPY SHAYARI
+========================================= */
 
-$("downloadBtn").addEventListener("click", async event => {
+async function copyCurrent() {
+  const item = currentList[readerIndex];
+
+  if (!item) return;
+
+  try {
+    await navigator.clipboard.writeText(
+      item.poem +
+      (item.author ? "\n\n— " + item.author : "")
+    );
+
+    toast("Copied successfully");
+
+  } catch (error) {
+    console.error(error);
+
+    toast("Copy unavailable");
+  }
+}
+
+
+/* =========================================
+   DOWNLOAD SHAYARI AS IMAGE
+========================================= */
+
+async function downloadCurrent() {
+  const item = currentList[readerIndex];
+
+  if (!item) return;
+
+  const button = $("downloadBtn");
+
+  button.disabled = true;
+
+  button.textContent = "Preparing...";
+
+  try {
+    await document.fonts.ready;
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    const ctx = canvas.getContext("2d");
+
+    // Background image
+
+    const image = new Image();
+
+    image.src = readerImage;
+
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+      });
+
+      const scale = Math.max(
+        canvas.width / image.width,
+        canvas.height / image.height
+      );
+
+      const width = image.width * scale;
+
+      const height = image.height * scale;
+
+      ctx.drawImage(
+        image,
+        (canvas.width - width) / 2,
+        (canvas.height - height) / 2,
+        width,
+        height
+      );
+
+    } catch {
+      const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
+
+      gradient.addColorStop(0, "#171c32");
+      gradient.addColorStop(1, "#101522");
+
+      ctx.fillStyle = gradient;
+
+      ctx.fillRect(0, 0, 1080, 1350);
+    }
+
+    // Dark overlay
+
+    ctx.fillStyle = "rgba(8, 12, 25, .58)";
+
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Border
+
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.roundRect(35, 35, 1010, 1280, 30);
+
+    ctx.stroke();
+
+    // Shayari text
+
+    let fontSize = 52;
+
+    let lines = [];
+
+    let lineHeight = 105;
+
+    function wrapText(text, maxWidth) {
+      const output = [];
+
+      text.split("\n").forEach(paragraph => {
+        let line = "";
+
+        for (const word of paragraph.split(/\s+/)) {
+          const test = line ? line + " " + word : word;
+
+          if (
+            ctx.measureText(test).width > maxWidth &&
+            line
+          ) {
+            output.push(line);
+
+            line = word;
+
+          } else {
+            line = test;
+          }
+        }
+
+        output.push(line);
+      });
+
+      return output;
+    }
+
+    while (fontSize >= 24) {
+      ctx.font =
+        `600 ${fontSize}px "Noto Serif Devanagari"`;
+
+      lines = wrapText(item.poem, 900);
+
+      lineHeight = fontSize * 2;
+
+      if (lines.length * lineHeight <= 1000) break;
+
+      fontSize -= 2;
+    }
+
+    const totalHeight = lines.length * lineHeight;
+
+    const startY = (1350 - totalHeight) / 2;
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.shadowColor = "rgba(0,0,0,.7)";
+
+    ctx.shadowBlur = 15;
+
+    lines.forEach((line, index) => {
+      ctx.fillText(
+        line,
+        540,
+        startY + index * lineHeight,
+        930
+      );
+    });
+
+    ctx.shadowBlur = 0;
+
+    if (item.author) {
+      ctx.font = "italic 30px Georgia";
+
+      ctx.fillStyle = "#e8c4eb";
+
+      ctx.fillText(
+        "— " + item.author,
+        540,
+        Math.min(startY + totalHeight + 60, 1240)
+      );
+    }
+
+    // Export image
+
+    canvas.toBlob(blob => {
+      if (!blob) {
+        toast("Download failed");
+
+        resetDownloadButton();
+
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      link.href = url;
+
+      link.download = "Alfaaz-Shayari.jpg";
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+      toast("Image downloaded");
+
+      hideDownloadOption();
+
+      resetDownloadButton();
+
+    }, "image/jpeg", .95);
+
+  } catch (error) {
+    console.error(error);
+
+    toast("Download failed");
+
+    resetDownloadButton();
+  }
+}
+
+
+function resetDownloadButton() {
+  const button = $("downloadBtn");
+
+  button.disabled = false;
+
+  button.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <path d="m7 10 5 5 5-5M12 15V3"/>
+    </svg>
+    Download
+  `;
+}
+
+
+$("downloadBtn").addEventListener("click", event => {
   event.stopPropagation();
 
-  await downloadCurrent();
+  downloadCurrent();
 });
 
 
-/* =====================================
-   SWIPE NAVIGATION
-===================================== */
-
-$("reader").addEventListener("touchstart", event => {
-  touchStartX = event.changedTouches[0].screenX;
-  touchStartY = event.changedTouches[0].screenY;
-}, { passive: true });
-
-$("reader").addEventListener("touchend", event => {
-  const endX = event.changedTouches[0].screenX;
-  const endY = event.changedTouches[0].screenY;
-
-  const dx = endX - touchStartX;
-  const dy = endY - touchStartY;
-
-  if (
-    Math.abs(dx) > 65 &&
-    Math.abs(dx) > Math.abs(dy) * 1.3
-  ) {
-    if (dx < 0) {
-      nextShayari();
-    } else {
-      previousShayari();
-    }
-  }
-}, { passive: true });
-
-
-function nextShayari() {
-  if (readerIndex >= currentList.length - 1) return;
-
-  readerIndex++;
-
-  readerImage = randomImage();
-
-  $("readerBg").style.backgroundImage =
-    `url("${readerImage}")`;
-
-  updateReader("next");
-}
-
-
-function previousShayari() {
-  if (readerIndex <= 0) return;
-
-  readerIndex--;
-
-  readerImage = randomImage();
-
-  $("readerBg").style.backgroundImage =
-    `url("${readerImage}")`;
-
-  updateReader("prev");
-}
-
-
-/* =====================================
-   KEYBOARD
-===================================== */
+/* =========================================
+   KEYBOARD CONTROLS
+========================================= */
 
 document.addEventListener("keydown", event => {
   if (!$("reader").classList.contains("open")) return;
@@ -746,225 +1017,9 @@ document.addEventListener("keydown", event => {
 });
 
 
-/* =====================================
-   COPY
-===================================== */
-
-async function copyCurrent() {
-  const item = currentList[readerIndex];
-
-  if (!item) return;
-
-  try {
-    await navigator.clipboard.writeText(
-      item.poem +
-      (item.author ? "\n\n— " + item.author : "")
-    );
-
-    toast("Copied");
-
-  } catch {
-    toast("Copy unavailable");
-  }
-}
-
-
-/* =====================================
-   DOWNLOAD IMAGE
-===================================== */
-
-async function downloadCurrent() {
-  const item = currentList[readerIndex];
-
-  if (!item) return;
-
-  const button = $("downloadBtn");
-
-  button.disabled = true;
-  button.textContent = "Preparing...";
-
-  try {
-    await document.fonts.ready;
-
-    const canvas = document.createElement("canvas");
-
-    canvas.width = 1080;
-    canvas.height = 1350;
-
-    const ctx = canvas.getContext("2d");
-
-    // Background
-    const image = new Image();
-
-    image.src = readerImage;
-
-    try {
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = reject;
-      });
-
-      const scale = Math.max(
-        canvas.width / image.width,
-        canvas.height / image.height
-      );
-
-      const width = image.width * scale;
-      const height = image.height * scale;
-
-      ctx.drawImage(
-        image,
-        (canvas.width - width) / 2,
-        (canvas.height - height) / 2,
-        width,
-        height
-      );
-
-    } catch {
-      const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
-
-      gradient.addColorStop(0, "#151a30");
-      gradient.addColorStop(1, "#101522");
-
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 1080, 1350);
-    }
-
-    // Dark overlay
-    ctx.fillStyle = "rgba(9, 13, 28, .60)";
-    ctx.fillRect(0, 0, 1080, 1350);
-
-    // Border
-    ctx.strokeStyle = "rgba(255,255,255,.35)";
-    ctx.lineWidth = 2;
-
-    ctx.beginPath();
-    ctx.roundRect(35, 35, 1010, 1280, 30);
-    ctx.stroke();
-
-    // Text wrapping
-    let fontSize = 49;
-    let lines = [];
-    let lineHeight = 100;
-
-    function wrapText(text, maxWidth) {
-      const output = [];
-
-      text.split("\n").forEach(paragraph => {
-        let line = "";
-
-        for (const word of paragraph.split(/\s+/)) {
-          const test = line ? line + " " + word : word;
-
-          if (
-            ctx.measureText(test).width > maxWidth &&
-            line
-          ) {
-            output.push(line);
-            line = word;
-          } else {
-            line = test;
-          }
-        }
-
-        output.push(line);
-      });
-
-      return output;
-    }
-
-    while (fontSize >= 24) {
-      ctx.font =
-        `600 ${fontSize}px "Noto Serif Devanagari"`;
-
-      lines = wrapText(item.poem, 900);
-
-      lineHeight = fontSize * 2;
-
-      if (lines.length * lineHeight <= 1000) break;
-
-      fontSize -= 2;
-    }
-
-    const totalHeight = lines.length * lineHeight;
-    const startY = (1350 - totalHeight) / 2;
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-
-    ctx.shadowColor = "rgba(0,0,0,.65)";
-    ctx.shadowBlur = 15;
-
-    lines.forEach((line, index) => {
-      ctx.fillText(
-        line,
-        540,
-        startY + index * lineHeight,
-        930
-      );
-    });
-
-    ctx.shadowBlur = 0;
-
-    if (item.author) {
-      ctx.font = "italic 30px Georgia";
-      ctx.fillStyle = "#e7c2e8";
-
-      ctx.fillText(
-        "— " + item.author,
-        540,
-        startY + totalHeight + 60
-      );
-    }
-
-    canvas.toBlob(blob => {
-      if (!blob) {
-        toast("Download failed");
-        return;
-      }
-
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "Alfaaz-Shayari.jpg";
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-      toast("Image downloaded");
-
-      hideDownloadOption();
-
-      button.disabled = false;
-      button.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <path d="m7 10 5 5 5-5M12 15V3"/>
-        </svg>
-        Download
-      `;
-
-    }, "image/jpeg", .95);
-
-  } catch (error) {
-    console.error(error);
-    toast("Download failed");
-
-    button.disabled = false;
-    button.textContent = "Download";
-  }
-}
-
-
-/* =====================================
-   LIGHT / DARK MODE
-===================================== */
+/* =========================================
+   THEME SWITCH
+========================================= */
 
 function setTheme(theme) {
   const dark = theme === "dark";
@@ -972,39 +1027,47 @@ function setTheme(theme) {
   document.body.classList.toggle("dark", dark);
 
   $("sunIcon").hidden = dark;
+
   $("moonIcon").hidden = !dark;
 
-  document.querySelector('meta[name="theme-color"]')
-    .setAttribute(
-      "content",
-      dark ? "#101522" : "#fbf8fc"
-    );
+  $("themeLabel").textContent =
+    dark ? "Light" : "Dark";
+
+  document.querySelector(
+    'meta[name="theme-color"]'
+  ).setAttribute(
+    "content",
+    dark ? "#101522" : "#fbf8fc"
+  );
 
   try {
     localStorage.setItem("alfaaz-theme", theme);
   } catch {}
 }
 
-$("themeBtn").onclick = () => {
-  const isDark = document.body.classList.contains("dark");
 
-  setTheme(isDark ? "light" : "dark");
-};
+$("themeBtn").addEventListener("click", () => {
+  const dark = document.body.classList.contains("dark");
+
+  setTheme(dark ? "light" : "dark");
+});
+
+
+// Light mode is default.
 
 try {
-  setTheme(
-    localStorage.getItem("alfaaz-theme") === "dark"
-      ? "dark"
-      : "light"
-  );
+  const savedTheme = localStorage.getItem("alfaaz-theme");
+
+  setTheme(savedTheme === "dark" ? "dark" : "light");
+
 } catch {
   setTheme("light");
 }
 
 
-/* =====================================
-   BROWSER BACK
-===================================== */
+/* =========================================
+   BROWSER BACK BUTTON
+========================================= */
 
 window.addEventListener("popstate", () => {
   if ($("reader").classList.contains("open")) {
@@ -1013,8 +1076,8 @@ window.addEventListener("popstate", () => {
 });
 
 
-/* =====================================
-   START WEBSITE
-===================================== */
+/* =========================================
+   START
+========================================= */
 
 loadData();

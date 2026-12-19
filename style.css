@@ -1,16 +1,35 @@
 
+/* =========================================
+   ALFAAZ - PREMIUM DESIGN
+========================================= */
+
 :root {
   --bg: #fbf8fc;
   --surface: #ffffff;
-  --surface2: #f5eff8;
-  --text: #30283a;
-  --muted: #968a9c;
-  --border: #eee5f0;
-  --accent: #b98bc9;
-  --accent2: #e5b8d8;
-  --shadow: 0 12px 35px rgba(77, 43, 91, .07);
+  --surface-hover: #f7f1fb;
+  --text: #30283b;
+  --muted: #93899b;
+  --border: #eee7f2;
+  --accent: #ad83d1;
+  --accent2: #e8c2df;
+  --shadow: 0 8px 28px rgba(68, 42, 83, .07);
   --reader-text: #ffffff;
 }
+
+body.dark {
+  --bg: #101522;
+  --surface: #191f2e;
+  --surface-hover: #222c40;
+  --text: #f0efff;
+  --muted: #a1a9bd;
+  --border: rgba(180, 195, 225, .11);
+  --accent: #a7a0ed;
+  --accent2: #8299d9;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .19);
+}
+
+
+/* RESET */
 
 * {
   box-sizing: border-box;
@@ -19,7 +38,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
 }
 
 body {
@@ -27,24 +45,12 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   transition: background .3s, color .3s;
-  overflow-x: hidden;
 }
 
-body.dark {
-  --bg: #101522;
-  --surface: #191d2c;
-  --surface2: #20283a;
-  --text: #f2eff8;
-  --muted: #9ba6bd;
-  --border: #2c3448;
-  --accent: #9a9de0;
-  --accent2: #d5a8d9;
-  --shadow: 0 15px 40px rgba(0, 0, 0, .23);
-}
-
-button, input {
+button,
+input {
   font: inherit;
 }
 
@@ -57,14 +63,14 @@ button {
 }
 
 
-/* ==========================
-   HEADER
-========================== */
+/* =========================================
+   TOPBAR
+========================================= */
 
 .topbar {
-  width: min(1200px, calc(100% - 48px));
+  width: min(1120px, calc(100% - 44px));
+  min-height: 82px;
   margin: auto;
-  height: 82px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,248 +81,242 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  text-decoration: none;
   color: var(--text);
+  text-decoration: none;
 }
 
-.brand-icon {
-  width: 39px;
-  height: 39px;
+.brand-logo {
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: linear-gradient(135deg, #edc9e8, #b8a0dd);
-  color: #593d69;
-  font: 25px "Noto Serif Devanagari", serif;
-  box-shadow: 0 5px 14px rgba(179, 131, 192, .2);
+  background: linear-gradient(135deg, #eac5df, #b69ce1);
+  color: #48344f;
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 25px;
+  box-shadow: 0 5px 15px rgba(160, 115, 180, .17);
 }
 
-.brand-name {
-  font: 700 23px Georgia, serif;
-  letter-spacing: .5px;
+.brand-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.theme-toggle {
-  height: 42px;
-  width: 42px;
-  display: grid;
-  place-items: center;
+.brand-info strong {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  letter-spacing: .3px;
+}
+
+.brand-info small {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.theme-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 105px;
+  padding: 10px 15px;
   border: 1px solid var(--border);
+  border-radius: 30px;
   background: var(--surface);
-  border-radius: 14px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform .2s, background .3s;
+  transition: .2s;
 }
 
-.theme-toggle:hover {
-  transform: rotate(-8deg);
+.theme-button:hover {
+  border-color: var(--accent);
 }
 
-.theme-toggle svg {
-  width: 19px;
-  height: 19px;
+.theme-button svg {
+  width: 17px;
+  height: 17px;
 }
 
 
-/* ==========================
-   MAIN
-========================== */
+/* =========================================
+   MAIN CONTAINER
+========================================= */
 
-.main {
-  width: min(1200px, calc(100% - 48px));
+.main-container {
+  width: min(1120px, calc(100% - 44px));
   margin: auto;
 }
 
 
-/* ==========================
+/* =========================================
    HERO
-========================== */
+========================================= */
 
 .hero {
-  min-height: 300px;
-  margin: 35px 0 55px;
-  border-radius: 28px;
+  min-height: 290px;
   position: relative;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 45px 8%;
-  background:
-    radial-gradient(ellipse at 80% 20%, rgba(226, 183, 221, .28), transparent 35%),
-    linear-gradient(115deg, #f4eaf5, #fff9fc 60%, #eee6f8);
-  box-shadow: var(--shadow);
-}
-
-body.dark .hero {
-  background:
-    radial-gradient(ellipse at 80% 20%, rgba(125, 126, 205, .25), transparent 40%),
-    linear-gradient(115deg, #192039, #171a2a 60%, #25213d);
+  border-bottom: 1px solid var(--border);
 }
 
 .hero-content {
   position: relative;
   z-index: 2;
+  text-align: center;
+  padding: 38px 0;
 }
 
-.hero-overline,
-.section-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: #ae7d9e;
-}
-
-body.dark .hero-overline,
-body.dark .section-label {
-  color: #c1a2db;
-}
-
-.hero h1 {
-  margin: 13px 0 4px;
-  font: 700 clamp(48px, 7vw, 76px) Georgia, serif;
-  letter-spacing: -2px;
-}
-
-.hero h1 span {
-  color: var(--accent);
-}
-
-.hero p {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font: italic 17px Georgia, serif;
-}
-
-.hero-decoration {
-  width: 190px;
-  height: 190px;
+.hero-symbol {
+  width: 105px;
+  height: 105px;
+  margin: 0 auto 15px;
+  display: grid;
+  place-items: center;
   position: relative;
-  display: grid;
-  place-items: center;
-  margin-right: 5%;
+  border-radius: 35px;
+  background: linear-gradient(145deg, #edc9e2, #b69be1);
+  box-shadow: 0 12px 35px rgba(157, 116, 180, .19);
 }
 
-.hero-letter {
-  width: 112px;
-  height: 112px;
-  display: grid;
-  place-items: center;
-  border-radius: 35px;
-  font: 65px "Noto Serif Devanagari", serif;
-  color: #fff;
-  background: linear-gradient(140deg, #d8a7dc, #8f91d3);
-  box-shadow: 0 15px 35px rgba(154, 111, 188, .3);
-  z-index: 2;
-  animation: heroFloat 5s ease-in-out infinite;
+.hero-symbol span {
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 58px;
+  color: #554064;
 }
 
 .orbit {
   position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(183, 143, 196, .4);
-  border-radius: 44%;
-  animation: orbitRotate 16s linear infinite;
+  inset: -12px;
+  border: 1px solid var(--accent);
+  border-radius: 38%;
+  opacity: .35;
+  pointer-events: none;
+}
+
+.orbit-one {
+  transform: rotate(25deg);
+  animation: orbitOne 12s linear infinite;
 }
 
 .orbit-two {
-  inset: -5px;
-  transform: rotate(45deg);
-  animation-direction: reverse;
+  transform: rotate(-25deg) scale(1.1);
+  animation: orbitTwo 16s linear infinite;
 }
 
-.spark {
+.hero h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 43px;
+  letter-spacing: .5px;
+}
+
+.hero p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+}
+
+.hero-decoration {
   position: absolute;
-  color: #c28ebf;
-  font-size: 25px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  filter: blur(65px);
+  opacity: .19;
+  pointer-events: none;
 }
 
-.spark-one {
-  top: 3px;
-  right: 3px;
+.decoration-one {
+  background: #df9ecb;
+  top: -100px;
+  left: 8%;
 }
 
-.spark-two {
-  bottom: 7px;
-  left: 3px;
-}
-
-@keyframes heroFloat {
-  50% { transform: translateY(-9px); }
-}
-
-@keyframes orbitRotate {
-  to { transform: rotate(360deg); }
+.decoration-two {
+  background: #9c9de8;
+  bottom: -120px;
+  right: 8%;
 }
 
 
-/* ==========================
-   MOODS
-========================== */
+/* =========================================
+   MOOD SECTION
+========================================= */
 
 .mood-section {
-  margin: 0 0 58px;
+  padding: 35px 0 25px;
 }
 
 .section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  margin-bottom: 22px;
+  margin-bottom: 17px;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  margin-bottom: 9px;
 }
 
 .section-heading h2 {
-  margin: 7px 0 0;
-  font: 600 clamp(21px, 3vw, 27px) Georgia, serif;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
   letter-spacing: -.4px;
 }
 
-.category-grid {
+.categories {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .category-card {
-  min-height: 125px;
-  padding: 17px 15px;
-  text-align: left;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  cursor: pointer;
+  min-width: 0;
+  min-height: 95px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 13px;
-  transition:
-    transform .25s,
-    border-color .25s,
-    background .25s,
-    box-shadow .25s;
+  padding: 15px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--shadow);
+  transition: transform .25s, border-color .25s, background .25s;
 }
 
 .category-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--cat-color);
+  transform: translateY(-3px);
 }
 
 .category-card.active {
-  background: var(--surface2);
   border-color: var(--cat-color);
-  box-shadow:
-    0 0 0 1px var(--cat-color),
-    0 10px 25px rgba(140, 104, 169, .12);
+  background: var(--surface-hover);
+  box-shadow: 0 0 0 1px var(--cat-color), var(--shadow);
 }
 
 .category-symbol {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
   color: var(--cat-color);
-  display: block;
 }
 
 .category-symbol svg {
@@ -325,69 +325,78 @@ body.dark .section-label {
 }
 
 .category-name {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 750;
   line-height: 1.4;
 }
 
 
-/* ==========================
+/* =========================================
    COLLECTION
-========================== */
+========================================= */
 
-.collection {
-  padding-bottom: 75px;
+.collection-section {
+  padding: 17px 0 35px;
+  scroll-margin-top: 20px;
 }
 
 .collection-heading {
   display: flex;
   align-items: center;
-  gap: 17px;
-  margin-bottom: 20px;
+  margin-bottom: 17px;
 }
 
 .collection-heading h2 {
   margin: 0;
-  font: 600 24px Georgia, serif;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 700;
 }
 
-.collection-line {
-  flex: 1;
+.collection-heading::after {
+  content: "";
   height: 1px;
+  flex: 1;
+  margin-left: 17px;
   background: var(--border);
 }
 
+
+/* SEARCH */
+
 .search-box {
-  height: 53px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 17px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
+  gap: 11px;
+  height: 49px;
+  padding: 0 15px;
+  margin-bottom: 17px;
   background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  transition: .2s;
   box-shadow: var(--shadow);
-  margin-bottom: 24px;
-  transition: border-color .2s;
 }
 
 .search-box:focus-within {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(173, 131, 209, .10);
 }
 
 .search-box > svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   color: var(--muted);
-  flex: none;
+  flex-shrink: 0;
 }
 
 .search-box input {
-  width: 100%;
-  border: none;
-  outline: none;
-  color: var(--text);
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
   background: transparent;
+  color: var(--text);
   font-size: 13px;
 }
 
@@ -396,146 +405,130 @@ body.dark .section-label {
 }
 
 .search-box button {
-  border: none;
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+  border: 0;
   background: transparent;
-  padding: 5px;
   cursor: pointer;
 }
 
 .search-box button svg {
-  width: 17px;
-  height: 17px;
+  width: 100%;
+  height: 100%;
 }
 
 
-/* ==========================
-   POEM CARDS
-========================== */
+/* =========================================
+   SHAYARI CARDS
+========================================= */
 
 .feed {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
+  gap: 15px;
 }
 
 .poem-card {
-  min-height: 170px;
-  padding: 25px 25px 23px;
   position: relative;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  cursor: pointer;
+  min-width: 0;
+  min-height: 125px;
+  padding: 23px 20px;
+  margin: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  transition:
-    transform .25s,
-    border-color .25s,
-    box-shadow .25s;
-  animation: cardAppear .5s ease both;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .25s, box-shadow .25s;
+  animation: cardIn .4s ease both;
 }
 
 .poem-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--accent);
-  box-shadow: 0 18px 40px rgba(116, 77, 133, .12);
-}
-
-.card-meta {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.card-number {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  font-weight: 700;
-}
-
-.card-category {
-  font-size: 9px;
-  color: var(--accent);
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  transform: translateY(-4px);
+  box-shadow: 0 14px 35px rgba(70, 45, 95, .11);
 }
 
 .card-poem {
   width: 100%;
+  color: var(--text);
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 2;
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 500 16px/2 "Noto Serif Devanagari", serif;
 }
 
 .card-author {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 13px;
-}
-
-@keyframes cardAppear {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.more {
-  margin: 27px auto 0;
-  padding: 12px 22px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  font-size: 12px;
+  position: absolute;
+  bottom: 9px;
+  right: 13px;
+  color: var(--accent);
+  font-size: 10px;
   font-weight: 700;
 }
 
-.more svg {
-  width: 16px;
-  height: 16px;
+/* LOAD MORE */
+
+.more-button {
+  display: block;
+  margin: 25px auto 0;
+  padding: 12px 25px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .empty {
-  grid-column: 1/-1;
-  padding: 50px 20px;
+  grid-column: 1 / -1;
+  padding: 40px 20px;
   text-align: center;
-  color: var(--muted);
   border: 1px dashed var(--border);
-  border-radius: 18px;
+  border-radius: 15px;
+  color: var(--muted);
 }
 
 
-/* ==========================
-   READER
-========================== */
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+
+/* =========================================
+   SHAYARI READER
+========================================= */
 
 .reader {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 25px;
-  background: #11131d;
+  background: #080b13;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -552,155 +545,153 @@ body.dark .section-label {
 
 .reader-background {
   position: absolute;
-  inset: -20px;
+  inset: -15px;
   background-position: center;
   background-size: cover;
+  background-repeat: no-repeat;
   transform: scale(1.04);
-  transition: transform 1.2s ease, background-image .5s;
+  transition: transform .8s;
 }
 
 .reader.open .reader-background {
   transform: scale(1);
 }
 
+/* Controlled image darkening, not excessive blur */
+
 .reader-overlay {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(130deg, rgba(10, 13, 26, .60), rgba(16, 17, 31, .74)),
-    radial-gradient(ellipse at 50% 45%, rgba(16, 21, 43, .05), rgba(5, 8, 17, .5));
+  background: rgba(9, 12, 23, .57);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
-.reader-content {
-  width: min(820px, 100%);
-  min-height: min(650px, 85vh);
+.reader-frame {
   position: relative;
   z-index: 2;
-  padding: 55px 45px;
+  width: min(760px, 100%);
+  min-height: min(680px, 85vh);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255,255,255,.19);
-  border-radius: 27px;
-  background: rgba(15, 17, 31, .19);
-  box-shadow:
-    0 25px 90px rgba(0,0,0,.32),
-    inset 0 0 45px rgba(255,255,255,.035);
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
-  transition: border-color .3s;
+  padding: 45px 35px;
+  border: 1px solid rgba(255, 255, 255, .23);
+  border-radius: 24px;
+  background: rgba(20, 22, 37, .15);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+  overflow: hidden;
 }
 
 .reader-text-area {
   width: 100%;
-  text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   user-select: none;
   -webkit-user-select: none;
-  cursor: default;
-  padding: 25px 5px;
+  touch-action: pan-y;
 }
 
 .reader-poem {
-  max-width: 720px;
-  margin: auto;
+  width: 100%;
   color: var(--reader-text);
-  font: 600 clamp(23px, 3.2vw, 37px)/2.05 "Noto Serif Devanagari", serif;
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: clamp(25px, 3.1vw, 36px);
+  font-weight: 600;
+  line-height: 2.1;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  text-shadow: 0 3px 18px rgba(0,0,0,.45);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, .65);
 }
 
 .reader-author {
-  margin-top: 24px;
-  color: #ead0ef;
-  font: italic 17px Georgia, serif;
+  margin-top: 22px;
+  color: #edc4e9;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: center;
 }
 
-.download-option {
+.reader-content.slide-next .reader-poem {
+  animation: readerNext .4s ease both;
+}
+
+.reader-content.slide-prev .reader-poem {
+  animation: readerPrev .4s ease both;
+}
+
+
+/* DOWNLOAD BUTTON */
+
+.download-button {
   position: absolute;
-  bottom: 28px;
+  bottom: 30px;
   left: 50%;
-  transform: translate(-50%, 15px) scale(.9);
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 13px 27px;
+  min-width: 145px;
+  padding: 13px 22px;
   border: 0;
-  border-radius: 100px;
-  background: linear-gradient(110deg, #f4d4ed, #c7b1ed);
-  color: #31253d;
+  border-radius: 50px;
+  background: #ffffff;
+  color: #292438;
   font-size: 13px;
   font-weight: 800;
-  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
   opacity: 0;
   visibility: hidden;
-  transition: opacity .25s, transform .25s, visibility .25s;
-  box-shadow: 0 10px 35px rgba(0,0,0,.28);
-  z-index: 5;
+  pointer-events: none;
+  transform: translate(-50%, 15px);
+  transition: .25s;
+  cursor: pointer;
 }
 
-.download-option svg {
+.download-button.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.download-button svg {
   width: 18px;
   height: 18px;
 }
 
-.download-option.visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0) scale(1);
-}
-
-.reader.slide-next .reader-poem {
-  animation: slideNext .42s ease both;
-}
-
-.reader.slide-prev .reader-poem {
-  animation: slidePrev .42s ease both;
-}
-
-.reader.slide-next .reader-author,
-.reader.slide-prev .reader-author {
-  animation: fadeUp .5s ease both;
-}
-
-@keyframes slideNext {
-  from { opacity: 0; transform: translateX(45px) scale(.97); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
-}
-
-@keyframes slidePrev {
-  from { opacity: 0; transform: translateX(-45px) scale(.97); }
-  to { opacity: 1; transform: translateX(0) scale(1); }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+.download-button:disabled {
+  opacity: .7;
 }
 
 
-/* ==========================
+/* =========================================
    TOAST
-========================== */
+========================================= */
 
 .toast {
   position: fixed;
-  z-index: 2000;
   bottom: 25px;
   left: 50%;
-  transform: translate(-50%, 15px);
+  z-index: 2000;
   padding: 12px 20px;
-  border-radius: 99px;
-  background: #242238;
-  color: #fff;
+  border-radius: 30px;
+  background: #282439;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
+  transform: translate(-50%, 15px);
   transition: .25s;
+  white-space: nowrap;
 }
 
 .toast.show {
@@ -709,185 +700,182 @@ body.dark .section-label {
 }
 
 
-/* ==========================
-   TABLET
-========================== */
+/* =========================================
+   ANIMATIONS
+========================================= */
 
-@media(max-width: 950px) {
-  .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@keyframes orbitOne {
+  to {
+    transform: rotate(385deg);
+  }
+}
+
+@keyframes orbitTwo {
+  to {
+    transform: rotate(-385deg) scale(1.1);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 
-  .category-card {
-    min-height: 110px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes readerNext {
+  from {
+    opacity: 0;
+    transform: translateX(45px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes readerPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-45px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
 
-/* ==========================
-   MOBILE
-========================== */
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-@media(max-width: 600px) {
+@media(max-width: 700px) {
 
   .topbar,
-  .main {
+  .main-container {
     width: calc(100% - 30px);
   }
 
   .topbar {
-    height: 68px;
-  }
-
-  .brand-icon {
-    width: 35px;
-    height: 35px;
-    font-size: 22px;
-  }
-
-  .brand-name {
-    font-size: 21px;
+    min-height: 70px;
   }
 
   .hero {
-    min-height: 190px;
-    margin: 22px 0 37px;
-    padding: 25px 23px;
-    border-radius: 21px;
+    min-height: 235px;
   }
 
-  .hero h1 {
+  .hero-symbol {
+    width: 88px;
+    height: 88px;
+    border-radius: 29px;
+  }
+
+  .hero-symbol span {
     font-size: 49px;
   }
 
-  .hero p {
-    font-size: 13px;
-  }
-
-  .hero-overline {
-    font-size: 8px;
-    letter-spacing: 2px;
-  }
-
-  .hero-decoration {
-    width: 115px;
-    height: 115px;
-    margin-right: 0;
-  }
-
-  .hero-letter {
-    width: 76px;
-    height: 76px;
-    border-radius: 25px;
-    font-size: 45px;
-  }
-
-  .spark {
-    font-size: 17px;
+  .hero h1 {
+    font-size: 36px;
   }
 
   .mood-section {
-    margin-bottom: 38px;
-  }
-
-  .section-label {
-    font-size: 8px;
-    letter-spacing: 2px;
+    padding-top: 27px;
   }
 
   .section-heading h2 {
-    font-size: 20px;
+    font-size: 23px;
   }
 
-  .category-grid {
+  .categories {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .category-card {
-    min-height: 105px;
-    padding: 14px;
-    border-radius: 15px;
-    gap: 9px;
-  }
-
-  .category-name {
-    font-size: 12px;
-  }
-
-  .category-symbol {
-    width: 21px;
-    height: 21px;
+    min-height: 85px;
+    padding: 13px;
   }
 
   .collection-heading h2 {
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .feed {
     grid-template-columns: 1fr;
-    gap: 13px;
+    gap: 11px;
   }
 
   .poem-card {
-    min-height: 150px;
-    padding: 22px 17px;
-    border-radius: 17px;
+    min-height: 105px;
+    padding: 19px 17px;
+    border-radius: 15px;
   }
 
   .card-poem {
-    font-size: 16px;
-    line-height: 1.95;
+    font-size: 15px;
+    line-height: 1.9;
   }
 
   .reader {
-    padding: 13px;
+    padding: 12px;
   }
 
-  .reader-content {
+  .reader-frame {
     width: 100%;
-    min-height: 78vh;
-    padding: 30px 19px 80px;
+    min-height: 86vh;
+    padding: 35px 20px;
     border-radius: 21px;
   }
 
   .reader-poem {
-    font-size: clamp(21px, 6vw, 29px);
-    line-height: 2.1;
+    font-size: clamp(23px, 6vw, 30px);
+    line-height: 2;
   }
 
   .reader-author {
-    font-size: 14px;
+    margin-top: 18px;
   }
 
-  .download-option {
-    bottom: 23px;
-    padding: 12px 24px;
+  .download-button {
+    bottom: 22px;
   }
 }
 
+@media(max-width: 360px) {
+  .brand-info strong {
+    font-size: 18px;
+  }
 
-/* ==========================
-   ACCESSIBILITY
-========================== */
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .theme-button {
+    min-width: 90px;
+    padding: 9px 11px;
+  }
+
+  .category-name {
+    font-size: 11px;
+  }
+}
 
 @media(prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
-}
-.reader-content.slide-next .reader-poem {
-  animation: slideNext .42s ease both;
-}
-
-.reader-content.slide-prev .reader-poem {
-  animation: slidePrev .42s ease both;
-}
-
-.reader-content.slide-next .reader-author,
-.reader-content.slide-prev .reader-author {
-  animation: fadeUp .5s ease both;
 }
