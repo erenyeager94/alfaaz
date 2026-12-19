@@ -1,0 +1,47 @@
+name: Publish shayari
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: publish-shayari
+
+jobs:
+  publish:
+    # Sirf jab owner "approved" label lagaye
+    if: github.event.label.name == 'approved' && startsWith(github.event.issue.title, '[Shayari]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const issue = context.payload.issue;
+            const [head, ...rest] = (issue.body || '').replace(/\r\n/g, '\n').split('\n---\n');
+            const get = k => ((head.match(new RegExp('^' + k + ':(.*)$', 'm')) || [])[1] || '').trim();
+            const poem = rest.join('\n---\n').trim().slice(0, 1500);
+            if (!poem) { core.setFailed('Empty poem'); return; }
+            const file = 'data/shayaris.json';
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+            if (!data.some(s => s.id === issue.number)) {
+              data.unshift({
+                id: issue.number,
+                title: get('Title').slice(0, 70),
+                author: (get('Author') || 'Anonymous').slice(0, 45),
+                poem,
+                date: new Date().toISOString().slice(0, 10)
+              });
+              fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+            }
+            await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: 'Shayari publish ho gayi ♡ Site par kuch minute mein dikhegi.' });
+            await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
+      - run: |
+          git config user.name "alfaaz-bot"
+          git config user.email "alfaaz-bot@users.noreply.github.com"
+          git add data/shayaris.json
+          git diff --cached --quiet || (git commit -m "Add shayari" && git push)
