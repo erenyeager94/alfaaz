@@ -22,20 +22,16 @@ jobs:
           script: |
             const fs = require('fs');
             const issue = context.payload.issue;
-            const [head, ...rest] = (issue.body || '').replace(/\r\n/g, '\n').split('\n---\n');
-            const get = k => ((head.match(new RegExp('^' + k + ':(.*)$', 'm')) || [])[1] || '').trim();
-            const poem = rest.join('\n---\n').trim().slice(0, 1500);
+            const m = (issue.body || '').replace(/\r\n/g, '\n').match(/^([\s\S]*?)\n\s*---\s*\n([\s\S]*)$/);
+            const head = m ? m[1] : '';
+            const author = ((head.match(/^Author:(.*)$/m) || [])[1] || '').trim() || 'Anonymous';
+            const poem = (m ? m[2] : '').trim().slice(0, 1500);
             if (!poem) { core.setFailed('Empty poem'); return; }
             const file = 'data/shayaris.json';
             const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-            if (!data.some(s => s.id === issue.number)) {
-              data.unshift({
-                id: issue.number,
-                title: get('Title').slice(0, 70),
-                author: (get('Author') || 'Anonymous').slice(0, 45),
-                poem,
-                date: new Date().toISOString().slice(0, 10)
-              });
+            const id = 'i' + issue.number;
+            if (!data.some(s => s.id === id)) {
+              data.unshift({ id, author: author.slice(0, 45), poem, date: new Date().toISOString().slice(0, 10) });
               fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
             }
             await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: 'Shayari publish ho gayi ♡ Site par kuch minute mein dikhegi.' });
