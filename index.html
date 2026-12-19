@@ -3,10 +3,10 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101018">
-  <meta name="description" content="Alfaaz - Har alfaaz mein ek kahani.">
-  <title>Alfaaz — Shayari</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#11101a">
+  <meta name="description" content="Alfaaz — Har alfaaz mein ek kahani.">
+  <title>Alfaaz — Shayari Collection</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,10 +18,13 @@
 
 <body data-theme="dark">
 
+  <!-- HEADER -->
   <header class="head">
+
     <div class="top-actions">
       <span class="site-label">✦ WORDS & EMOTIONS</span>
-      <button class="theme-btn" id="themeBtn" aria-label="Change theme">
+
+      <button class="theme-btn" id="themeBtn">
         ☀️ Light
       </button>
     </div>
@@ -32,11 +35,17 @@
     <p>Har alfaaz mein ek kahani...</p>
 
     <div class="hero-line"></div>
-    <span class="hero-caption">A COLLECTION OF FEELINGS</span>
+
+    <span class="hero-caption">
+      A COLLECTION OF FEELINGS
+    </span>
+
   </header>
 
-  <nav class="chips" id="chips" aria-label="Shayari categories"></nav>
+  <!-- CATEGORIES -->
+  <nav class="chips" id="chips"></nav>
 
+  <!-- MAIN -->
   <main class="wrap">
 
     <div class="feed-heading">
@@ -51,7 +60,7 @@
     <section class="feed" id="feed"></section>
 
     <button class="more" id="more" hidden>
-      Load More ↓
+      Explore More ↓
     </button>
 
     <footer>
@@ -63,61 +72,39 @@
 
   </main>
 
-  <!-- SHAYARI VIEW MODAL -->
-
+  <!-- FULL SCREEN READER -->
   <div class="modal" id="viewModal" aria-hidden="true">
 
     <div class="modal-backdrop" id="modalBackdrop"></div>
 
-    <div class="reader">
+    <div class="reader" id="reader">
 
       <div class="reader-bg" id="readerBg"></div>
-      <div class="reader-overlay"></div>
+      <div class="reader-overlay" id="readerOverlay"></div>
 
-      <div class="reader-top">
-        <span class="reader-brand">✦ ALFAAZ</span>
-
-        <button class="close-btn" id="closeModal" aria-label="Close">
-          ✕
-        </button>
-      </div>
+      <button class="close-btn" id="closeModal" aria-label="Close">
+        ×
+      </button>
 
       <div class="reader-content">
 
-        <span class="reader-category" id="readerCategory">
-          HEART TOUCHING
-        </span>
-
-        <div class="quote-icon">“</div>
+        <div class="reader-category" id="readerCategory"></div>
 
         <div class="reader-poem" id="readerPoem"></div>
 
         <div class="reader-author" id="readerAuthor"></div>
 
-        <div class="reader-divider"></div>
-
-        <div class="reader-actions">
-
-          <button class="reader-btn" id="readerCopy">
-            <span>▣</span> Copy
-          </button>
-
-          <button class="reader-btn download-btn" id="readerDownload">
-            <span>↓</span> Download Image
-          </button>
-
-        </div>
-
       </div>
 
-      <div class="reader-bottom">
-        MADE WITH LOVE · ALFAAZ
+      <div class="reader-hint">
+        PRESS ESC TO CLOSE
       </div>
 
     </div>
 
   </div>
 
+  <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
   <script src="app.js"></script>
