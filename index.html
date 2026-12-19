@@ -4,57 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fff6f8">
-<meta name="description" content="Alfaaz — ishq, judai aur dard ki shayari. Padho, likho aur share karo.">
-<title>Alfaaz — Shayari Community</title>
+<meta name="description" content="Alfaaz — shayari padho aur apni shayari likho.">
+<title>Alfaaz — Shayari</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><div class="logo">अ</div><div><h1>Alfaaz</h1><p>Shayari community</p></div></div>
-    <button class="btn main" id="openWriter">✎ <span>Shayari likho</span></button>
-  </div>
+
+<header class="head">
+  <div class="logo">अ</div>
+  <h1>Alfaaz</h1>
+  <p>Har alfaaz mein ek kahani</p>
 </header>
 
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-view="read">📖 Shayari</button>
+  <button class="tab" data-view="write">✎ Likho</button>
+</nav>
+
 <main class="wrap">
-  <section class="hero">
-    <div class="kicker">ISHQ · JUDAI · YAADEIN</div>
-    <h2>Jo kehna tha,<br><span>shayari ne keh diya.</span></h2>
-    <p>Dil ki baatein, adhoore ishq aur khoye hue logon ke naam. Padho, mehsoos karo aur apni bhi likho.</p>
+  <section id="read" class="view on">
+    <div class="feed" id="feed"></div>
   </section>
 
-  <section class="daily" id="daily"></section>
-
-  <section class="tools">
-    <input id="search" type="search" placeholder="🔍  Shayari ya shayar dhundho…" aria-label="Search">
-    <select id="sort" aria-label="Sort">
-      <option value="new">Newest</option><option value="old">Oldest</option><option value="liked">♥ Meri pasand</option>
-    </select>
+  <section id="write" class="view">
+    <div class="box">
+      <h2>Apni shayari likho</h2>
+      <label for="poem">Shayari</label>
+      <textarea id="poem" maxlength="1500" placeholder="Apne dil ke alfaaz yahan likho…"></textarea>
+      <div class="hint"><span>Har line waise hi dikhegi</span><span id="chars">0 / 1500</span></div>
+      <label for="author">Aapka naam</label>
+      <input id="author" maxlength="45" placeholder="Jaise: Eren">
+      <div class="preview" id="preview"></div>
+      <button class="btn main" id="publish">Publish ↗</button>
+      <p class="note">Publish dabane par GitHub khulega (account chahiye). Review ke baad shayari site par aa jayegi.</p>
+    </div>
   </section>
-  <div class="chips" id="chips"></div>
-  <div class="count" id="count"></div>
-  <section class="feed" id="feed"></section>
-  <footer>Alfaaz · Made with ♡ for your words</footer>
 </main>
-
-<button class="fab" id="fab" aria-label="Shayari likho">✎</button>
-
-<dialog id="writer">
-  <div class="dlg-head"><h3>✎ Nayi shayari</h3><button class="x" id="closeWriter" aria-label="Close">✕</button></div>
-  <label for="cat">Kis bare mein?</label>
-  <select id="cat"></select>
-  <label for="title">Title (optional)</label>
-  <input id="title" maxlength="70" placeholder="Jaise: Khamosh Raatein">
-  <label for="poem">Shayari</label>
-  <textarea id="poem" maxlength="1500" placeholder="Apne dil ke alfaaz yahan likho…"></textarea>
-  <div class="hint"><span>Har line waise hi dikhegi</span><span id="chars">0 / 1500</span></div>
-  <label for="author">Aapka naam</label>
-  <input id="author" maxlength="45" placeholder="Jaise: Eren">
-  <div class="preview" id="preview"></div>
-  <p class="note">Publish dabane par GitHub khulega (account chahiye). Review ke baad shayari site par aa jayegi.</p>
-  <div class="actions"><button class="btn main" id="publish">Publish ↗</button><button class="btn" id="cancel">Cancel</button></div>
-</dialog>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
 </body>
