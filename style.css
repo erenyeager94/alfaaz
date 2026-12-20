@@ -2253,29 +2253,151 @@ body.dark .hero { background: transparent; }
   }
 }
 
-/* SHAYARI COLOR DECK + ONE MATCHED BACKGROUND TREATMENT */
-.poem-card .card-image { filter:blur(3px) brightness(.72) saturate(.92) !important; transform:scale(1.045) !important; }
-.reader-background { filter:blur(3px) brightness(.72) saturate(.92) !important; transform:scale(1.045) !important; }
-.poem-card .card-overlay,.reader-shade {
-  background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.28) 48%,rgba(0,0,0,.42) 100%) !important;
-}
-.poem-color-red { color:#ff5268 !important; text-shadow:0 0 7px rgba(255,75,100,.70),0 0 18px rgba(255,65,90,.42) !important; }
-.poem-color-yellow { color:#ffe36e !important; text-shadow:0 0 7px rgba(255,220,80,.72),0 0 18px rgba(255,210,65,.42) !important; }
-.poem-color-blue { color:#72c8ff !important; text-shadow:0 0 7px rgba(75,175,255,.72),0 0 18px rgba(75,165,255,.42) !important; }
-.poem-color-pink { color:#ff91cf !important; text-shadow:0 0 7px rgba(255,105,190,.72),0 0 18px rgba(255,105,190,.42) !important; }
-@media (max-width:600px) { .poem-card .card-image,.reader-background { filter:blur(3px) brightness(.72) saturate(.92) !important; } }
 
-/* SINGLE RED WORD PER SHAYARI LINE */
-.poem-color-red,.poem-color-yellow,.poem-color-blue,.poem-color-pink { color:inherit !important; text-shadow:none !important; }
-.poem-card .poem-highlight,.reader-poem .poem-highlight {
-  color:#ff596f !important;
-  text-shadow:0 0 7px rgba(255,72,100,.72),0 0 20px rgba(255,55,88,.42) !important;
+/* =========================================================
+   ALFAAZ — SHARED ARTWORK SYSTEM + RANDOM SHAYARI COLORS
+   Keep image treatment identical across hero, cards, reader
+   and exported posters. Canvas values mirror these variables.
+========================================================= */
+:root {
+  --alfaaz-art-blur: 3px;
+  --alfaaz-art-brightness: .72;
+  --alfaaz-art-saturation: .92;
+  --alfaaz-art-opacity: 1;
+  --alfaaz-overlay-top: rgba(0,0,0,.18);
+  --alfaaz-overlay-mid: rgba(0,0,0,.28);
+  --alfaaz-overlay-bottom: rgba(0,0,0,.42);
 }
 
-/* FINAL SHAYARI HIGHLIGHT — deep dark red only */
-.poem-card .poem-highlight,
-.reader-poem .poem-highlight {
-  color: #8b0000 !important;
-  -webkit-text-fill-color: #8b0000 !important;
-  text-shadow: 0 1px 2px rgba(0,0,0,.72), 0 0 5px rgba(139,0,0,.24) !important;
+.hero {
+  background: linear-gradient(125deg, #f7f4f0 0%, #f1edf3 100%) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+.dark .hero {
+  background: linear-gradient(125deg, #18202a 0%, #24202d 100%) !important;
+}
+.hero-copy h1 {
+  color: var(--text) !important;
+  font-family: "Playfair Display", Georgia, serif !important;
+  font-size: clamp(36px, 5vw, 62px) !important;
+  line-height: 1.14 !important;
+  letter-spacing: -.9px !important;
+  text-shadow: none !important;
+}
+.hero-copy h1 span {
+  color: var(--accent) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+.hero-copy .eyebrow,
+.hero-copy .hero-subtitle,
+.hero-copy .hero-link {
+  text-shadow: none !important;
+}
+.hero-art {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.hero-image-frame {
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.42) !important;
+  box-shadow: 0 12px 30px rgba(20,16,28,.12) !important;
+}
+.hero-image-frame img,
+.poem-card .card-image,
+.reader-background {
+  filter:
+    blur(var(--alfaaz-art-blur))
+    brightness(var(--alfaaz-art-brightness))
+    saturate(var(--alfaaz-art-saturation)) !important;
+  opacity: var(--alfaaz-art-opacity) !important;
+}
+.hero-image-frame img,
+.poem-card .card-image {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+.hero-image-frame::after,
+.poem-card .card-overlay,
+.reader-shade {
+  background: linear-gradient(
+    180deg,
+    var(--alfaaz-overlay-top) 0%,
+    var(--alfaaz-overlay-mid) 48%,
+    var(--alfaaz-overlay-bottom) 100%
+  ) !important;
+}
+.hero-image-frame::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+.poem-card .card-image {
+  transform: scale(1.045) !important;
+}
+.reader-background {
+  inset: -12px !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  transform: scale(1.02) !important;
+}
+.poem-card .card-overlay,
+.reader-shade {
+  opacity: 1 !important;
+}
+
+/* One random, readable color per shayari, shared by every view and export. */
+.poem-card .poem-color,
+.reader-poem .poem-color {
+  color: var(--poem-color) !important;
+  -webkit-text-fill-color: var(--poem-color) !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.42) !important;
+}
+.poem-card .card-poem {
+  text-align: center !important;
+}
+.reader-poem {
+  text-align: center !important;
+}
+
+@media (max-width: 900px) {
+  .hero-copy h1 {
+    font-size: clamp(34px, 5.4vw, 50px) !important;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    gap: 22px !important;
+    padding: 27px 20px 23px !important;
+  }
+  .hero-copy h1 {
+    font-size: clamp(32px, 8vw, 42px) !important;
+    line-height: 1.16 !important;
+  }
+  .hero-image-frame {
+    width: min(100%, 240px) !important;
+    height: 205px !important;
+  }
+  .poem-card .card-poem {
+    overflow-wrap: anywhere !important;
+  }
+  .reader-poem {
+    overflow-wrap: anywhere !important;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .reader-background {
+    background-position: center center !important;
+  }
 }
