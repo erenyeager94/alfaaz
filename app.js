@@ -983,22 +983,52 @@ function changeHeroImage() {
   lastHeroImage = randomNumber;
 
   const heroImage = document.getElementById("heroImage");
-
   if (!heroImage) return;
 
-  const newImage = imagePath(randomNumber);
+  heroImage.src = imagePath(randomNumber);
+  heroImage.dataset.imageNumber = String(randomNumber);
+}
 
-  heroImage.style.opacity = "0.35";
+const heroArt = document.querySelector(".hero-art");
+if (heroArt) {
+  let heroDownloadTimer = null;
+  let heroDownloadButton = heroArt.querySelector(".hero-download-btn");
 
-  setTimeout(() => {
-    heroImage.src = newImage;
-    heroImage.onload = () => {
-      heroImage.style.opacity = "1";
-    };
-    heroImage.onerror = () => {
-      heroImage.style.opacity = "1";
-    };
-  }, 250);
+  if (!heroDownloadButton) {
+    heroDownloadButton = document.createElement("button");
+    heroDownloadButton.type = "button";
+    heroDownloadButton.className = "hero-download-btn";
+    heroDownloadButton.textContent = "↓ Download image";
+    heroDownloadButton.setAttribute("aria-label", "Download this hero image");
+    heroArt.appendChild(heroDownloadButton);
+  }
+
+  heroArt.addEventListener("click", (event) => {
+    if (event.target === heroDownloadButton) return;
+
+    heroDownloadButton.classList.add("show");
+    clearTimeout(heroDownloadTimer);
+    heroDownloadTimer = setTimeout(() => {
+      heroDownloadButton.classList.remove("show");
+    }, 3000);
+  });
+
+  heroDownloadButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const currentNumber = Number(heroImage?.dataset.imageNumber) ||
+      lastHeroImage || 1;
+    const link = document.createElement("a");
+    link.href = imagePath(currentNumber);
+    link.download = `alfaaz-image-${currentNumber}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    heroDownloadButton.classList.remove("show");
+    clearTimeout(heroDownloadTimer);
+    showToast("Image download start ho gaya!");
+  });
 }
 
 // First random image
