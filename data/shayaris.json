@@ -3,108 +3,378 @@
     "id": "s1",
     "author": "Mirza Ghalib",
     "poem": "Hazaaron khwahishein aisi ke har khwahish pe dam nikle,\nbahut nikle mere armaan, lekin phir bhi kam nikle.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "zindagi"
   },
   {
     "id": "s2",
     "author": "Mir Taqi Mir",
     "poem": "Patta patta boota boota haal hamaara jaane hai,\njaane na jaane gul hi na jaane, baagh toh saara jaane hai.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "ishq"
   },
   {
     "id": "s3",
     "author": "Mirza Ghalib",
     "poem": "Ishq ne Ghalib nikamma kar diya,\nwarna hum bhi aadmi the kaam ke.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "attitude"
   },
   {
     "id": "s4",
     "author": "Allama Iqbal",
     "poem": "Sitaaron se aage jahaan aur bhi hain,\nabhi ishq ke imtihaan aur bhi hain.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "motivation"
   },
   {
     "id": "s5",
     "author": "Mirza Ghalib",
     "poem": "Dil hi toh hai na sang-o-khisht, dard se bhar na aaye kyun,\nroyenge hum hazaar baar, koi hamein rulaaye kyun.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "dard"
   },
   {
     "id": "s6",
     "author": "Momin Khan Momin",
     "poem": "Tum mere paas hote ho goya,\njab koi doosra nahin hota.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "love"
   },
   {
     "id": "s7",
     "author": "Bahadur Shah Zafar",
     "poem": "Lagta nahin hai dil mera ujde dayaar mein,\nkis ki bani hai aalam-e-naa-paayedaar mein.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "sad"
   },
   {
     "id": "s8",
     "author": "Mirza Ghalib",
     "poem": "Ye na thi hamaari qismat ke visaal-e-yaar hota,\nagar aur jeete rehte, yahi intezaar hota.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "intezaar"
   },
   {
     "id": "s9",
     "author": "Mir Taqi Mir",
     "poem": "Ibtida-e-ishq hai, rota hai kya,\naage aage dekhiye hota hai kya.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "ishq"
   },
   {
     "id": "s10",
     "author": "Jigar Moradabadi",
     "poem": "Ye ishq nahin aasaan, bas itna samajh leejiye,\nik aag ka dariya hai aur doob ke jaana hai.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "ishq"
   },
   {
     "id": "s11",
     "author": "Mirza Ghalib",
     "poem": "Ishq par zor nahin, hai ye woh aatish Ghalib,\nke lagaaye na lage aur bujhaaye na bane.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "love"
   },
   {
     "id": "s12",
     "author": "Daagh Dehlvi",
     "poem": "Khoob parda hai ke chilman se lage baithe hain,\nsaaf chhupte bhi nahin, saamne aate bhi nahin.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "love"
   },
   {
     "id": "s14",
     "author": "Mir Taqi Mir",
     "poem": "Dikhaai diye yun ke bekhud kiya,\nhamein aap se bhi juda kar chale.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "love"
   },
   {
     "id": "s15",
     "author": "Mirza Ghalib",
     "poem": "Hum ko maaloom hai jannat ki haqeeqat lekin,\ndil ke khush rakhne ko Ghalib ye khayaal achha hai.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "zindagi"
   },
   {
     "id": "s16",
     "author": "Bahadur Shah Zafar",
     "poem": "Bulbul ko baaghbaan se na sayyaad se gila,\nqismat mein qaid likhi thi fasl-e-bahaar mein.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "sad"
   },
   {
     "id": "s17",
     "author": "Allama Iqbal",
     "poem": "Khudi ko kar buland itna ke har taqdeer se pehle,\nkhuda bande se khud poochhe, bata teri raza kya hai.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "motivation"
   },
   {
     "id": "s19",
     "author": "Mirza Ghalib",
     "poem": "Aah ko chahiye ik umr asar hone tak,\nkaun jeeta hai teri zulf ke sar hone tak.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "intezaar"
   },
   {
     "id": "s21",
     "author": "Mirza Ghalib",
     "poem": "Koi ummeed bar nahin aati,\nkoi soorat nazar nahin aati.",
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "sad"
+  },
+  {
+    "id": "alfaaz-001",
+    "author": "Alfaaz Original",
+    "category": "love",
+    "poem": "Teri baaton ka asar kuch yun rehta hai,\nKhamosh rahun phir bhi dil tera naam kehta hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-002",
+    "author": "Alfaaz Original",
+    "category": "love",
+    "poem": "Na vaadon ki zaroorat, na alfaazon ka shor,\nTera saath mil jaaye toh kaafi hai aur.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-003",
+    "author": "Alfaaz Original",
+    "category": "love",
+    "poem": "Teri muskurahat se subah roshan hoti hai,\nTeri yaad se shaam bhi gulshan hoti hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-004",
+    "author": "Alfaaz Original",
+    "category": "love",
+    "poem": "Kuch rishte lafzon se nahi, ehsaas se bante hain,\nDoor rehkar bhi kuch log dil ke paas rehte hain.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-005",
+    "author": "Alfaaz Original",
+    "category": "sad",
+    "poem": "Hansi chehre par rahi, dil mein khamoshi thi,\nSabne haal poocha, kisi ne wajah na poochhi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-006",
+    "author": "Alfaaz Original",
+    "category": "sad",
+    "poem": "Waqt guzra toh samjha, kuch pal lautte nahi,\nKuch log yaad rehte hain, magar milte nahi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-007",
+    "author": "Alfaaz Original",
+    "category": "sad",
+    "poem": "Raat bhar khidki pe yaadon ka pehra raha,\nSubah hui toh dil wahi tanha thehra raha.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-008",
+    "author": "Alfaaz Original",
+    "category": "sad",
+    "poem": "Jo baat keh na sake, woh aankhon mein reh gayi,\nEk chhoti si mulaqat bhi kahani ban gayi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-009",
+    "author": "Alfaaz Original",
+    "category": "dard",
+    "poem": "Dard ko lafzon mein dhalna aasaan nahi hota,\nHar muskurata chehra pareshaan nahi hota.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-010",
+    "author": "Alfaaz Original",
+    "category": "dard",
+    "poem": "Kuch zakhm waqt ke saath awaaz nahi karte,\nBas insaan ko pehle jaisa rehne nahi dete.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-011",
+    "author": "Alfaaz Original",
+    "category": "dard",
+    "poem": "Humne khamoshi ko bhi samjha ek zubaan,\nHar kisi ko kahan milta hai dil ka tarjuman.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-012",
+    "author": "Alfaaz Original",
+    "category": "dard",
+    "poem": "Jo toot kar bhi dua de, us dil ka kya kehna,\nHar dard ko chup rakhna bhi aasaan nahi sehna.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-013",
+    "author": "Alfaaz Original",
+    "category": "attitude",
+    "poem": "Apni raah khud chunte hain, manzil khud banate hain,\nHum waqt ke saath nahi, apne hausle se aage jaate hain.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-014",
+    "author": "Alfaaz Original",
+    "category": "attitude",
+    "poem": "Na bheed ka hissa, na shor ki pehchaan,\nApne kaam se likhte hain hum apna naam.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-015",
+    "author": "Alfaaz Original",
+    "category": "attitude",
+    "poem": "Jhukna adab mein seekha hai, haar mein nahi,\nKhud par yakeen hai, kisi ke izhaar mein nahi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-016",
+    "author": "Alfaaz Original",
+    "category": "attitude",
+    "poem": " andaaz saada rakha, iraade buland hain,\nHum kam bolte hain, par apne faisle pasand hain.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-017",
+    "author": "Alfaaz Original",
+    "category": "zindagi",
+    "poem": "Zindagi har roz naya sabaq sikha jaati hai,\nKabhi hansati hai, kabhi khud se mila jaati hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-018",
+    "author": "Alfaaz Original",
+    "category": "zindagi",
+    "poem": "Raaste mushkil hon toh qadam dheeme sahi,\nRuk jaana manzil ka jawaab nahi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-019",
+    "author": "Alfaaz Original",
+    "category": "zindagi",
+    "poem": "Har subah ek naya safha khol deti hai,\nZindagi umeed ka matlab bol deti hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-020",
+    "author": "Alfaaz Original",
+    "category": "zindagi",
+    "poem": "Jo pal mila hai use jee bhar ke jee lena,\nKal ka pata nahi, aaj ko apna keh lena.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-021",
+    "author": "Alfaaz Original",
+    "category": "dosti",
+    "poem": "Dosti ka rishta hisaab nahi maangta,\nSaccha dost har waqt jawaab nahi maangta.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-022",
+    "author": "Alfaaz Original",
+    "category": "dosti",
+    "poem": "Faasle hon phir bhi apnapan kam nahi hota,\nDost woh hai jiska zikr kabhi kam nahi hota.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-023",
+    "author": "Alfaaz Original",
+    "category": "dosti",
+    "poem": "Hansi baantne wale bahut mil jaate hain,\nMushkil mein saath dene wale dost kehlaate hain.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-024",
+    "author": "Alfaaz Original",
+    "category": "dosti",
+    "poem": "Na roz mulaqat, na roz guftagu zaroori,\nSacchi dosti mein bas niyat hoti hai poori.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-025",
+    "author": "Alfaaz Original",
+    "category": "bewafai",
+    "poem": "Jis par bharosa tha, wahi raasta badal gaya,\nHum dekhte reh gaye aur mausam nikal gaya.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-026",
+    "author": "Alfaaz Original",
+    "category": "bewafai",
+    "poem": "Woh apni manzil ke hue, hum yaadon ke reh gaye,\nKuch waade waqt ke saath adhoore reh gaye.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-027",
+    "author": "Alfaaz Original",
+    "category": "bewafai",
+    "poem": "Shikayat bhi kya karte, faisla unka tha,\nHumne toh dil diya tha, badalna unka tha.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-028",
+    "author": "Alfaaz Original",
+    "category": "bewafai",
+    "poem": "Kisi ko rok kar mohabbat nahi milti,\nJo dil se ho juda, uski aahat nahi milti.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-029",
+    "author": "Alfaaz Original",
+    "category": "ishq",
+    "poem": "Ishq mein shor nahi, ek sukoon sa hota hai,\nNaam labon par aaye toh dil roshan hota hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-030",
+    "author": "Alfaaz Original",
+    "category": "ishq",
+    "poem": "Teri yaad ka mausam dil mein thehra rehta hai,\nHar khali lamha tera pata poochhta rehta hai.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-031",
+    "author": "Alfaaz Original",
+    "category": "ishq",
+    "poem": "Mohabbat ka matlab sirf paas rehna nahi,\nKisi ki khushi mein apna sukoon dhoondhna bhi sahi.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-032",
+    "author": "Alfaaz Original",
+    "category": "ishq",
+    "poem": "Ek nazar ne dil ko itna samjha diya,\nJo keh na paaye lafz, khamoshi ne bata diya.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-033",
+    "author": "Alfaaz Original",
+    "category": "intezaar",
+    "poem": "Darwaze par aahat ka gumaan hota raha,\nDil be-wajah tera intezaar karta raha.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-034",
+    "author": "Alfaaz Original",
+    "category": "intezaar",
+    "poem": "Ghadi ki sui chalti rahi apni raftaar se,\nHum wahi thehre rahe ek mulaqat ke intezaar mein.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-035",
+    "author": "Alfaaz Original",
+    "category": "intezaar",
+    "poem": "Aane ki khabar na sahi, umeed toh rehne do,\nIs dil ko kuch pal aur intezaar karne do.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "alfaaz-036",
+    "author": "Alfaaz Original",
+    "category": "intezaar",
+    "poem": "Shaam dhalti rahi, raaste chup rahe,\nHum kisi ke lautne ki aas mein baithe rahe.",
+    "date": "2026-12-20"
   }
 ]
