@@ -568,19 +568,14 @@ function stopTyping() {
 
 function startTyping() {
   stopTyping();
-  if (!state.readerOpen || state.paused || state.typingIndex >= state.typingText.length) return;
-
-  state.typingTimer = setInterval(() => {
-    if (state.paused || !state.readerOpen) {
-      stopTyping();
-      return;
-    }
-
-    state.typingIndex = Math.min(state.typingIndex + 1, state.typingText.length);
-    readerPoem.innerHTML = formatPoemMarkup(state.typingText.slice(0, state.typingIndex), state.filteredPoems[state.readerIndex]);
-
-    if (state.typingIndex >= state.typingText.length) stopTyping();
-  }, 30);
+  if (!state.readerOpen || state.paused) return;
+  if (state.typingIndex >= state.typingText.length) { startReaderTimer(); return; }
+  state.typingTimer=setInterval(()=>{
+    if(state.paused||!state.readerOpen){stopTyping();return;}
+    state.typingIndex=Math.min(state.typingIndex+1,state.typingText.length);
+    readerPoem.innerHTML=formatPoemMarkup(state.typingText.slice(0,state.typingIndex),state.filteredPoems[state.readerIndex]);
+    if(state.typingIndex>=state.typingText.length){stopTyping();startReaderTimer();}
+  },30);
 }
 
 function updateReaderPlaybackButton() {
@@ -599,20 +594,14 @@ function toggleReaderPlayback() {
 }
 
 function showReaderPoem() {
-  const poem = state.filteredPoems[state.readerIndex];
-  if (!poem) return;
-
-  stopTyping();
-  state.typingText = poem.text;
-  state.typingIndex = 0;
-  readerPoem.textContent = "";
+  const poem=state.filteredPoems[state.readerIndex];
+  if(!poem)return;
+  stopReaderTimer();stopTyping();state.elapsedBeforePause=0;
+  state.typingText=poem.text;state.typingIndex=0;readerPoem.textContent="";
+  readerAuthor.textContent=poem.author?`— ${poem.author}`:"";
+  const imageNumber=getImageNumber(state.readerIndex);
+  setReaderImage(imageNumber);readerProgress.style.width="0%";
   startTyping();
-  readerAuthor.textContent = poem.author ? `— ${poem.author}` : "";
-
-  const imageNumber = getImageNumber(state.readerIndex);
-  setReaderImage(imageNumber);
-
-  readerProgress.style.width = "0%";
 }
 
 function openReader(index, updateUrl = true) {
@@ -641,7 +630,6 @@ function openReader(index, updateUrl = true) {
   }
   // Every newly opened shayari gets a fresh random allowed track and a random start point.
   playRandomSong();
-  startReaderTimer();
   startWeather();
 }
 
@@ -680,9 +668,7 @@ function changeReader(direction) {
     playRandomSong();
   }
 
-  if (!state.paused) {
-    startReaderTimer();
-  }
+  // The typing-completion callback starts the next countdown.
 }
 
 $("#backBtn").addEventListener("click", closeReader);
@@ -732,7 +718,7 @@ reader.addEventListener("click", (event) => {
 ========================= */
 
 function stopReaderTimer() {
-  clearInterval(state.timerId);
+  clearTimeout(state.timerId);
   clearInterval(state.progressId);
   state.timerId = null;
   state.progressId = null;
@@ -740,32 +726,26 @@ function stopReaderTimer() {
 
 function startReaderTimer() {
   stopReaderTimer();
-
-  if (!state.readerOpen || state.paused) return;
-
-  const duration = CONFIG.autoChangeSeconds * 1000;
-  state.timerStartedAt = Date.now() - state.elapsedBeforePause;
-
-  state.progressId = setInterval(() => {
-    const elapsed = Date.now() - state.timerStartedAt;
-    const percent = Math.min((elapsed / duration) * 100, 100);
-    readerProgress.style.width = `${percent}%`;
-  }, 80);
-
-  state.timerId = setInterval(() => {
-    state.elapsedBeforePause = 0;
-    changeReader(1);
-  }, Math.max(100, duration - state.elapsedBeforePause));
+  if(!state.readerOpen||state.paused||state.typingIndex<state.typingText.length)return;
+  const duration=CONFIG.autoChangeSeconds*1000;
+  const remaining=Math.max(100,duration-state.elapsedBeforePause);
+  state.timerStartedAt=Date.now()-state.elapsedBeforePause;
+  state.progressId=setInterval(()=>{
+    const elapsed=Date.now()-state.timerStartedAt;
+    readerProgress.style.width=`${Math.min(elapsed/duration*100,100)}%`;
+  },80);
+  state.timerId=setTimeout(()=>{
+    state.timerId=null;state.elapsedBeforePause=0;changeReader(1);
+  },remaining);
 }
 
 function pauseReaderTimer() {
   if (state.paused || !state.readerOpen) return;
 
   state.paused = true;
-  state.elapsedBeforePause = Math.min(
-    Date.now() - state.timerStartedAt,
-    CONFIG.autoChangeSeconds * 1000
-  );
+  state.elapsedBeforePause = state.timerId === null
+    ? 0
+    : Math.min(Date.now() - state.timerStartedAt, CONFIG.autoChangeSeconds * 1000);
 
   stopReaderTimer();
   stopTyping();
@@ -779,7 +759,6 @@ function resumeReaderTimer() {
   state.paused = false;
   resumeWeather();
   startTyping();
-  startReaderTimer();
   updateReaderPlaybackButton();
 }
 
@@ -911,59 +890,49 @@ window.addEventListener("resize", () => {
    DOWNLOAD SHAYARI POSTER
 ========================= */
 
-/* One complete word is selected once per poem and reused everywhere. */
+/* Pick 3–7 complete words once per poem; reuse the same selection everywhere. */
 const poemHighlightAssignments = new WeakMap();
-
 function getPoemHighlight(poem) {
-  if (!poem || typeof poem !== "object") return null;
+  if (!poem || typeof poem !== "object") return [];
   if (poemHighlightAssignments.has(poem)) return poemHighlightAssignments.get(poem);
   const original = String(poem.text ?? poem.poem ?? "");
   const words = [...original.matchAll(/[\p{L}\p{N}]+/gu)];
-  if (!words.length) {
-    poemHighlightAssignments.set(poem, null);
-    return null;
-  }
-  const selected = words[Math.floor(Math.random() * words.length)];
-  const occurrence = words.slice(0, words.indexOf(selected))
-    .filter((item) => item[0] === selected[0]).length;
-  const value = { start: selected.index, end: selected.index + selected[0].length,
-    word: selected[0], occurrence };
-  poemHighlightAssignments.set(poem, value);
-  return value;
+  if (!words.length) { poemHighlightAssignments.set(poem, []); return []; }
+  const count = Math.min(words.length, 3 + Math.floor(Math.random() * 5));
+  const indexes = shuffleArray(words.map((_,i)=>i)).slice(0,count).sort((a,b)=>a-b);
+  const selected = indexes.map(index=>({
+    index, start:words[index].index, end:words[index].index+words[index][0].length,
+    word:words[index][0]
+  }));
+  poemHighlightAssignments.set(poem,selected);
+  return selected;
 }
-
-function formatPoemMarkup(text, poem) {
-  const visible = String(text ?? "");
-  const chosen = getPoemHighlight(poem);
-  if (!chosen || chosen.end > visible.length) return escapeHTML(visible);
-  return escapeHTML(visible.slice(0, chosen.start)) +
-    '<span class="poem-highlight">' + escapeHTML(visible.slice(chosen.start, chosen.end)) +
-    '</span>' + escapeHTML(visible.slice(chosen.end));
+function formatPoemMarkup(text,poem) {
+  const visible=String(text??""), highlights=getPoemHighlight(poem);
+  let output="",cursor=0;
+  highlights.forEach(item=>{
+    if(item.end>visible.length||item.start<cursor)return;
+    output+=escapeHTML(visible.slice(cursor,item.start));
+    output+='<span class="poem-highlight">'+escapeHTML(visible.slice(item.start,item.end))+'</span>';
+    cursor=item.end;
+  });
+  return output+escapeHTML(visible.slice(cursor));
 }
-
-function drawPoemCanvasLine(ctx, line, centerX, y, highlight, state) {
-  const matches = [...line.matchAll(/[\p{L}\p{N}]+/gu)];
-  let cursor = 0;
-  const parts = [];
-  matches.forEach((match) => {
-    let color = "#FFFFFF";
-    if (highlight && match[0] === highlight.word) {
-      if (state.count === highlight.occurrence) color = "#8B0000";
-      state.count += 1;
-    }
-    if (match.index > cursor) parts.push({ text: line.slice(cursor, match.index), color: "#FFFFFF" });
-    parts.push({ text: match[0], color });
-    cursor = match.index + match[0].length;
+function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
+  const matches=[...line.matchAll(/[\p{L}\p{N}]+/gu)];
+  const selected=new Set(highlights.map(item=>item.index));
+  const parts=[];let cursor=0;
+  matches.forEach(match=>{
+    const color=selected.has(state.wordIndex)?"#8B0000":"#FFFFFF";
+    state.wordIndex++;
+    if(match.index>cursor)parts.push({text:line.slice(cursor,match.index),color:"#FFFFFF"});
+    parts.push({text:match[0],color});
+    cursor=match.index+match[0].length;
   });
-  if (cursor < line.length) parts.push({ text: line.slice(cursor), color: "#FFFFFF" });
-  const total = parts.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
-  let x = centerX - total / 2;
-  ctx.textAlign = "left";
-  parts.forEach((part) => {
-    ctx.fillStyle = part.color;
-    ctx.fillText(part.text, x, y);
-    x += ctx.measureText(part.text).width;
-  });
+  if(cursor<line.length)parts.push({text:line.slice(cursor),color:"#FFFFFF"});
+  const total=parts.reduce((sum,part)=>sum+ctx.measureText(part.text).width,0);
+  let x=centerX-total/2;ctx.textAlign="left";
+  parts.forEach(part=>{ctx.fillStyle=part.color;ctx.fillText(part.text,x,y);x+=ctx.measureText(part.text).width;});
 }
 
 function downloadPoem(poem, imageNumber) {
@@ -1012,7 +981,7 @@ function downloadPoem(poem, imageNumber) {
 
     ctx.fillStyle = "#111014";
     ctx.fillRect(0, 0, width, height);
-    const scale = Math.min((width - 36) / img.width, (height - 36) / img.height);
+    const scale = Math.max(width / img.width, height / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
     ctx.save();
@@ -1075,7 +1044,7 @@ function downloadPoem(poem, imageNumber) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const highlight = getPoemHighlight(poem);
-    const occurrenceState = { count: 0 };
+    const occurrenceState = { wordIndex: 0 };
     ctx.shadowColor = "rgba(0,0,0,.62)";
     ctx.shadowBlur = 10;
 
@@ -1118,6 +1087,29 @@ function downloadPoem(poem, imageNumber) {
 // Only these selected MP3 tracks are allowed in the random playlist.
 const allowedSongNumbers = [3, 5, 6, 9, 12, 13, 14, 15, 26, 28];
 const songs = allowedSongNumbers.map(songPath);
+const SONG_ROTATION_KEY="alfaaz-song-rotation-v1";
+function readSongRotation(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(SONG_ROTATION_KEY)||"{}");
+    const played=Array.isArray(saved.played)?[...new Set(saved.played.filter(i=>Number.isInteger(i)&&i>=0&&i<songs.length))]:[];
+    const last=Number.isInteger(saved.last)&&saved.last>=0&&saved.last<songs.length?saved.last:null;
+    return {played,last};
+  }catch(_){return {played:[],last:null};}
+}
+function chooseRandomSongIndex(){
+  if(!songs.length)return 0;
+  const rotation=readSongRotation();
+  let remaining=songs.map((_,i)=>i).filter(i=>!rotation.played.includes(i));
+  const newCycle=remaining.length===0;
+  if(newCycle){
+    remaining=songs.map((_,i)=>i);
+    if(remaining.length>1&&rotation.last!==null)remaining=remaining.filter(i=>i!==rotation.last);
+  }
+  const selected=remaining[Math.floor(Math.random()*remaining.length)];
+  const played=newCycle?[selected]:[...rotation.played,selected];
+  try{localStorage.setItem(SONG_ROTATION_KEY,JSON.stringify({played,last:selected}));}catch(_){}
+  return selected;
+}
 
 // Soft background playback. Browsers require a real user gesture before audio.
 audio.preload = "auto";
@@ -1189,14 +1181,9 @@ async function previousSong() {
 }
 
 async function playRandomSong() {
-  if (!songs.length) return;
-  let nextIndex = Math.floor(Math.random() * songs.length);
-  if (songs.length > 1 && nextIndex === state.currentSong) {
-    nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
-  }
-  // No metadata wait or random seek: begin the new track immediately.
-  loadSong(nextIndex, false);
-  playMusic();
+  if(!songs.length)return;
+  loadSong(chooseRandomSongIndex(),false);
+  await playMusic();
 }
 
 musicBtn.addEventListener("click", () => {
@@ -1275,7 +1262,7 @@ async function init() {
     heroImage.src = imagePath(1);
   }
 
-  loadSong(Math.floor(Math.random() * songs.length));
+  loadSong(chooseRandomSongIndex());
   await loadAllPoems();
 }
 
