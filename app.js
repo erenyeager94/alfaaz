@@ -941,8 +941,18 @@ function getPoemHighlight(poem) {
   const original = String(poem.text ?? poem.poem ?? "");
   const words = [...original.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-\u2010-\u2015][\p{L}\p{M}\p{N}]+)*/gu)];
   if (!words.length) { poemHighlightAssignments.set(poem, []); return []; }
-  const count = Math.min(words.length, 4 + Math.floor(Math.random() * 4));
-  const indexes = shuffleArray(words.map((_,i)=>i)).slice(0,count).sort((a,b)=>a-b);
+  const targetCount = Math.min(7, 4 + Math.floor(Math.random() * 4));
+  const maxSpacedCount = Math.ceil(words.length / 2);
+  const count = Math.min(targetCount, maxSpacedCount);
+  const indexes = [];
+  // Pick complete words with at least one unhighlighted word between them.
+  for (const index of shuffleArray(words.map((_,i)=>i))) {
+    if (indexes.length >= count) break;
+    if (indexes.every(selectedIndex => Math.abs(selectedIndex - index) > 1)) {
+      indexes.push(index);
+    }
+  }
+  indexes.sort((a,b)=>a-b);
   const selected = indexes.map(index=>({
     index, start:words[index].index, end:words[index].index+words[index][0].length,
     word:words[index][0]
