@@ -924,7 +924,6 @@ function getPoemHighlight(poem) {
     return null;
   }
   const selected = words[Math.floor(Math.random() * words.length)];
-  const sameWordMatches = [...original.matchAll(new RegExp("[\\p{L}\\p{N}]*", "gu"))];
   const occurrence = words.slice(0, words.indexOf(selected))
     .filter((item) => item[0] === selected[0]).length;
   const value = { start: selected.index, end: selected.index + selected[0].length,
