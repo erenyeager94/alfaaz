@@ -2220,143 +2220,43 @@ body.dark .hero { background: transparent; }
 }
 
 
-/* =========================================================
-   ALFAAZ — SHARED ARTWORK + WHITE / DARK-RED SHAYARI SYSTEM
-========================================================= */
+/* ALFAAZ shared full-cover artwork and two-color shayari system */
 :root {
-  --alfaaz-art-blur: 3px;
-  --alfaaz-art-brightness: .72;
-  --alfaaz-art-saturation: .92;
-  --alfaaz-art-opacity: 1;
-  --alfaaz-overlay-top: rgba(0,0,0,.22);
-  --alfaaz-overlay-mid: rgba(0,0,0,.32);
-  --alfaaz-overlay-bottom: rgba(0,0,0,.46);
-  --alfaaz-poem-text: #FFFFFF;
-  --alfaaz-poem-highlight: #8B0000;
+  --alfaaz-art-blur:3px;--alfaaz-art-brightness:.72;--alfaaz-art-saturation:.92;--alfaaz-art-opacity:1;
+  --alfaaz-overlay-top:rgba(0,0,0,.28);--alfaaz-overlay-mid:rgba(0,0,0,.38);--alfaaz-overlay-bottom:rgba(0,0,0,.52);
+  --alfaaz-poem-text:#FFFFFF;--alfaaz-poem-highlight:#8B0000;
 }
-
-.hero {
-  background: linear-gradient(125deg, #f7f4f0 0%, #f1edf3 100%) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
+.hero-image-frame,.poem-card{background:#111014 !important;overflow:hidden !important;}
+.hero-image-frame img,.poem-card .card-image,.reader-background{
+  filter:blur(var(--alfaaz-art-blur)) brightness(var(--alfaaz-art-brightness)) saturate(var(--alfaaz-art-saturation)) !important;
+  opacity:var(--alfaaz-art-opacity) !important;
 }
-.dark .hero {
-  background: linear-gradient(125deg, #18202a 0%, #24202d 100%) !important;
+.hero-image-frame img,.poem-card .card-image{
+  width:100% !important;height:100% !important;object-fit:cover !important;
+  object-position:center 45% !important;background:#111014 !important;transform:none !important;
 }
-.hero-copy h1 {
-  color: var(--text) !important;
-  font-family: "Playfair Display", Georgia, serif !important;
-  font-size: clamp(36px, 5vw, 62px) !important;
-  line-height: 1.14 !important;
-  letter-spacing: -.9px !important;
-  text-shadow: none !important;
+.hero-image-frame{position:relative !important;isolation:isolate;}
+.hero-image-frame::after,.poem-card .card-overlay,.reader-shade{
+  background:linear-gradient(180deg,var(--alfaaz-overlay-top) 0%,var(--alfaaz-overlay-mid) 48%,var(--alfaaz-overlay-bottom) 100%) !important;
 }
-.hero-copy h1 span {
-  color: var(--accent) !important;
-  background: none !important;
-  -webkit-text-fill-color: currentColor !important;
-  text-shadow: none !important;
+.hero-image-frame::after{content:"" !important;display:block !important;position:absolute !important;inset:0 !important;z-index:1 !important;border-radius:inherit !important;pointer-events:none !important;}
+.poem-card .card-overlay,.reader-shade{opacity:1 !important;}
+.reader-background{
+  position:absolute !important;inset:0 !important;background-color:#111014 !important;
+  background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important;transform:none !important;
 }
-
-/* One image treatment for home artwork, cards and full-screen reader. */
-.hero-image-frame,
-.poem-card {
-  background: #111014 !important;
+.poem-card .card-poem,.reader-poem{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;text-align:center !important;}
+.poem-card .poem-highlight,.reader-poem .poem-highlight{
+  color:#8B0000 !important;-webkit-text-fill-color:#8B0000 !important;background:none !important;
+  text-shadow:0 2px 10px rgba(0,0,0,.72) !important;
 }
-.hero-image-frame img,
-.poem-card .card-image,
-.reader-background {
-  filter:
-    blur(var(--alfaaz-art-blur))
-    brightness(var(--alfaaz-art-brightness))
-    saturate(var(--alfaaz-art-saturation)) !important;
-  opacity: var(--alfaaz-art-opacity) !important;
+@media(max-width:900px){
+  .hero-image-frame img,.poem-card .card-image{object-position:center 42% !important;}
+  .reader-background{background-position:center 42% !important;}
 }
-.hero-image-frame img,
-.poem-card .card-image {
-  object-fit: contain !important;
-  object-position: center center !important;
-  background: #111014 !important;
-  transform: none !important;
+@media(max-width:600px){
+  .hero-image-frame img,.poem-card .card-image{object-position:center 38% !important;}
+  .reader-background{background-position:center 38% !important;}
+  .poem-card .card-poem,.reader-poem{overflow-wrap:anywhere !important;}
 }
-.hero-image-frame::after,
-.poem-card .card-overlay,
-.reader-shade {
-  background: linear-gradient(
-    180deg,
-    var(--alfaaz-overlay-top) 0%,
-    var(--alfaaz-overlay-mid) 48%,
-    var(--alfaaz-overlay-bottom) 100%
-  ) !important;
-}
-.hero-image-frame {
-  position: relative !important;
-  overflow: hidden !important;
-}
-.hero-image-frame::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 1 !important;
-  border-radius: inherit !important;
-  pointer-events: none !important;
-}
-.poem-card .card-overlay,
-.reader-shade {
-  opacity: 1 !important;
-}
-.reader-background {
-  inset: 0 !important;
-  background-color: #111014 !important;
-  background-size: contain !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  transform: none !important;
-}
-
-/* All poem words are white except one complete selected word. */
-.poem-card .card-poem,
-.reader-poem {
-  color: var(--alfaaz-poem-text) !important;
-  -webkit-text-fill-color: var(--alfaaz-poem-text) !important;
-}
-.poem-card .poem-highlight,
-.reader-poem .poem-highlight {
-  color: var(--alfaaz-poem-highlight) !important;
-  -webkit-text-fill-color: var(--alfaaz-poem-highlight) !important;
-  text-shadow: 0 2px 10px rgba(0,0,0,.62) !important;
-}
-.poem-card .card-poem,
-.reader-poem {
-  text-align: center !important;
-}
-
-@media (max-width: 900px) {
-  .hero-copy h1 {
-    font-size: clamp(34px, 5.4vw, 50px) !important;
-  }
-}
-@media (max-width: 600px) {
-  .hero {
-    gap: 22px !important;
-    padding: 27px 20px 23px !important;
-  }
-  .hero-copy h1 {
-    font-size: clamp(32px, 8vw, 42px) !important;
-    line-height: 1.16 !important;
-  }
-  .hero-image-frame {
-    width: min(100%, 240px) !important;
-    height: 205px !important;
-  }
-  .poem-card .card-poem,
-  .reader-poem {
-    overflow-wrap: anywhere !important;
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .reader-background {
-    background-position: center center !important;
-  }
-}
+@media(max-height:520px) and (orientation:landscape){.reader-background{background-position:center center !important;}}
