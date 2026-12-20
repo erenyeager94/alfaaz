@@ -77,8 +77,12 @@ function imagePath(number) {
 }
 
 function songPath(number) {
-  return CONFIG.songFolder +
-    encodeURIComponent(`song (${number}).mp3`);
+  // Build a same-origin absolute URL so GitHub Pages subpaths and spaces
+  // in filenames are handled consistently.
+  return new URL(
+    CONFIG.songFolder + encodeURIComponent(`song (${number}).mp3`),
+    document.baseURI
+  ).href;
 }
 
 /* =========================
@@ -1007,8 +1011,10 @@ function downloadPoem(poem, imageNumber) {
 const allowedSongNumbers = [3, 5, 6, 9, 12, 13, 14, 15, 26, 28];
 const songs = allowedSongNumbers.map(songPath);
 
-// Soft background playback with a slightly lower, warmer lo-fi tone.
-audio.volume = 0.24;
+// Soft background playback. Browsers require a real user gesture before audio.
+audio.preload = "auto";
+audio.volume = 0.32;
+audio.muted = false;
 audio.playbackRate = 0.94;
 audio.preservesPitch = false;
 if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = false;
@@ -1020,33 +1026,54 @@ function updateMusicButton() {
 }
 
 function loadSong(index, startInMiddle = true) {
-  state.currentSong = (index + songs.length) % songs.length;
+  if (!songs.length) return;
 
-  // Seek only after metadata is available; start at a random middle point.
-  audio.addEventListener("loadedmetadata", () => {
+  state.currentSong = (index + songs.length) % songs.length;
+  audio.pause();
+  audio.src = songs[state.currentSong];
+
+  // Start from a gentle random point after the browser reads MP3 metadata.
+  const seekToStart = () => {
     if (!startInMiddle || !Number.isFinite(audio.duration) || audio.duration < 12) {
       audio.currentTime = 0;
       return;
     }
-
-    const minTime = Math.min(18, audio.duration * 0.2);
-    const maxTime = Math.max(minTime, audio.duration * 0.72);
+    const minTime = Math.min(12, audio.duration * 0.15);
+    const maxTime = Math.max(minTime, audio.duration * 0.68);
     audio.currentTime = minTime + Math.random() * (maxTime - minTime);
-  }, { once: true });
+  };
 
-  audio.src = songs[state.currentSong];
+  audio.addEventListener("loadedmetadata", seekToStart, { once: true });
   audio.load();
 }
 
 async function playMusic() {
   try {
-    if (!audio.src) loadSong(state.currentSong, true);
-    await audio.play();
+    if (!songs.length) {
+      showToast("Playlist mein MP3 files nahi mili.");
+      return;
+    }
+
+    if (!audio.getAttribute("src")) loadSong(state.currentSong, false);
+    audio.muted = false;
+    audio.volume = 0.32;
+
+    // Calling play() directly from the Music/card click preserves the
+    // browser's user-gesture permission while the MP3 buffers.
+    const playRequest = audio.play();
+    if (playRequest && typeof playRequest.then === "function") {
+      await playRequest;
+    }
+
     state.musicStarted = true;
     updateMusicButton();
   } catch (error) {
     console.error("Music playback error:", error);
-    showToast("Music browser ne block kiya ya MP3 load nahi hui. Play button dobara dabao.");
+    showToast(
+      error && error.name === "NotAllowedError"
+        ? "Music ke liye upar ♫ button ek baar dabao."
+        : "MP3 load nahi hui. Internet aur songs folder check karo."
+    );
     updateMusicButton();
   }
 }
@@ -1079,8 +1106,12 @@ async function playRandomSong() {
 }
 
 musicBtn.addEventListener("click", () => {
-  if (audio.paused) playMusic();
-  else pauseMusic();
+  if (audio.paused) {
+    if (!audio.getAttribute("src")) loadSong(state.currentSong, false);
+    playMusic();
+  } else {
+    pauseMusic();
+  }
 });
 
 prevSongBtn.addEventListener("click", previousSong);
