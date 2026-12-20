@@ -36,7 +36,8 @@ const state = {
   typingTimer: null,
   typingIndex: 0,
   typingText: "",
-  hintTimer: null
+  hintTimer: null,
+  downloadInProgress: false
 };
 
 /* =========================
@@ -380,16 +381,17 @@ function renderCards() {
       button.textContent = label;
       button.addEventListener("click", (event) => {
         event.stopPropagation();
-        menu.hidden = true;
-        menuToggle.setAttribute("aria-expanded", "false");
-        action();
+        const isDownload = label === "Download";
+        menu.hidden = !isDownload;
+        menuToggle.setAttribute("aria-expanded", String(isDownload));
+        action(button);
       });
       menu.appendChild(button);
     };
 
     addMenuAction("Copy link", () => copyPoemLink(poem));
     addMenuAction("Share", () => sharePoem(poem));
-    addMenuAction("Download", () => downloadPoem(poem, imageNumber));
+    addMenuAction("Download", (button) => downloadPoem(poem, imageNumber, button));
 
     menuToggle.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -587,7 +589,7 @@ function updateReaderPlaybackButton() {
 }
 
 function toggleReaderPlayback() {
-  if (!state.readerOpen) return;
+  if (state.downloadInProgress || !state.readerOpen) return;
   if (state.paused) resumeReaderTimer();
   else pauseReaderTimer();
   updateReaderPlaybackButton();
@@ -634,6 +636,7 @@ function openReader(index, updateUrl = true) {
 }
 
 function closeReader() {
+  if (state.downloadInProgress) return;
   state.readerOpen = false;
   state.paused = false;
 
@@ -653,7 +656,7 @@ function closeReader() {
 }
 
 function changeReader(direction) {
-  if (!state.readerOpen || !state.filteredPoems.length) return;
+  if (state.downloadInProgress || !state.readerOpen || !state.filteredPoems.length) return;
 
   state.readerIndex =
     (state.readerIndex + direction + state.filteredPoems.length) %
@@ -703,10 +706,9 @@ $("#readerShare").addEventListener("click", () => {
   closeReaderMenu();
 });
 
-$("#readerDownload").addEventListener("click", () => {
+$("#readerDownload").addEventListener("click", (event) => {
   const poem = state.filteredPoems[state.readerIndex];
-  if (poem) downloadPoem(poem, getImageNumber(state.readerIndex));
-  closeReaderMenu();
+  if (poem) downloadPoem(poem, getImageNumber(state.readerIndex), event.currentTarget);
 });
 
 reader.addEventListener("click", (event) => {
@@ -726,7 +728,7 @@ function stopReaderTimer() {
 
 function startReaderTimer() {
   stopReaderTimer();
-  if(!state.readerOpen||state.paused||state.typingIndex<state.typingText.length)return;
+  if(state.downloadInProgress||!state.readerOpen||state.paused||state.typingIndex<state.typingText.length)return;
   const duration=CONFIG.autoChangeSeconds*1000;
   const remaining=Math.max(100,duration-state.elapsedBeforePause);
   state.timerStartedAt=Date.now()-state.elapsedBeforePause;
@@ -935,55 +937,88 @@ function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
   parts.forEach(part=>{ctx.fillStyle=part.color;ctx.fillText(part.text,x,y);x+=ctx.measureText(part.text).width;});
 }
 
-function downloadPoem(poem, imageNumber) {
-  const choice = window.prompt(
-    "Kis size mein download karna hai?\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080",
-    "mobile"
-  );
-  if (choice === null) return;
-
-  const format = choice.trim().toLowerCase();
-  if (format !== "mobile" && format !== "laptop") {
-    showToast("Mobile ya Laptop type karo.");
+async function downloadPoem(poem, imageNumber, button = null) {
+  if (state.downloadInProgress) {
+    showToast("Poster abhi download ho raha hai.");
     return;
   }
+  if (!poem) return;
 
-  const mobile = format === "mobile";
-  const img = new Image();
+  state.downloadInProgress = true;
+  const readerWasOpen = state.readerOpen;
+  const readerWasPaused = state.paused;
+  const originalButtonText = button ? button.textContent : "";
+  const menu = button ? button.closest(".poem-menu, .reader-menu") : null;
 
-  img.onload = async () => {
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch (_) {}
+  // Freeze the current reader poem and stop its countdown before any async work.
+  if (readerWasOpen) {
+    stopReaderTimer();
+    stopTyping();
+  }
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Downloading...";
+    button.setAttribute("aria-busy", "true");
+  }
+  showToast("Poster prepare ho raha hai...");
+
+  try {
+    const choice = window.prompt(
+      "Kis size mein download karna hai?\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080",
+      "mobile"
+    );
+    if (choice === null) return;
+
+    const format = choice.trim().toLowerCase();
+    if (format !== "mobile" && format !== "laptop") {
+      showToast("Mobile ya Laptop type karo.");
+      return;
+    }
+
+    const mobile = format === "mobile";
+    const img = await preloadImage(imageNumber);
+    if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) {
+      throw new Error("Background image load nahi hui.");
+    }
+    if (img.decode) {
+      try { await img.decode(); } catch (_) {
+        if (!img.naturalWidth) throw new Error("Background image decode nahi hui.");
+      }
     }
 
     const width = mobile ? 1080 : 1920;
     const height = mobile ? 1920 : 1080;
+    const fontSpec = `600 ${mobile ? 112 : 78}px "Cormorant Garamond"`;
+    if (document.fonts) {
+      try {
+        await document.fonts.load(fontSpec);
+        await document.fonts.ready;
+      } catch (fontError) {
+        console.warn("Poster font load fallback:", fontError);
+      }
+    }
+
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      showToast("Poster create nahi ho paya.");
-      return;
-    }
+    if (!ctx) throw new Error("Poster canvas create nahi ho paya.");
 
-    // Read the same CSS variables used by the website artwork layers.
     const artworkStyles = getComputedStyle(document.documentElement);
     const blur = artworkStyles.getPropertyValue("--alfaaz-art-blur").trim() || "3px";
     const brightness = artworkStyles.getPropertyValue("--alfaaz-art-brightness").trim() || ".72";
     const saturation = artworkStyles.getPropertyValue("--alfaaz-art-saturation").trim() || ".92";
     const opacityValue = Number(artworkStyles.getPropertyValue("--alfaaz-art-opacity").trim() || "1");
     const imageOpacity = Number.isFinite(opacityValue) ? opacityValue : 1;
-    const overlayTop = artworkStyles.getPropertyValue("--alfaaz-overlay-top").trim() || "rgba(0,0,0,.18)";
-    const overlayMiddle = artworkStyles.getPropertyValue("--alfaaz-overlay-mid").trim() || "rgba(0,0,0,.28)";
-    const overlayBottom = artworkStyles.getPropertyValue("--alfaaz-overlay-bottom").trim() || "rgba(0,0,0,.42)";
+    const overlayTop = artworkStyles.getPropertyValue("--alfaaz-overlay-top").trim() || "rgba(0,0,0,.28)";
+    const overlayMiddle = artworkStyles.getPropertyValue("--alfaaz-overlay-mid").trim() || "rgba(0,0,0,.38)";
+    const overlayBottom = artworkStyles.getPropertyValue("--alfaaz-overlay-bottom").trim() || "rgba(0,0,0,.52)";
 
     ctx.fillStyle = "#111014";
     ctx.fillRect(0, 0, width, height);
-    const scale = Math.max(width / img.width, height / img.height);
-    const drawWidth = img.width * scale;
-    const drawHeight = img.height * scale;
+    const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+    const drawWidth = img.naturalWidth * scale;
+    const drawHeight = img.naturalHeight * scale;
     ctx.save();
     ctx.filter = "blur(" + blur + ") brightness(" + brightness + ") saturate(" + saturation + ")";
     ctx.globalAlpha = imageOpacity;
@@ -1000,40 +1035,28 @@ function downloadPoem(poem, imageNumber) {
     const maxWidth = width * (mobile ? .82 : .78);
     const maxHeight = height * (mobile ? .68 : .70);
     const paragraphs = String(poem.text).split("\n");
-
     const buildLines = (fontSize) => {
       ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
       const lines = [];
-
-      paragraphs.forEach((paragraph) => {
-        if (!paragraph.trim()) {
-          lines.push("");
-          return;
-        }
-
+      paragraphs.forEach(paragraph => {
+        if (!paragraph.trim()) { lines.push(""); return; }
         const words = paragraph.trim().split(/\s+/);
         let line = "";
-
-        words.forEach((word) => {
+        words.forEach(word => {
           const candidate = line ? line + " " + word : word;
           if (line && ctx.measureText(candidate).width > maxWidth) {
             lines.push(line);
             line = word;
-          } else {
-            line = candidate;
-          }
+          } else line = candidate;
         });
-
         if (line) lines.push(line);
       });
-
       return lines;
     };
 
     let fontSize = mobile ? 112 : 78;
     let lines = buildLines(fontSize);
     let lineHeight = fontSize * 1.45;
-
     while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 46 : 38)) {
       fontSize -= 2;
       lines = buildLines(fontSize);
@@ -1047,37 +1070,49 @@ function downloadPoem(poem, imageNumber) {
     const occurrenceState = { wordIndex: 0 };
     ctx.shadowColor = "rgba(0,0,0,.62)";
     ctx.shadowBlur = 10;
-
     const totalTextHeight = lines.length * lineHeight;
     let y = (height - totalTextHeight) / 2 + lineHeight / 2;
-
-    lines.forEach((line) => {
+    lines.forEach(line => {
       drawPoemCanvasLine(ctx, line, width / 2, y, highlight, occurrenceState);
       y += lineHeight;
     });
-
     ctx.shadowBlur = 0;
 
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        showToast("Poster download nahi ho paya.");
-        return;
-      }
+    const blob = await new Promise((resolve,reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error("PNG generate nahi ho paya.")), "image/png");
+    });
+    if (!blob || blob.size < 1000) throw new Error("Poster file empty ya incomplete hai.");
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = mobile
-        ? "alfaaz-shayari-mobile.png"
-        : "alfaaz-shayari-desktop.png";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast("Shayari downloaded!");
-    }, "image/png");
-  };
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = mobile ? "alfaaz-shayari-mobile.png" : "alfaaz-shayari-desktop.png";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast("Shayari downloaded!");
+  } catch (error) {
+    console.error("ALFAAZ poster download failed:", error);
+    showToast(error.message || "Poster download nahi ho paya. Dobara try karo.");
+  } finally {
+    state.downloadInProgress = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalButtonText || "Download";
+      button.removeAttribute("aria-busy");
+    }
+    if (menu) menu.hidden = true;
 
-  img.onerror = () => showToast("Image load nahi hui. Dobara try karo.");
-  img.src = imagePath(imageNumber);
+    // Resume from a fresh 15 seconds only if the reader was playing before download.
+    if (readerWasOpen && state.readerOpen && !readerWasPaused) {
+      state.paused = false;
+      state.elapsedBeforePause = 0;
+      if (state.typingIndex < state.typingText.length) startTyping();
+      else startReaderTimer();
+    }
+  }
 }
 
 /* =========================
