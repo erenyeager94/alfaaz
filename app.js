@@ -851,3 +851,42 @@ async function init() {
 }
 
 init();
+/* =========================
+   RANDOM HERO IMAGE
+========================= */
+
+let lastHeroImage = 1;
+
+function changeHeroImage() {
+  let randomNumber;
+
+  do {
+    randomNumber = Math.floor(Math.random() * CONFIG.totalImages) + 1;
+  } while (randomNumber === lastHeroImage && CONFIG.totalImages > 1);
+
+  lastHeroImage = randomNumber;
+
+  const heroImage = document.getElementById("heroImage");
+
+  if (!heroImage) return;
+
+  const newImage = imagePath(randomNumber);
+
+  heroImage.style.opacity = "0.35";
+
+  setTimeout(() => {
+    heroImage.src = newImage;
+    heroImage.onload = () => {
+      heroImage.style.opacity = "1";
+    };
+    heroImage.onerror = () => {
+      heroImage.style.opacity = "1";
+    };
+  }, 250);
+}
+
+// First random image
+changeHeroImage();
+
+// Change every 5 seconds
+setInterval(changeHeroImage, 5000);
