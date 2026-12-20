@@ -561,14 +561,6 @@ function setReaderImage(number) {
     `url("${imagePath(safeNumber)}")`;
 }
 
-function paintPoemText(value) {
-  const safe = String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-  return safe.replace(/\b(mohabbat|ishq|yaad|khwab|zindagi|dard|safar|sukoon|alfaaz|dil)\b/gi,
-    '<span class="poem-accent">$1</span>');
-}
-
 function stopTyping() {
   clearInterval(state.typingTimer);
   state.typingTimer = null;
@@ -585,7 +577,7 @@ function startTyping() {
     }
 
     state.typingIndex = Math.min(state.typingIndex + 2, state.typingText.length);
-    readerPoem.innerHTML = paintPoemText(state.typingText.slice(0, state.typingIndex));
+    readerPoem.textContent = state.typingText.slice(0, state.typingIndex);
 
     if (state.typingIndex >= state.typingText.length) stopTyping();
   }, 24);
