@@ -14,7 +14,7 @@ ALFAAZ is a responsive shayari collection built with HTML, CSS and vanilla JavaS
 - Highlight 3–7 complete words in dark red per shayari; all remaining poem words stay pure white.
 - Reuse the same random highlights across cards, reader and downloaded posters for each poem during a page visit.
 - Full-cover responsive artwork with shared filters and overlay.
-- Download 1080 × 1920 mobile and 1920 × 1080 desktop PNG posters.
+- Download 1080 × 1920 mobile and 1920 × 1080 desktop PNG posters with a loading state, image/font readiness checks and failure recovery.
 - Random music rotation without repeats until every selected track has played.
 - Light/dark theme, copy/share, rotating artwork and reader visual effects.
 
@@ -84,6 +84,10 @@ Only the existing selected MP3 tracks are used:
 Random playback selects only tracks not yet played in the current cycle. The played-track list and last selected track are stored in browser local storage so a refresh does not unnecessarily restart the cycle. When all selected tracks have played, a new cycle begins and avoids choosing the previous cycle's last track first when alternatives exist. Browser autoplay restrictions may require pressing Play once.
 
 The player retains previous, play/pause, random and next controls, volume settings and automatic progression when a song ends.
+
+## Download safety and timer behavior
+
+When a download starts, the reader countdown and typing animation are paused and the current poem is locked against navigation until poster generation finishes. The poster waits for its background image and required font to load, then creates a PNG and triggers the browser download. The Download control shows a temporary **Downloading...** state and blocks duplicate requests. On success or failure, the control is restored; if the reader was playing before the request, the countdown resumes with a fresh 15-second interval (after any unfinished typing completes). If the reader was already paused, it stays paused. Cancelling the size prompt also restores the original state.
 
 ## Other interface features
 
