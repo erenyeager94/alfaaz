@@ -4,24 +4,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f7fb">
-  <meta name="description" content="Alfaaz - A collection of emotions, memories and unsaid words.">
-  <title>Alfaaz — Feel Every Word</title>
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="description" content="Alfaaz — a little collection of emotions, memories and unsaid words.">
+  <title>Alfaaz — Feelings in Words</title>
   <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
-
 <body>
 
   <header class="topbar">
     <a class="brand" href="#">
       <span class="brand-mark">A</span>
-      <span>Alfaaz</span>
+      <span>alfaaz<span class="brand-dot">.</span></span>
     </a>
 
     <div class="top-actions">
-      <button class="icon-btn" id="musicBtn" aria-label="Play or pause music" title="Play / Pause">♫</button>
-      <button class="icon-btn" id="nextSongBtn" aria-label="Next song" title="Next song">⏭</button>
-      <button class="icon-btn" id="themeBtn" aria-label="Change theme" title="Change theme">
+      <button class="icon-button" id="musicButton" aria-label="Play music" title="Music">
+        <span id="musicIcon">♫</span>
+      </button>
+      <button class="icon-button" id="themeButton" aria-label="Change theme" title="Change theme">
         <span id="themeIcon">☾</span>
       </button>
     </div>
@@ -31,117 +32,95 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">WORDS THAT TOUCH THE SOUL</p>
+        <p class="eyebrow"><span></span> WORDS THAT TOUCH THE SOUL</p>
 
         <h1>
-          Some feelings are
-          <br>
+          Some feelings are<br>
           <span>better in words.</span>
         </h1>
 
         <p class="hero-subtitle">
           A little collection of emotions, memories and unsaid words.
         </p>
+
+        <a href="#collection" class="hero-link">
+          Explore the collection <span>↗</span>
+        </a>
       </div>
 
       <div class="hero-art">
-        <img
-          id="heroImage"
-          src="images/img%20(1).jpg"
-          alt="Alfaaz featured image"
-        >
-        <div class="hero-image-overlay"></div>
+        <div class="hero-image-frame">
+          <img id="heroImage" src="images/img%20(1).jpg" alt="Alfaaz featured artwork">
+        </div>
+        <div class="hero-decoration hero-decoration-one"></div>
+        <div class="hero-decoration hero-decoration-two"></div>
+        <span class="hero-image-caption">A feeling, captured in words.</span>
       </div>
+
+      <div class="hero-bottom-line"></div>
     </section>
 
-    <section class="library">
-
+    <section class="collection-section" id="collection">
       <div class="section-heading">
         <div>
           <p class="eyebrow">THE COLLECTION</p>
-          <h2>Explore shayari</h2>
+          <h2>Words from the heart<span>.</span></h2>
         </div>
+        <p class="section-description">Find the words you couldn't say.</p>
       </div>
 
-      <div class="toolbar">
-
-        <div class="category-list" id="chips">
-          <button class="chip active" data-category="all">All</button>
-          <button class="chip" data-category="love">Love</button>
-          <button class="chip" data-category="sad">Sad</button>
-          <button class="chip" data-category="heart">Heart</button>
-          <button class="chip" data-category="attitude">Attitude</button>
+      <div class="filter-bar">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Search your feelings..." autocomplete="off">
         </div>
 
-        <input
-          id="searchInput"
-          class="search-input"
-          type="search"
-          placeholder="Search shayari..."
-          aria-label="Search shayari"
-        >
-
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Shayari</option>
+          <option value="attitude">Attitude</option>
+          <option value="love">Love</option>
+          <option value="heart">Heart</option>
+          <option value="sad">Sad</option>
+        </select>
       </div>
 
-      <div class="feed" id="feed"></div>
+      <p id="loadingStatus" class="loading-status" role="status">Loading shayari...</p>
 
-      <div class="loading-area" id="loadingArea" hidden>
-        <span class="loader"></span>
-        <p>Loading more shayari...</p>
-      </div>
-
-      <div class="scroll-sentinel" id="scrollSentinel"></div>
-
-      <p class="end-message" id="endMessage" hidden>
-        You have reached the end.
-      </p>
-
-      <p class="empty-state" id="emptyState" hidden>
-        No shayari found.
-      </p>
-
+      <div id="shayariContainer" class="shayari-grid"></div>
+      <div id="scrollSentinel" class="scroll-sentinel"></div>
     </section>
+
+    <footer class="footer">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark">A</span>
+        <span>alfaaz<span class="brand-dot">.</span></span>
+      </a>
+      <p>Some feelings deserve to stay forever.</p>
+    </footer>
+
   </main>
 
-  <!-- FULL SCREEN READER -->
-
-  <section class="reader" id="reader" aria-hidden="true">
-
-    <div class="reader-background" id="readerImage"></div>
-
+  <!-- Reader -->
+  <div class="reader" id="reader" aria-hidden="true">
+    <img class="reader-background" id="readerBackground" src="" alt="">
+    <div class="reader-overlay"></div>
     <canvas id="weatherCanvas"></canvas>
 
-    <div class="reader-shade"></div>
-
-    <button class="back-btn" id="backBtn" aria-label="Back">
-      ← Back
+    <button class="reader-back" id="readerBack">
+      <span>←</span> Back
     </button>
 
-    <div class="reader-content">
-
-      <p class="reader-label">ALFAAZ</p>
-
-      <div class="reader-poem" id="readerPoem"></div>
-
-      <p class="reader-author" id="readerAuthor"></p>
-
-      <p class="reader-hint">
-        Swipe to change · Hold to pause · Double tap to close
-      </p>
-
+    <div class="reader-content" id="readerContent">
+      <p class="reader-category" id="readerCategory"></p>
+      <p class="reader-text" id="readerText"></p>
+      <p class="reader-hint">Swipe to change · Hold to pause</p>
     </div>
+  </div>
 
-    <div class="reader-progress">
-      <span id="readerProgress"></span>
-    </div>
+  <!-- Background music -->
+  <audio id="backgroundMusic" preload="none"></audio>
 
-  </section>
-
-  <audio id="backgroundMusic" preload="auto"></audio>
-
-  <div class="toast" id="toast" role="status"></div>
-
-  <script src="app.js"></script>
+  <div id="toast" class="toast"></div>
 
 </body>
 </html>
