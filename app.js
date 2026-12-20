@@ -769,7 +769,7 @@ function downloadPoem(poem, imageNumber) {
 }
 
 /* =========================
-   MUSIC PLAYER - WEBM
+   MUSIC PLAYER - MP3
 ========================= */
 
 const songs = Array.from(
@@ -800,7 +800,7 @@ async function playMusic() {
     updateMusicButton();
   } catch (error) {
     console.error("Music playback error:", error);
-    showToast("Song play nahi hua. MP3 file ka naam check karo.");
+    showToast("MP3 song load nahi hua. Internet connection aur song/ folder check karo.");
     updateMusicButton();
   }
 }
