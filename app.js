@@ -1025,25 +1025,12 @@ function updateMusicButton() {
   musicBtn.setAttribute("aria-label", audio.paused ? "Play music" : "Pause music");
 }
 
-function loadSong(index, startInMiddle = true) {
+function loadSong(index, startInMiddle = false) {
   if (!songs.length) return;
 
   state.currentSong = (index + songs.length) % songs.length;
   audio.pause();
   audio.src = songs[state.currentSong];
-
-  // Start from a gentle random point after the browser reads MP3 metadata.
-  const seekToStart = () => {
-    if (!startInMiddle || !Number.isFinite(audio.duration) || audio.duration < 12) {
-      audio.currentTime = 0;
-      return;
-    }
-    const minTime = Math.min(12, audio.duration * 0.15);
-    const maxTime = Math.max(minTime, audio.duration * 0.68);
-    audio.currentTime = minTime + Math.random() * (maxTime - minTime);
-  };
-
-  audio.addEventListener("loadedmetadata", seekToStart, { once: true });
   audio.load();
 }
 
@@ -1084,16 +1071,16 @@ function pauseMusic() {
 }
 
 async function nextSong() {
-  loadSong(state.currentSong + 1, true);
+  loadSong(state.currentSong + 1, false);
   await playMusic();
 }
 
 async function previousSong() {
-  loadSong(state.currentSong - 1, true);
+  loadSong(state.currentSong - 1, false);
   await playMusic();
 }
 
-async function playRandomSong() {
+async async function playRandomSong() {
   if (!songs.length) return;
 
   let nextIndex = Math.floor(Math.random() * songs.length);
@@ -1101,7 +1088,7 @@ async function playRandomSong() {
     nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
   }
 
-  loadSong(nextIndex, true);
+  loadSong(nextIndex, false);
   await playMusic();
 }
 
