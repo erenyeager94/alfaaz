@@ -2264,3 +2264,10 @@ body.dark .hero { background: transparent; }
 .poem-color-blue { color:#72c8ff !important; text-shadow:0 0 7px rgba(75,175,255,.72),0 0 18px rgba(75,165,255,.42) !important; }
 .poem-color-pink { color:#ff91cf !important; text-shadow:0 0 7px rgba(255,105,190,.72),0 0 18px rgba(255,105,190,.42) !important; }
 @media (max-width:600px) { .poem-card .card-image,.reader-background { filter:blur(3px) brightness(.72) saturate(.92) !important; } }
+
+/* SINGLE RED WORD PER SHAYARI LINE */
+.poem-color-red,.poem-color-yellow,.poem-color-blue,.poem-color-pink { color:inherit !important; text-shadow:none !important; }
+.poem-card .poem-highlight,.reader-poem .poem-highlight {
+  color:#ff596f !important;
+  text-shadow:0 0 7px rgba(255,72,100,.72),0 0 20px rgba(255,55,88,.42) !important;
+}
