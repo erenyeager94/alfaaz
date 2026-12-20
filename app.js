@@ -1,39 +1,18 @@
 
 "use strict";
 
-/* =====================================
-   ALFAAZ SETTINGS
-===================================== */
-
 const $ = id => document.getElementById(id);
 
+/* SETTINGS */
+
 const PAGE_SIZE = 12;
-const AUTO_CHANGE_TIME = 7000;
-const QUOTE_CHANGE_TIME = 4500;
-
-/*
-  IMAGES:
-  images/img (1).jpg
-  images/img (2).jpg
-  ...
-  images/img (49).jpg
-*/
-
+const AUTO_TIME = 7000;
 const IMAGE_COUNT = 49;
 
 const IMAGES = Array.from(
   { length: IMAGE_COUNT },
   (_, i) => `images/img%20(${i + 1}).jpg`
 );
-
-/*
-  SONGS:
-  songs/song1.mp3
-  songs/song2.mp3
-  songs/song3.mp3
-
-  Jitne songs hon, utne naam yahan add karna.
-*/
 
 const SONGS = [
   "songs/song1.mp3",
@@ -42,124 +21,76 @@ const SONGS = [
 ];
 
 const FILES = [
-  { key: "attitude", name: "Attitude", path: "data/attitude.txt" },
-  { key: "love", name: "Love", path: "data/love.txt" },
-  { key: "heart", name: "Heart Touching", path: "data/heart.txt" },
-  { key: "sad", name: "Sad · Bewafa", path: "data/sad.txt" },
-  { key: "classic", name: "Mashhoor Shayar", path: "data/shayaris.json" }
+  { key: "attitude", path: "data/attitude.txt" },
+  { key: "love", path: "data/love.txt" },
+  { key: "heart", path: "data/heart.txt" },
+  { key: "sad", path: "data/sad.txt" },
+  { key: "classic", path: "data/shayaris.json" }
 ];
-
-const CATEGORY_ICONS = {
-  all: ["#b69ae0", "✧"],
-  attitude: ["#e5b47c", "✧"],
-  love: ["#e99fbd", "♡"],
-  heart: ["#91b9e8", "☾"],
-  sad: ["#b39ce3", "♢"],
-  classic: ["#c5a46f", "❞"]
-};
 
 const QUOTES = [
-  "Kuch alfaaz dil mein reh jaate hain...",
-  "Har kahani ka ek adhura panna hota hai...",
-  "Kabhi khamoshi bhi bahut kuch keh jaati hai...",
+  "Har alfaaz mein ek kahani...",
   "Kuch yaadein kabhi purani nahi hoti...",
-  "Alfaaz wahi, ehsaas naye...",
-  "Dil ki baatein lafzon mein..."
+  "Dil ki baatein lafzon mein...",
+  "Kuch ehsaas sirf mehsoos hote hain...",
+  "Every word holds a feeling..."
 ];
 
+/* STATE */
 
-/* =====================================
-   STATE
-===================================== */
+let all = [];
+let filtered = [];
+let shown = PAGE_SIZE;
 
-let allShayaris = [];
-let currentList = [];
+let currentIndex = 0;
+let currentImage = "";
 
-let activeCategory = "all";
-let searchQuery = "";
-let visibleCount = PAGE_SIZE;
-
-let readerIndex = -1;
-let readerImagePath = "";
-
-let usedImages = [];
+let imageHistory = [];
 let previousImage = "";
 
 let autoTimer = null;
+let progressTimer = null;
 let quoteTimer = null;
-let toastTimer = null;
 
-let isHolding = false;
-let holdTimer = null;
+let holding = false;
+let holdStart = 0;
 
+let touchX = 0;
+let touchY = 0;
 let lastTap = 0;
-let touchStartX = 0;
-let touchStartY = 0;
 
 let songIndex = 0;
 let musicStarted = false;
 
+let toastTimer = null;
 
-/* =====================================
-   RANDOM IMAGE
-===================================== */
+/* HELPERS */
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
 
 function randomImage() {
   let available = IMAGES.filter(
-    image => !usedImages.includes(image)
+    image => image !== previousImage
   );
 
-  if (!available.length) {
-    usedImages = [];
-    available = [...IMAGES];
-  }
+  if (!available.length) available = [...IMAGES];
 
-  let selected =
-    available[Math.floor(Math.random() * available.length)];
+  const image = available[
+    Math.floor(Math.random() * available.length)
+  ];
 
-  if (selected === previousImage && available.length > 1) {
-    selected = available[1];
-  }
-
-  usedImages.push(selected);
-  previousImage = selected;
-
-  return selected;
+  previousImage = image;
+  return image;
 }
-
-
-/* =====================================
-   IMAGE PRELOAD
-===================================== */
-
-function preloadImages() {
-  IMAGES.forEach(src => {
-    const image = new Image();
-    image.src = src;
-  });
-}
-
-
-/* =====================================
-   HERO IMAGE
-===================================== */
-
-function changeHeroImage() {
-  const image = randomImage();
-  const hero = $("heroImage");
-
-  hero.style.opacity = "0";
-
-  setTimeout(() => {
-    hero.style.backgroundImage = `url("${image}")`;
-    hero.style.opacity = "1";
-  }, 300);
-}
-
-
-/* =====================================
-   TOAST
-===================================== */
 
 function toast(message) {
   const element = $("toast");
@@ -174,16 +105,13 @@ function toast(message) {
   }, 1800);
 }
 
-
-/* =====================================
-   SHAYARI PARSER
-   Ending remains exactly as written.
-===================================== */
+/* SHAYARI PARSER */
 
 function parseShayari(text) {
-  const result = [];
+  const output = [];
   let buffer = [];
 
+  // !!! and ......!!! both remain untouched.
   const ending = /(?:!{3,}|[.…]{2,}!{2,})\s*$/;
 
   const lines = text
@@ -198,174 +126,89 @@ function parseShayari(text) {
     if (
       !/[\u0900-\u097F]/.test(line) &&
       /shayari|messages collection/i.test(line)
-    ) {
-      continue;
-    }
+    ) continue;
 
     buffer.push(line);
 
     if (ending.test(line)) {
-      result.push(buffer.join("\n"));
+      output.push(buffer.join("\n"));
       buffer = [];
     }
   }
 
   if (buffer.length) {
-    result.push(buffer.join("\n"));
+    output.push(buffer.join("\n"));
   }
 
-  return result.filter(Boolean);
+  return output.filter(Boolean);
 }
 
-
-/* =====================================
-   SHUFFLE
-===================================== */
-
-function shuffle(array) {
-  const copy = [...array];
-
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-
-  return copy;
-}
-
-
-/* =====================================
-   LOAD SHAYARI
-===================================== */
+/* AJAX DATA LOADING */
 
 async function loadData() {
-  $("feed").textContent = "Loading...";
+  $("feed").innerHTML =
+    '<div class="loading">Loading your collection...</div>';
 
-  const results = await Promise.all(
-    FILES.map(async file => {
-      try {
-        const response = await fetch(file.path);
+  const requests = FILES.map(async file => {
+    try {
+      const response = await fetch(
+        file.path + "?v=" + Date.now()
+      );
 
-        if (!response.ok) {
-          throw new Error("File not found: " + file.path);
-        }
-
-        if (file.path.endsWith(".json")) {
-          const data = await response.json();
-
-          return data
-            .filter(item => item.poem)
-            .map(item => ({
-              poem: item.poem,
-              author: item.author || "",
-              category: file.key
-            }));
-        }
-
-        const text = await response.text();
-
-        return parseShayari(text).map(poem => ({
-          poem,
-          author: "",
-          category: file.key
-        }));
-
-      } catch (error) {
-        console.error(error);
-        return [];
+      if (!response.ok) {
+        throw new Error(file.path + " not found");
       }
-    })
-  );
+
+      if (file.path.endsWith(".json")) {
+        const data = await response.json();
+
+        return data.map(item => ({
+          poem: item.poem,
+          author: item.author || "",
+          category: file.key
+        })).filter(item => item.poem);
+
+      }
+
+      const text = await response.text();
+
+      return parseShayari(text).map(poem => ({
+        poem,
+        author: "",
+        category: file.key
+      }));
+
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+  });
+
+  const results = await Promise.all(requests);
 
   const seen = new Set();
 
-  allShayaris = results.flat().filter(item => {
+  all = shuffle(results.flat().filter(item => {
     const key = item.poem.replace(/\s+/g, "");
 
     if (seen.has(key)) return false;
 
     seen.add(key);
-
     return true;
-  });
+  }));
 
-  // Random order every fresh page load.
-  allShayaris = shuffle(allShayaris);
-
-  render();
+  filterData();
 }
 
+/* FILTERING */
 
-/* =====================================
-   CATEGORIES
-===================================== */
+function filterData() {
+  const category = $("categorySelect").value;
+  const query = $("searchInput").value.trim().toLowerCase();
 
-function renderCategories() {
-  const container = $("chips");
-
-  container.replaceChildren();
-
-  const categories = [
-    { key: "all", name: "All" },
-    ...FILES.map(file => ({
-      key: file.key,
-      name: file.name
-    }))
-  ];
-
-  categories.forEach(category => {
-    const button = document.createElement("button");
-
-    button.className =
-      "category-card" +
-      (activeCategory === category.key ? " active" : "");
-
-    button.style.setProperty(
-      "--cat-color",
-      CATEGORY_ICONS[category.key][0]
-    );
-
-    const icon = document.createElement("span");
-
-    icon.className = "category-icon";
-    icon.textContent = CATEGORY_ICONS[category.key][1];
-
-    const name = document.createElement("span");
-
-    name.className = "category-name";
-    name.textContent = category.name;
-
-    button.append(icon, name);
-
-    button.addEventListener("click", () => {
-      activeCategory = category.key;
-      visibleCount = PAGE_SIZE;
-
-      render();
-
-      $("collectionTitle").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
-
-    container.append(button);
-  });
-}
-
-
-/* =====================================
-   FILTER
-===================================== */
-
-function getFiltered() {
-  return allShayaris.filter(item => {
+  filtered = all.filter(item => {
     const categoryMatch =
-      activeCategory === "all" ||
-      item.category === activeCategory;
-
-    const query = searchQuery.toLowerCase();
+      category === "all" || item.category === category;
 
     const searchMatch =
       !query ||
@@ -374,16 +217,49 @@ function getFiltered() {
 
     return categoryMatch && searchMatch;
   });
+
+  shown = PAGE_SIZE;
+  render();
 }
 
+$("categorySelect").addEventListener("change", filterData);
+$("searchInput").addEventListener("input", filterData);
 
-/* =====================================
-   CREATE CARD
-===================================== */
+/* HOME IMAGE */
+
+function changeHeroImage() {
+  const image = randomImage();
+  const hero = $("heroImage");
+
+  hero.style.opacity = "0";
+
+  setTimeout(() => {
+    hero.style.backgroundImage = `url("${image}")`;
+    hero.style.opacity = ".85";
+  }, 400);
+}
+
+/* HOME QUOTES */
+
+let quoteIndex = 0;
+
+quoteTimer = setInterval(() => {
+  const element = $("quoteLine");
+
+  element.style.opacity = "0";
+
+  setTimeout(() => {
+    quoteIndex = (quoteIndex + 1) % QUOTES.length;
+    element.textContent = QUOTES[quoteIndex];
+    element.style.opacity = "1";
+  }, 350);
+
+}, 4500);
+
+/* SHAYARI CARDS */
 
 function createCard(item, index) {
   const card = document.createElement("article");
-
   card.className = "poem-card";
 
   const image = randomImage();
@@ -403,10 +279,8 @@ function createCard(item, index) {
 
   if (item.author) {
     const author = document.createElement("div");
-
     author.className = "card-author";
     author.textContent = "— " + item.author;
-
     card.append(author);
   }
 
@@ -414,357 +288,292 @@ function createCard(item, index) {
   actions.className = "card-actions";
 
   const view = document.createElement("button");
-
   view.className = "view-button";
   view.textContent = "View";
 
   view.addEventListener("click", () => {
-    openReader(currentList.indexOf(item));
+    openReader(index);
   });
 
   const download = document.createElement("button");
-
   download.className = "download-button";
   download.textContent = "Download";
 
-  download.addEventListener("click", () => {
-    downloadCard(item, image, download);
+  download.addEventListener("click", async () => {
+    await downloadPoster(item, image);
   });
 
   actions.append(view, download);
-
   card.append(actions);
 
   return card;
 }
 
-
-/* =====================================
-   RENDER
-===================================== */
+/* RENDER */
 
 function render() {
-  renderCategories();
-
-  currentList = getFiltered();
-
   const feed = $("feed");
-
   feed.replaceChildren();
 
-  const selected = [
-    { key: "all", name: "Shayari Collection" },
-    ...FILES.map(file => ({
-      key: file.key,
-      name: file.name
-    }))
-  ].find(item => item.key === activeCategory);
-
-  $("collectionTitle").textContent = selected.name;
-
-  if (!currentList.length) {
+  if (!filtered.length) {
     const empty = document.createElement("div");
-
     empty.className = "empty";
     empty.textContent = "No Shayari found.";
-
     feed.append(empty);
 
     $("more").hidden = true;
-
     return;
   }
 
-  currentList
-    .slice(0, visibleCount)
-    .forEach((item, index) => {
-      feed.append(createCard(item, index));
-    });
+  filtered.slice(0, shown).forEach((item, index) => {
+    feed.append(createCard(item, index));
+  });
 
-  $("more").hidden =
-    currentList.length <= visibleCount;
+  $("more").hidden = filtered.length <= shown;
 }
 
-
-/* =====================================
-   SEARCH
-===================================== */
-
-$("searchInput").addEventListener("input", event => {
-  searchQuery = event.target.value.trim();
-
-  $("clearSearch").hidden = !searchQuery;
-
-  visibleCount = PAGE_SIZE;
-
-  render();
-});
-
-$("clearSearch").addEventListener("click", () => {
-  $("searchInput").value = "";
-  searchQuery = "";
-
-  $("clearSearch").hidden = true;
-
-  visibleCount = PAGE_SIZE;
-
-  render();
-});
-
-
-/* =====================================
-   LOAD MORE
-===================================== */
-
 $("more").addEventListener("click", () => {
-  visibleCount += PAGE_SIZE;
+  shown += PAGE_SIZE;
   render();
 });
 
-
-/* =====================================
-   READER
-===================================== */
+/* READER OPEN */
 
 function openReader(index) {
-  if (index < 0 || index >= currentList.length) return;
+  if (!filtered[index]) return;
 
-  readerIndex = index;
-  readerImagePath = randomImage();
+  currentIndex = index;
+  currentImage = randomImage();
 
-  $("readerImage").style.backgroundImage =
-    `url("${readerImagePath}")`;
+  const reader = $("reader");
 
-  $("reader").classList.add("open");
-  $("reader").setAttribute("aria-hidden", "false");
+  reader.classList.add("open");
+  reader.setAttribute("aria-hidden", "false");
 
   document.body.style.overflow = "hidden";
 
   updateReader("next");
-  startAutoChange();
+  startAuto();
 }
 
+/* SMOOTH IMAGE CHANGE */
+
+function changeReaderImage() {
+  const image = $("readerImage");
+
+  image.style.opacity = "0";
+
+  setTimeout(() => {
+    currentImage = randomImage();
+
+    image.style.backgroundImage =
+      `url("${currentImage}")`;
+
+    image.style.opacity = "1";
+
+  }, 250);
+}
+
+/* READER CONTENT */
 
 function updateReader(direction = "next") {
-  const item = currentList[readerIndex];
+  const item = filtered[currentIndex];
 
   if (!item) return;
 
   const content = $("readerContent");
 
-  content.classList.remove("change-next", "change-prev");
-
+  content.style.animation = "none";
   void content.offsetWidth;
+  content.style.animation = "";
+
+  $("readerPoem").textContent = item.poem;
+  $("readerAuthor").textContent =
+    item.author ? "— " + item.author : "";
+
+  content.classList.remove("change-next", "change-prev");
 
   content.classList.add(
     direction === "next" ? "change-next" : "change-prev"
   );
-
-  $("readerPoem").textContent = item.poem;
-
-  $("readerAuthor").textContent =
-    item.author ? "— " + item.author : "";
 }
 
-
-/* =====================================
-   NEXT / PREVIOUS
-   Both image and Shayari change.
-===================================== */
+/* NEXT AND PREVIOUS */
 
 function nextShayari() {
-  if (readerIndex >= currentList.length - 1) {
-    readerIndex = 0;
-  } else {
-    readerIndex++;
-  }
+  if (!filtered.length) return;
 
-  readerImagePath = randomImage();
+  currentIndex = (currentIndex + 1) % filtered.length;
 
-  $("readerImage").style.backgroundImage =
-    `url("${readerImagePath}")`;
-
+  changeReaderImage();
   updateReader("next");
+  restartProgress();
 }
-
 
 function previousShayari() {
-  if (readerIndex <= 0) {
-    readerIndex = currentList.length - 1;
-  } else {
-    readerIndex--;
-  }
+  if (!filtered.length) return;
 
-  readerImagePath = randomImage();
+  currentIndex =
+    (currentIndex - 1 + filtered.length) % filtered.length;
 
-  $("readerImage").style.backgroundImage =
-    `url("${readerImagePath}")`;
-
+  changeReaderImage();
   updateReader("prev");
+  restartProgress();
 }
 
+/* AUTO CHANGE */
 
-/* =====================================
-   AUTOMATIC SHAYARI CHANGE
-===================================== */
-
-function startAutoChange() {
-  stopAutoChange();
-
-  autoTimer = setInterval(() => {
-    if (
-      $("reader").classList.contains("open") &&
-      !isHolding
-    ) {
-      nextShayari();
-    }
-  }, AUTO_CHANGE_TIME);
-}
-
-
-function stopAutoChange() {
+function stopAuto() {
   clearInterval(autoTimer);
   autoTimer = null;
+
+  $("progressBar").classList.remove("running");
 }
 
+function startAuto() {
+  stopAuto();
 
-/* =====================================
-   HOLD TO PAUSE
-===================================== */
+  if (holding) return;
+
+  $("progressBar").style.setProperty(
+    "--timer-duration",
+    AUTO_TIME + "ms"
+  );
+
+  void $("progressBar").offsetWidth;
+
+  $("progressBar").classList.add("running");
+
+  autoTimer = setInterval(() => {
+    if (!holding) nextShayari();
+  }, AUTO_TIME);
+}
+
+function restartProgress() {
+  if (!holding) startAuto();
+}
+
+/* HOLD TO PAUSE */
 
 function startHold() {
-  clearTimeout(holdTimer);
-
-  holdTimer = setTimeout(() => {
-    isHolding = true;
-    stopAutoChange();
-  }, 400);
+  holdStart = Date.now();
 }
-
 
 function endHold() {
-  clearTimeout(holdTimer);
+  const duration = Date.now() - holdStart;
 
-  if (isHolding) {
-    isHolding = false;
+  if (duration >= 400) {
+    holding = !holding;
 
-    if ($("reader").classList.contains("open")) {
-      startAutoChange();
+    if (holding) {
+      stopAuto();
+      toast("Auto change paused");
+    } else {
+      startAuto();
+      toast("Auto change resumed");
     }
   }
 }
 
+const readerContent = $("readerContent");
 
-$("readerContent").addEventListener("touchstart", startHold, {
-  passive: true
+readerContent.addEventListener("pointerdown", startHold);
+
+readerContent.addEventListener("pointerup", endHold);
+
+readerContent.addEventListener("pointercancel", () => {
+  holdStart = 0;
 });
 
-$("readerContent").addEventListener("touchend", endHold, {
-  passive: true
+readerContent.addEventListener("contextmenu", event => {
+  event.preventDefault();
 });
 
-$("readerContent").addEventListener("touchcancel", endHold, {
-  passive: true
-});
-
-$("readerContent").addEventListener("mousedown", startHold);
-$("readerContent").addEventListener("mouseup", endHold);
-$("readerContent").addEventListener("mouseleave", endHold);
-
-
-/* =====================================
-   SWIPE
-===================================== */
+/* SWIPE */
 
 $("reader").addEventListener("touchstart", event => {
-  touchStartX = event.changedTouches[0].screenX;
-  touchStartY = event.changedTouches[0].screenY;
+  touchX = event.changedTouches[0].clientX;
+  touchY = event.changedTouches[0].clientY;
 }, { passive: true });
 
-
 $("reader").addEventListener("touchend", event => {
-  const dx = event.changedTouches[0].screenX - touchStartX;
-
-  const dy = event.changedTouches[0].screenY - touchStartY;
+  const dx = event.changedTouches[0].clientX - touchX;
+  const dy = event.changedTouches[0].clientY - touchY;
 
   if (
-    Math.abs(dx) > 60 &&
+    Math.abs(dx) > 55 &&
     Math.abs(dx) > Math.abs(dy) * 1.3
   ) {
-    if (dx < 0) {
-      nextShayari();
-    } else {
-      previousShayari();
-    }
+    if (dx < 0) nextShayari();
+    else previousShayari();
   }
 }, { passive: true });
 
-
-/* =====================================
-   CLOSE READER
-   No visible close button.
-===================================== */
+/* BACK AND DOUBLE TAP */
 
 function closeReader() {
-  $("reader").classList.remove("open");
+  const reader = $("reader");
 
-  $("reader").setAttribute("aria-hidden", "true");
+  reader.classList.remove("open");
+  reader.setAttribute("aria-hidden", "true");
 
   document.body.style.overflow = "";
 
-  isHolding = false;
+  holding = false;
+  holdStart = 0;
 
-  clearTimeout(holdTimer);
-
-  stopAutoChange();
+  stopAuto();
 }
 
+$("backBtn").addEventListener("click", closeReader);
+
+$("reader").addEventListener("click", event => {
+  if (event.target.closest("#backBtn")) return;
+
+  const now = Date.now();
+
+  if (now - lastTap < 350) {
+    closeReader();
+    lastTap = 0;
+  } else {
+    lastTap = now;
+  }
+});
 
 document.addEventListener("keydown", event => {
   if (!$("reader").classList.contains("open")) return;
 
-  if (event.key === "Escape") closeReader();
+  if (event.key === "Escape" || event.key === "Backspace") {
+    closeReader();
+  }
 
   if (event.key === "ArrowRight") nextShayari();
-
   if (event.key === "ArrowLeft") previousShayari();
 });
 
+/* DOWNLOAD POSTER */
 
-// Double click on desktop closes the reader.
-$("reader").addEventListener("dblclick", event => {
-  if (event.target.closest("button")) return;
-  closeReader();
-});
-
-
-/* =====================================
-   DOWNLOAD IMAGE
-===================================== */
-
-async function createPoster(item, imagePath) {
-  await document.fonts.ready;
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width = 1080;
-  canvas.height = 1350;
-
-  const ctx = canvas.getContext("2d");
-
-  const image = new Image();
-
-  image.src = imagePath;
-
+async function downloadPoster(item, imagePath) {
   try {
+    await document.fonts.ready;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    const ctx = canvas.getContext("2d");
+
+    const image = new Image();
+    image.src = imagePath;
+
     await new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = reject;
     });
 
     const scale = Math.max(
-      canvas.width / image.width,
-      canvas.height / image.height
+      1080 / image.width,
+      1350 / image.height
     );
 
     const width = image.width * scale;
@@ -778,153 +587,130 @@ async function createPoster(item, imagePath) {
       height
     );
 
-  } catch {
-    const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
+    const shade = ctx.createLinearGradient(0, 0, 0, 1350);
 
-    gradient.addColorStop(0, "#181b32");
-    gradient.addColorStop(1, "#101522");
+    shade.addColorStop(0, "rgba(10,10,25,.55)");
+    shade.addColorStop(1, "rgba(10,10,25,.82)");
 
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = shade;
     ctx.fillRect(0, 0, 1080, 1350);
-  }
 
-  ctx.fillStyle = "rgba(8,12,25,.57)";
-  ctx.fillRect(0, 0, 1080, 1350);
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(35, 35, 1010, 1280);
 
-  ctx.strokeStyle = "rgba(255,255,255,.35)";
-  ctx.lineWidth = 2;
+    let fontSize = 54;
+    let lines = [];
 
-  ctx.beginPath();
-  ctx.roundRect(35, 35, 1010, 1280, 30);
-  ctx.stroke();
+    function wrapText(text, maxWidth) {
+      const result = [];
 
-  let fontSize = 53;
-  let lines = [];
-  let lineHeight = 100;
+      text.split("\n").forEach(paragraph => {
+        let line = "";
 
-  function wrap(text, maxWidth) {
-    const output = [];
+        paragraph.split(/\s+/).forEach(word => {
+          const test = line ? line + " " + word : word;
 
-    text.split("\n").forEach(paragraph => {
-      let line = "";
+          if (ctx.measureText(test).width > maxWidth && line) {
+            result.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        });
 
-      for (const word of paragraph.split(/\s+/)) {
-        const test = line ? line + " " + word : word;
+        result.push(line);
+      });
 
-        if (ctx.measureText(test).width > maxWidth && line) {
-          output.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
+      return result;
+    }
 
-      output.push(line);
+    while (fontSize >= 26) {
+      ctx.font =
+        `600 ${fontSize}px "Noto Serif Devanagari"`;
+
+      lines = wrapText(item.poem, 900);
+
+      if (lines.length * fontSize * 2 <= 1000) break;
+
+      fontSize -= 2;
+    }
+
+    const lineHeight = fontSize * 2;
+    const startY = (1350 - lines.length * lineHeight) / 2;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.shadowColor = "rgba(0,0,0,.6)";
+    ctx.shadowBlur = 12;
+
+    lines.forEach((line, index) => {
+      ctx.fillText(
+        line,
+        540,
+        startY + index * lineHeight,
+        930
+      );
     });
 
-    return output;
-  }
+    ctx.shadowBlur = 0;
 
-  while (fontSize >= 24) {
-    ctx.font =
-      `600 ${fontSize}px "Noto Serif Devanagari"`;
+    if (item.author) {
+      ctx.font = "italic 30px Georgia";
+      ctx.fillStyle = "#edc6e7";
+      ctx.fillText("— " + item.author, 540, 1240);
+    }
 
-    lines = wrap(item.poem, 900);
+    ctx.font = "bold 24px Georgia";
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    ctx.fillText("A L F A A Z", 540, 1275);
 
-    lineHeight = fontSize * 2;
+    const blob = await new Promise(resolve => {
+      canvas.toBlob(resolve, "image/jpeg", .95);
+    });
 
-    if (lines.length * lineHeight <= 1020) break;
-
-    fontSize -= 2;
-  }
-
-  const totalHeight = lines.length * lineHeight;
-
-  const startY = (1350 - totalHeight) / 2;
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "rgba(0,0,0,.75)";
-  ctx.shadowBlur = 14;
-
-  lines.forEach((line, index) => {
-    ctx.fillText(
-      line,
-      540,
-      startY + index * lineHeight,
-      930
-    );
-  });
-
-  ctx.shadowBlur = 0;
-
-  if (item.author) {
-    ctx.font = "italic 30px Georgia";
-    ctx.fillStyle = "#edc9e8";
-
-    ctx.fillText(
-      "— " + item.author,
-      540,
-      Math.min(startY + totalHeight + 55, 1250)
-    );
-  }
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => {
-      if (blob) resolve(blob);
-      else reject(new Error("Image export failed"));
-    }, "image/jpeg", .95);
-  });
-}
-
-
-async function downloadCard(item, imagePath, button) {
-  button.disabled = true;
-  button.textContent = "Wait...";
-
-  try {
-    const blob = await createPoster(item, imagePath);
+    if (!blob) throw new Error("Poster creation failed");
 
     const url = URL.createObjectURL(blob);
 
-    const link = document.createElement("a");
+    $("downloadPreview").replaceChildren();
 
+    const preview = document.createElement("img");
+    preview.src = url;
+
+    $("downloadPreview").append(preview);
+
+    const link = $("downloadLink");
     link.href = url;
-    link.download = "Alfaaz-Shayari.jpg";
 
-    document.body.append(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-    toast("Shayari downloaded");
+    $("downloadModal").classList.add("open");
 
   } catch (error) {
     console.error(error);
-    toast("Download failed");
+    toast("Download failed. Check image file.");
   }
-
-  button.disabled = false;
-  button.textContent = "Download";
 }
 
+$("closeDownload").addEventListener("click", () => {
+  $("downloadModal").classList.remove("open");
+});
 
-/* =====================================
-   MUSIC PLAYER
-===================================== */
+$("downloadModal").addEventListener("click", event => {
+  if (event.target === $("downloadModal")) {
+    $("downloadModal").classList.remove("open");
+  }
+});
+
+$("downloadLink").addEventListener("click", () => {
+  toast("Downloading...");
+});
+
+/* MUSIC */
 
 const audio = $("backgroundMusic");
 
-audio.volume = 0.35;
-
-function updateMusicIcon() {
-  $("musicIcon").innerHTML = audio.muted
-    ? `<path d="m9 18 0-13 12-2v13"/><path d="m3 3 18 18"/>`
-    : `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`;
-}
-
+audio.volume = .35;
 
 async function playSong(index) {
   if (!SONGS.length) return;
@@ -934,135 +720,77 @@ async function playSong(index) {
   audio.src = SONGS[songIndex];
   audio.load();
 
-  musicStarted = true;
-
   try {
     await audio.play();
+    musicStarted = true;
+    $("musicBtn").style.color = "#b58bd4";
   } catch (error) {
-    console.warn("Music needs user interaction:", error);
+    console.warn("Music requires user interaction", error);
   }
-
-  updateMusicIcon();
 }
 
-
-function startMusicAfterInteraction() {
-  if (musicStarted || !SONGS.length) return;
-
-  playSong(songIndex);
+function startMusic() {
+  if (!musicStarted) playSong(songIndex);
 }
 
-document.addEventListener(
-  "pointerdown",
-  startMusicAfterInteraction,
-  { once: true }
-);
-
+document.addEventListener("pointerdown", startMusic, {
+  once: true
+});
 
 $("musicBtn").addEventListener("click", async () => {
-  startMusicAfterInteraction();
+  if (!musicStarted) {
+    await playSong(songIndex);
+  }
 
-  if (audio.paused && musicStarted) {
+  if (audio.paused) {
     try {
       await audio.play();
     } catch {}
+  } else {
+    audio.pause();
   }
 
-  audio.muted = !audio.muted;
-
-  updateMusicIcon();
-
-  toast(audio.muted ? "Music muted" : "Music on");
+  $("musicBtn").style.opacity =
+    audio.paused ? ".55" : "1";
 });
-
 
 $("nextSongBtn").addEventListener("click", () => {
-  musicStarted = false;
   playSong(songIndex + 1);
-
   toast("Next song");
 });
-
 
 audio.addEventListener("ended", () => {
   playSong(songIndex + 1);
 });
 
-audio.addEventListener("error", () => {
-  console.warn("Song could not be loaded:", audio.src);
-});
+/* THEME */
 
-
-/* =====================================
-   AUTOMATIC QUOTE CHANGE
-===================================== */
-
-let quoteIndex = 0;
-
-quoteTimer = setInterval(() => {
-  const element = $("quoteLine");
-
-  element.style.opacity = "0";
-
-  setTimeout(() => {
-    quoteIndex = (quoteIndex + 1) % QUOTES.length;
-
-    element.textContent = QUOTES[quoteIndex];
-
-    element.style.opacity = "1";
-  }, 350);
-
-}, QUOTE_CHANGE_TIME);
-
-
-/* =====================================
-   THEME
-===================================== */
-
-function setTheme(theme) {
-  const dark = theme === "dark";
-
+function setTheme(dark) {
   document.body.classList.toggle("dark", dark);
 
-  $("themeLabel").textContent = dark ? "Light" : "Dark";
-
   $("themeIcon").innerHTML = dark
-    ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2"/>`
-    : `<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>`;
-
-  document.querySelector(
-    'meta[name="theme-color"]'
-  ).content = dark ? "#101522" : "#fbf8fc";
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2"/>'
+    : '<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>';
 
   try {
-    localStorage.setItem("alfaaz-theme", theme);
+    localStorage.setItem("alfaaz-theme", dark ? "dark" : "light");
   } catch {}
 }
 
-
-$("themeBtn").addEventListener("click", () => {
-  setTheme(
-    document.body.classList.contains("dark")
-      ? "light"
-      : "dark"
-  );
-});
-
-
-/* =====================================
-   START WEBSITE
-===================================== */
+let savedTheme = "light";
 
 try {
-  setTheme(
-    localStorage.getItem("alfaaz-theme") === "dark"
-      ? "dark"
-      : "light"
-  );
-} catch {
-  setTheme("light");
-}
+  savedTheme = localStorage.getItem("alfaaz-theme") || "light";
+} catch {}
+
+setTheme(savedTheme === "dark");
+
+$("themeBtn").addEventListener("click", () => {
+  setTheme(!document.body.classList.contains("dark"));
+});
+
+/* INITIALIZE */
 
 changeHeroImage();
-preloadImages();
+
 loadData();
