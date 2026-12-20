@@ -2019,3 +2019,36 @@ body.dark .hero { background: transparent; }
     transition: none !important;
   }
 }
+
+
+/* CARD + READER ARTWORK — clearer image, deeper readable tint */
+.poem-card .card-image {
+  opacity: 1 !important;
+  filter: none !important;
+}
+.poem-card .card-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 6, 13, .28) 0%,
+    rgba(7, 6, 13, .48) 42%,
+    rgba(7, 6, 13, .86) 100%
+  ) !important;
+}
+.reader-background {
+  filter: brightness(.46) saturate(.88) !important;
+  transform: scale(1.015) !important;
+}
+.reader-shade {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,.48) 0%,
+      rgba(0,0,0,.40) 44%,
+      rgba(0,0,0,.72) 100%
+    ) !important;
+}
+@media (max-width: 600px) {
+  .reader-background {
+    filter: brightness(.42) saturate(.86) !important;
+  }
+}
