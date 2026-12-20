@@ -674,6 +674,12 @@ function changeReader(direction) {
   state.elapsedBeforePause = 0;
   showReaderPoem();
 
+  // When the reader advances to another shayari, switch to a different
+  // allowed R&B track too — but never force music back on if the user paused it.
+  if (!audio.paused && songs.length > 1) {
+    playRandomSong();
+  }
+
   if (!state.paused) {
     startReaderTimer();
   }
