@@ -2250,6 +2250,16 @@ body.dark .hero { background: transparent; }
   color:#8B0000 !important;-webkit-text-fill-color:#8B0000 !important;background:none !important;
   text-shadow:0 2px 10px rgba(0,0,0,.72) !important;
 }
+/* Slightly larger reader text for a clearer animated reading experience. */
+.reader-poem {
+  font-size: clamp(25px, 3.4vw, 40px);
+}
+@media (max-width: 600px) {
+  .reader-poem {
+    font-size: clamp(24px, 6.2vw, 33px);
+  }
+}
+
 /* Homepage cards are always plain white; red highlights belong only to reader view. */
 .poem-card .card-poem .poem-highlight{
   color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;background:none !important;
