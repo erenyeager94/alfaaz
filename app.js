@@ -1081,6 +1081,34 @@ async function downloadPoem(poem, imageNumber, button = null) {
     ctx.fillStyle = overlay;
     ctx.fillRect(0, 0, width, height);
 
+    // Add a still snowfall layer to exported posters, matching the live reader effect.
+    // The downloaded PNG captures one frame of snow for both mobile and desktop sizes.
+    const snowCount = mobile ? 92 : 118;
+    ctx.save();
+    for (let i = 0; i < snowCount; i++) {
+      const depth = Math.random();
+      const radius = .8 + depth * 2.1;
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const alpha = .20 + depth * .42;
+      const drift = (Math.random() - .5) * (1.5 + depth * 2.5);
+      const fallLength = 1.5 + depth * 5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + drift, y + fallLength);
+      ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+      ctx.lineWidth = Math.max(.8, radius * .7);
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.shadowColor = "rgba(255,255,255,.55)";
+      ctx.shadowBlur = depth > .72 ? 5 : 1.5;
+      ctx.fill();
+    }
+    ctx.restore();
+
     const maxWidth = width * (mobile ? .82 : .78);
     const maxHeight = height * (mobile ? .68 : .70);
     const paragraphs = String(poem.text).split("\n");
