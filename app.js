@@ -639,7 +639,8 @@ function openReader(index, updateUrl = true) {
     const poem = state.filteredPoems[state.readerIndex];
     if (poem) history.replaceState(null, "", makePoemLink(poem));
   }
-  playRandomSong();
+  // Reuse the already-preloaded track so the reader starts music immediately.
+  playMusic();
   startReaderTimer();
   startWeather();
 }
@@ -672,7 +673,6 @@ function changeReader(direction) {
 
   state.elapsedBeforePause = 0;
   showReaderPoem();
-  playRandomSong();
 
   if (!state.paused) {
     startReaderTimer();
