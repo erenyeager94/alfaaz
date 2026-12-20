@@ -945,15 +945,15 @@ function downloadPoem(poem, imageNumber) {
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
     ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-    ctx.fillStyle = "rgba(0,0,0,.70)";
+    ctx.fillStyle = "rgba(0,0,0,.89)";
     ctx.fillRect(0, 0, width, height);
 
     const maxWidth = width * (mobile ? .82 : .78);
     const maxHeight = height * (mobile ? .66 : .68);
-    let fontSize = mobile ? 54 : 66;
+    let fontSize = mobile ? 112 : 78;
     const parts = highlightedPoemParts(poem.text);
     const buildLines = (size) => {
-      ctx.font = `600 ${size}px Georgia, "Times New Roman", serif`;
+      ctx.font = `600 ${size}px "Cormorant Garamond", Georgia, serif`;
       const lines = [];
       let line = [];
       let lineWidth = 0;
@@ -975,7 +975,7 @@ function downloadPoem(poem, imageNumber) {
     };
     let lines = buildLines(fontSize);
     let lineHeight = fontSize * 1.48;
-    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 30 : 38)) {
+    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 54 : 44)) {
       fontSize -= 2;
       lines = buildLines(fontSize);
       lineHeight = fontSize * 1.48;
