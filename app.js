@@ -708,8 +708,11 @@ function changeReader(direction) {
   state.elapsedBeforePause = 0;
   showReaderPoem();
 
-  // Keep the current track playing across shayari changes.
-  // Its 20 random segments continue without reloading another MP3.
+  // Every shayari change selects a different random song and a random
+  // segment from that song; the rotation avoids repeating a song too soon.
+  if (!audio.paused && songs.length > 1) {
+    playRandomSong();
+  }
 
   // The typing-completion callback starts the next countdown.
 }
