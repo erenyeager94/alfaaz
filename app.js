@@ -2,15 +2,18 @@
 "use strict";
 
 /* =====================================
-   ALFAAZ CONFIGURATION
+   CONFIGURATION
 ===================================== */
 
 const CONFIG = {
   totalImages: 49,
   totalSongs: 29,
+
   heroChangeTime: 5000,
   readerChangeTime: 15000,
-  poemsPerPage: 9,
+
+  batchSize: 20,
+
   imageFolder: "images/",
   songFolder: "songs/",
   dataFolder: "data/"
@@ -19,12 +22,19 @@ const CONFIG = {
 const state = {
   poems: [],
   filteredPoems: [],
-  visibleCount: CONFIG.poemsPerPage,
+  visibleCount: 0,
+
   category: "all",
+  searchQuery: "",
+
+  isLoading: false,
+  allLoaded: false,
+  observer: null,
 
   readerIndex: 0,
   readerOpen: false,
   paused: false,
+
   timerId: null,
   progressId: null,
   timerStartedAt: 0,
@@ -47,7 +57,10 @@ const $ = (selector) => document.querySelector(selector);
 const feed = $("#feed");
 const searchInput = $("#searchInput");
 const chips = $("#chips");
-const moreBtn = $("#moreBtn");
+
+const loadingArea = $("#loadingArea");
+const scrollSentinel = $("#scrollSentinel");
+const endMessage = $("#endMessage");
 const emptyState = $("#emptyState");
 
 const heroImage = $("#heroImage");
@@ -84,7 +97,7 @@ function songPath(number) {
 }
 
 /* =====================================
-   IMAGE PRELOADING
+   IMAGE CACHE
 ===================================== */
 
 const imageCache = new Map();
@@ -119,86 +132,125 @@ function preloadAllImages() {
 
 /* =====================================
    HERO IMAGE SEQUENCE
-   1 -> 2 -> 3 ... -> 49 -> 1
+   1 -> 2 -> ... -> 49 -> 1
 ===================================== */
 
 function changeHeroImage() {
-  state.heroImageNumber++;
-
-  if (state.heroImageNumber > CONFIG.totalImages) {
+  if (state.heroImageNumber >= CONFIG.totalImages) {
     state.heroImageNumber = 1;
+  } else {
+    state.heroImageNumber++;
   }
 
-  const nextImage = state.heroImageNumber;
+  const nextNumber = state.heroImageNumber;
+  const nextPath = imagePath(nextNumber);
 
-  heroImage.style.opacity = "0";
+  const image = new Image();
 
-  const cachedImage = new Image();
+  image.onload = () => {
+    heroImage.style.opacity = "0";
 
-  cachedImage.onload = () => {
-    heroImage.src = imagePath(nextImage);
-    heroImage.style.opacity = "1";
+    setTimeout(() => {
+      heroImage.src = nextPath;
+      heroImage.style.opacity = "1";
+    }, 250);
   };
 
-  cachedImage.onerror = () => {
-    heroImage.style.opacity = "1";
+  image.onerror = () => {
+    console.warn("Hero image missing:", nextPath);
   };
 
-  cachedImage.src = imagePath(nextImage);
+  image.src = nextPath;
 }
 
 function startHeroSequence() {
   // Every page refresh starts from image 1.
   state.heroImageNumber = 1;
+
   heroImage.src = imagePath(1);
   heroImage.style.opacity = "1";
 
-  // Start sequence from image 2.
   setInterval(changeHeroImage, CONFIG.heroChangeTime);
 }
 
 /* =====================================
-   SHAYARI TEXT PARSER
-   Keeps endings such as ......!!!
+   SHAYARI PARSER
 ===================================== */
 
 function splitPoems(text) {
-  const content = String(text || "").replace(/\r/g, "").trim();
+  const content = String(text || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .trim();
 
   if (!content) return [];
 
-  const parts = content.split(/(\.{6}!!!|!!!)/g);
-  const poems = [];
+  /*
+    First split on exact poem endings.
+    Keep the ending with its shayari.
+  */
 
+  const endingParts = content.split(/(\.{6}!!!|!!!)/g);
+
+  const result = [];
   let current = "";
 
-  for (const part of parts) {
+  for (const part of endingParts) {
     if (!part) continue;
 
     current += part;
 
-    if (part === "......!!!" || part === "!!!") {
+    if (
+      part === "......!!!" ||
+      part === "!!!"
+    ) {
       const value = current.trim();
 
-      if (value) poems.push(value);
+      if (value) result.push(value);
+
       current = "";
     }
   }
 
   if (current.trim()) {
-    poems.push(current.trim());
+    const remaining = current.trim();
+
+    /*
+      If the file has no ending markers,
+      support blank-line separated shayari.
+    */
+
+    if (result.length === 0) {
+      const blocks = remaining.split(/\n\s*\n+/g);
+
+      blocks.forEach((block) => {
+        const value = block.trim();
+
+        if (value) result.push(value);
+      });
+    } else {
+      result.push(remaining);
+    }
   }
 
-  return poems;
+  return result;
 }
+
+/* =====================================
+   NORMALIZE POEM
+===================================== */
 
 function normalizePoem(item, category = "general") {
   if (typeof item === "string") {
     const text = item.trim();
 
-    return text
-      ? { text, category, author: "" }
-      : null;
+    if (!text) return null;
+
+    return {
+      text,
+      category,
+      author: ""
+    };
   }
 
   if (item && typeof item === "object") {
@@ -223,12 +275,14 @@ function normalizePoem(item, category = "general") {
 }
 
 /* =====================================
-   LOAD TEXT FILES
+   LOAD TEXT FILE
 ===================================== */
 
 async function loadTextFile(filename, category) {
   try {
-    const response = await fetch(CONFIG.dataFolder + filename);
+    const response = await fetch(
+      CONFIG.dataFolder + filename
+    );
 
     if (!response.ok) {
       throw new Error(`Unable to load ${filename}`);
@@ -261,6 +315,7 @@ async function loadJsonFile() {
     }
 
     const data = await response.json();
+
     let list = [];
 
     if (Array.isArray(data)) {
@@ -271,7 +326,10 @@ async function loadJsonFile() {
 
         entries.forEach((entry) => {
           if (typeof entry === "string") {
-            list.push({ text: entry, category });
+            list.push({
+              text: entry,
+              category
+            });
           } else {
             list.push({
               ...entry,
@@ -293,7 +351,7 @@ async function loadJsonFile() {
 }
 
 /* =====================================
-   LOAD ALL SHAYARI
+   LOAD ALL SHAYARI FILES
 ===================================== */
 
 async function loadAllPoems() {
@@ -318,21 +376,41 @@ async function loadAllPoems() {
     state.poems = results.flat();
   }
 
+  /*
+    Keep original order and remove exact duplicates.
+    This prevents repeated entries from appearing
+    if the same poem is accidentally included twice.
+  */
+
+  const seen = new Set();
+
+  state.poems = state.poems.filter((poem) => {
+    const key = `${poem.category}|${poem.text}`;
+
+    if (seen.has(key)) return false;
+
+    seen.add(key);
+    return true;
+  });
+
   state.filteredPoems = [...state.poems];
 
   if (!state.poems.length) {
     emptyState.hidden = false;
     emptyState.textContent =
-      "Shayari load nahi hui. Data folder check karo.";
-    moreBtn.hidden = true;
+      "Shayari load nahi hui. Data folder aur files check karo.";
+
     return;
   }
 
-  renderCards();
+  state.visibleCount = 0;
+
+  renderNextBatch();
+  setupInfiniteScroll();
 }
 
 /* =====================================
-   HTML ESCAPE
+   ESCAPE HTML
 ===================================== */
 
 function escapeHTML(value) {
@@ -346,7 +424,7 @@ function escapeHTML(value) {
 }
 
 /* =====================================
-   CARD IMAGE NUMBER
+   GET IMAGE NUMBER
 ===================================== */
 
 function getImageNumber(index) {
@@ -354,76 +432,158 @@ function getImageNumber(index) {
 }
 
 /* =====================================
-   RENDER SHAYARI CARDS
+   CREATE SHAYARI CARD
 ===================================== */
 
-function renderCards() {
-  feed.innerHTML = "";
+function createCard(poem, globalIndex) {
+  const imageNumber = getImageNumber(globalIndex);
 
-  const visible = state.filteredPoems.slice(
-    0,
-    state.visibleCount
-  );
+  const card = document.createElement("article");
+  card.className = "poem-card";
 
-  emptyState.hidden = visible.length > 0;
+  const img = document.createElement("img");
+  img.className = "card-image";
+  img.src = imagePath(imageNumber);
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
 
-  visible.forEach((poem, index) => {
-    const globalIndex = state.filteredPoems.indexOf(poem);
-    const imageNumber = getImageNumber(globalIndex);
+  const overlay = document.createElement("div");
+  overlay.className = "card-overlay";
 
-    const card = document.createElement("article");
-    card.className = "poem-card";
+  const text = document.createElement("div");
+  text.className = "card-poem";
+  text.textContent = poem.text;
 
-    const img = document.createElement("img");
-    img.className = "card-image";
-    img.src = imagePath(imageNumber);
-    img.alt = "";
-    img.loading = index < 6 ? "eager" : "lazy";
-    img.decoding = "async";
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
 
-    const overlay = document.createElement("div");
-    overlay.className = "card-overlay";
+  const viewBtn = document.createElement("button");
+  viewBtn.type = "button";
+  viewBtn.textContent = "View";
 
-    const text = document.createElement("div");
-    text.className = "card-poem";
-    text.textContent = poem.text;
-
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
-
-    const viewBtn = document.createElement("button");
-    viewBtn.textContent = "View";
-    viewBtn.type = "button";
-
-    viewBtn.addEventListener("click", () => {
-      openReader(globalIndex);
-    });
-
-    const downloadBtn = document.createElement("button");
-    downloadBtn.textContent = "Download";
-    downloadBtn.type = "button";
-
-    downloadBtn.addEventListener("click", () => {
-      downloadPoem(poem, imageNumber);
-    });
-
-    actions.append(viewBtn, downloadBtn);
-    card.append(img, overlay, text, actions);
-    feed.append(card);
-
-    preloadImage(imageNumber);
+  viewBtn.addEventListener("click", () => {
+    openReader(globalIndex);
   });
 
-  moreBtn.hidden =
-    state.visibleCount >= state.filteredPoems.length;
+  const downloadBtn = document.createElement("button");
+  downloadBtn.type = "button";
+  downloadBtn.textContent = "Download";
+
+  downloadBtn.addEventListener("click", () => {
+    downloadPoem(poem, imageNumber);
+  });
+
+  actions.append(viewBtn, downloadBtn);
+  card.append(img, overlay, text, actions);
+
+  preloadImage(imageNumber);
+
+  return card;
 }
 
 /* =====================================
-   SEARCH AND FILTER
+   RENDER NEXT 20 SHAYARI
+===================================== */
+
+function renderNextBatch() {
+  if (state.isLoading || state.allLoaded) return;
+
+  state.isLoading = true;
+  loadingArea.hidden = false;
+  endMessage.hidden = true;
+
+  const start = state.visibleCount;
+  const end = Math.min(
+    start + CONFIG.batchSize,
+    state.filteredPoems.length
+  );
+
+  const fragment = document.createDocumentFragment();
+
+  for (let i = start; i < end; i++) {
+    const poem = state.filteredPoems[i];
+
+    fragment.append(
+      createCard(poem, i)
+    );
+  }
+
+  feed.append(fragment);
+
+  state.visibleCount = end;
+
+  state.allLoaded =
+    state.visibleCount >= state.filteredPoems.length;
+
+  state.isLoading = false;
+
+  loadingArea.hidden = true;
+  emptyState.hidden = state.filteredPoems.length > 0;
+
+  if (state.allLoaded) {
+    endMessage.hidden = state.filteredPoems.length === 0;
+    scrollSentinel.hidden = true;
+  } else {
+    endMessage.hidden = true;
+    scrollSentinel.hidden = false;
+  }
+}
+
+/* =====================================
+   INFINITE SCROLL
+===================================== */
+
+function setupInfiniteScroll() {
+  if (state.observer) {
+    state.observer.disconnect();
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    window.addEventListener("scroll", fallbackScroll);
+    return;
+  }
+
+  state.observer = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+
+      if (
+        entry.isIntersecting &&
+        !state.isLoading &&
+        !state.allLoaded
+      ) {
+        renderNextBatch();
+      }
+    },
+    {
+      root: null,
+      rootMargin: "450px 0px",
+      threshold: 0
+    }
+  );
+
+  state.observer.observe(scrollSentinel);
+}
+
+function fallbackScroll() {
+  if (state.isLoading || state.allLoaded) return;
+
+  const distance =
+    document.documentElement.scrollHeight -
+    (window.scrollY + window.innerHeight);
+
+  if (distance < 450) {
+    renderNextBatch();
+  }
+}
+
+/* =====================================
+   SEARCH AND CATEGORY FILTER
 ===================================== */
 
 function applyFilters() {
-  const query = searchInput.value.trim().toLowerCase();
+  const query = state.searchQuery;
 
   state.filteredPoems = state.poems.filter((poem) => {
     const categoryMatch =
@@ -437,8 +597,22 @@ function applyFilters() {
     return categoryMatch && searchMatch;
   });
 
-  state.visibleCount = CONFIG.poemsPerPage;
-  renderCards();
+  state.visibleCount = 0;
+  state.allLoaded = false;
+  state.isLoading = false;
+
+  feed.innerHTML = "";
+
+  endMessage.hidden = true;
+  emptyState.hidden = true;
+  scrollSentinel.hidden = false;
+
+  if (state.observer) {
+    state.observer.disconnect();
+  }
+
+  renderNextBatch();
+  setupInfiniteScroll();
 }
 
 chips.addEventListener("click", (event) => {
@@ -451,16 +625,15 @@ chips.addEventListener("click", (event) => {
   });
 
   button.classList.add("active");
+
   state.category = button.dataset.category;
 
   applyFilters();
 });
 
-searchInput.addEventListener("input", applyFilters);
-
-moreBtn.addEventListener("click", () => {
-  state.visibleCount += CONFIG.poemsPerPage;
-  renderCards();
+searchInput.addEventListener("input", () => {
+  state.searchQuery = searchInput.value.trim().toLowerCase();
+  applyFilters();
 });
 
 /* =====================================
@@ -487,10 +660,12 @@ function showReaderPoem() {
   if (!poem) return;
 
   readerPoem.textContent = poem.text;
+
   readerAuthor.textContent =
     poem.author ? `— ${poem.author}` : "";
 
   setReaderImage(getImageNumber(state.readerIndex));
+
   readerProgress.style.width = "0%";
 }
 
@@ -504,6 +679,7 @@ function openReader(index) {
 
   reader.classList.add("open");
   reader.setAttribute("aria-hidden", "false");
+
   document.body.style.overflow = "hidden";
 
   showReaderPoem();
@@ -551,7 +727,7 @@ function changeReader(direction) {
 ===================================== */
 
 function stopReaderTimer() {
-  clearInterval(state.timerId);
+  clearTimeout(state.timerId);
   clearInterval(state.progressId);
 
   state.timerId = null;
@@ -614,7 +790,7 @@ function resumeReaderTimer() {
 }
 
 /* =====================================
-   KEYBOARD CONTROLS
+   KEYBOARD
 ===================================== */
 
 document.addEventListener("keydown", (event) => {
@@ -626,7 +802,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 /* =====================================
-   TOUCH AND SWIPE CONTROLS
+   TOUCH AND SWIPE
 ===================================== */
 
 reader.addEventListener("touchstart", (event) => {
@@ -658,8 +834,10 @@ reader.addEventListener("touchend", (event) => {
 }, { passive: true });
 
 reader.addEventListener("pointerdown", (event) => {
-  if (event.pointerType === "mouse" &&
-      event.target.closest("button")) return;
+  if (
+    event.pointerType === "mouse" &&
+    event.target.closest("button")
+  ) return;
 
   pauseReaderTimer();
 });
@@ -678,7 +856,7 @@ reader.addEventListener("dblclick", (event) => {
 });
 
 /* =====================================
-   SNOW PARTICLE ANIMATION
+   SNOW PARTICLE EFFECT
 ===================================== */
 
 let particles = [];
@@ -754,6 +932,7 @@ function drawWeather() {
 
 function startWeather() {
   resizeWeatherCanvas();
+
   weatherPaused = false;
 
   cancelAnimationFrame(weatherFrame);
@@ -945,10 +1124,10 @@ async function playMusic() {
     updateMusicButton();
 
   } catch (error) {
-    console.error("Music error:", error);
+    console.error("Music playback error:", error);
 
     showToast(
-      "Music start nahi hua. Play button dobara dabao."
+      "Music play nahi hua. MP3 filename check karo."
     );
 
     updateMusicButton();
@@ -978,22 +1157,20 @@ nextSongBtn.addEventListener("click", nextSong);
 audio.addEventListener("play", updateMusicButton);
 audio.addEventListener("pause", updateMusicButton);
 
-audio.addEventListener("ended", () => {
-  nextSong();
-});
+audio.addEventListener("ended", nextSong);
 
 audio.addEventListener("error", () => {
-  console.error("Could not load MP3:", audio.src);
+  console.error("MP3 file could not load:", audio.src);
 
   showToast(
-    "MP3 file nahi mili. Songs folder aur filename check karo."
+    "MP3 file nahi mili. songs folder check karo."
   );
 
   updateMusicButton();
 });
 
 /* =====================================
-   THEME SWITCH
+   THEME
 ===================================== */
 
 function setTheme(isDark) {
@@ -1007,7 +1184,7 @@ function setTheme(isDark) {
       isDark ? "dark" : "light"
     );
   } catch (error) {
-    console.warn("Theme preference could not be saved.");
+    console.warn("Theme preference not saved.");
   }
 }
 
@@ -1022,7 +1199,7 @@ themeBtn.addEventListener("click", () => {
 });
 
 /* =====================================
-   TOAST MESSAGE
+   TOAST
 ===================================== */
 
 function showToast(message) {
@@ -1037,20 +1214,19 @@ function showToast(message) {
 }
 
 /* =====================================
-   INITIALIZE WEBSITE
+   INITIALIZE
 ===================================== */
 
 async function init() {
-  // Every refresh starts hero sequence at image 1.
   startHeroSequence();
 
-  // Preload all background images.
+  // Preload the image collection.
   preloadAllImages();
 
-  // Load the first MP3.
+  // Prepare first MP3.
   loadSong(0);
 
-  // Load shayari.
+  // Load every available shayari before pagination.
   await loadAllPoems();
 }
 

@@ -15,6 +15,10 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   background: var(--bg);
@@ -33,13 +37,16 @@ body.dark {
   --shadow: 0 12px 35px rgba(0, 0, 0, .2);
 }
 
-button, input {
+button,
+input {
   font: inherit;
 }
 
 button {
   cursor: pointer;
 }
+
+/* TOPBAR */
 
 .topbar {
   height: 72px;
@@ -49,6 +56,8 @@ button {
   align-items: center;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+  position: relative;
+  z-index: 5;
 }
 
 .brand {
@@ -65,13 +74,13 @@ button {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
   background: var(--accent);
   color: white;
   font-family: Georgia, serif;
-  font-size: 23px;
+  font-size: 24px;
 }
 
 .top-actions {
@@ -81,8 +90,8 @@ button {
 }
 
 .icon-btn {
-  width: 39px;
-  height: 39px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
@@ -97,31 +106,48 @@ button {
   transform: translateY(-2px);
 }
 
+/* MAIN PAGE */
+
 .page {
   width: min(1120px, 88%);
   margin: auto;
 }
 
+/* HERO SECTION */
+
 .hero {
-  min-height: 310px;
+  min-height: 350px;
   margin: 35px 0 55px;
-  padding: 42px 55px;
-  border-radius: 25px;
-  background: linear-gradient(115deg, #ece9ff, #f7f1ff 55%, #fceefa);
-  display: flex;
-  justify-content: space-between;
+  padding: 42px 48px;
+  border-radius: 27px;
+  background: linear-gradient(
+    115deg,
+    #ece9ff,
+    #f7f1ff 55%,
+    #fceefa
+  );
+
+  display: grid;
+  grid-template-columns: 1fr 330px;
   align-items: center;
+  gap: 30px;
+
   overflow: hidden;
   position: relative;
 }
 
 .dark .hero {
-  background: linear-gradient(115deg, #24233b, #29243b 55%, #34283c);
+  background: linear-gradient(
+    115deg,
+    #24233b,
+    #29243b 55%,
+    #34283c
+  );
 }
 
 .hero-copy {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .eyebrow {
@@ -150,23 +176,27 @@ button {
 
 .hero-subtitle {
   color: #77738c;
-  margin-top: 17px;
+  margin-top: 18px;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
+  max-width: 390px;
 }
 
 .dark .hero-subtitle {
   color: #c0bbd5;
 }
 
+/* HERO IMAGE */
+
 .hero-art {
-  width: 225px;
-  height: 225px;
-  flex-shrink: 0;
-  border-radius: 50%;
+  width: 100%;
+  height: 265px;
+  border-radius: 23px;
   overflow: hidden;
-  border: 9px solid rgba(255,255,255,.48);
-  box-shadow: 0 15px 35px rgba(70, 55, 120, .15);
+  position: relative;
+  background: #ddd6f1;
+  box-shadow: 0 18px 40px rgba(50, 35, 100, .18);
+  border: 5px solid rgba(255,255,255,.65);
 }
 
 .hero-art img {
@@ -174,9 +204,28 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   opacity: 1;
-  transition: opacity .45s ease;
+  transition: opacity .45s ease, transform .8s ease;
 }
+
+.hero-art:hover img {
+  transform: scale(1.04);
+}
+
+.hero-image-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(20, 15, 45, .05),
+    transparent 55%,
+    rgba(20, 15, 45, .12)
+  );
+}
+
+/* LIBRARY */
 
 .library {
   padding-bottom: 65px;
@@ -217,7 +266,8 @@ button {
   transition: .2s;
 }
 
-.chip:hover, .chip.active {
+.chip:hover,
+.chip.active {
   background: var(--accent);
   color: white;
   border-color: var(--accent);
@@ -225,7 +275,7 @@ button {
 
 .search-input {
   width: min(240px, 100%);
-  height: 39px;
+  height: 40px;
   border: 1px solid var(--border);
   outline: none;
   border-radius: 12px;
@@ -238,6 +288,8 @@ button {
 .search-input:focus {
   border-color: var(--accent);
 }
+
+/* SHAYARI CARDS */
 
 .feed {
   display: grid;
@@ -273,7 +325,11 @@ button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(12, 10, 25, .12), rgba(12, 10, 25, .78));
+  background: linear-gradient(
+    180deg,
+    rgba(12, 10, 25, .12),
+    rgba(12, 10, 25, .78)
+  );
 }
 
 .card-poem {
@@ -319,33 +375,47 @@ button {
   color: #282438;
 }
 
-.more-wrap {
+/* INFINITE SCROLL LOADER */
+
+.loading-area {
   display: flex;
   justify-content: center;
-  margin-top: 32px;
-}
-
-.more-btn {
-  border: 0;
-  border-radius: 25px;
-  padding: 12px 27px;
-  background: var(--accent);
-  color: white;
+  align-items: center;
+  gap: 12px;
+  padding: 35px 10px;
+  color: var(--muted);
   font-size: 12px;
 }
 
-.more-btn:disabled {
-  opacity: .45;
-  cursor: default;
+.loader {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scroll-sentinel {
+  width: 100%;
+  height: 2px;
+}
+
+.end-message,
 .empty-state {
   text-align: center;
   color: var(--muted);
-  padding: 35px;
+  padding: 30px 10px;
+  font-size: 13px;
 }
 
-/* Reader */
+/* READER */
 
 .reader {
   position: fixed;
@@ -463,6 +533,8 @@ button {
   background: white;
 }
 
+/* TOAST */
+
 .toast {
   position: fixed;
   z-index: 50;
@@ -484,20 +556,24 @@ button {
   transform: translate(-50%, 0);
 }
 
+/* TABLET */
+
 @media (max-width: 850px) {
   .feed {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero {
+    grid-template-columns: 1fr 260px;
     padding: 35px;
   }
 
   .hero-art {
-    width: 175px;
-    height: 175px;
+    height: 235px;
   }
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
   .topbar {
@@ -510,10 +586,12 @@ button {
   }
 
   .hero {
-    min-height: 250px;
+    min-height: auto;
     margin: 22px 0 40px;
-    padding: 27px 22px;
-    border-radius: 19px;
+    padding: 25px 21px;
+    border-radius: 20px;
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
 
   .hero h1 {
@@ -521,17 +599,14 @@ button {
   }
 
   .hero-subtitle {
-    max-width: 230px;
+    max-width: 300px;
     font-size: 12px;
   }
 
   .hero-art {
-    position: absolute;
-    right: -45px;
-    bottom: -25px;
-    width: 145px;
-    height: 145px;
-    opacity: .65;
+    width: 100%;
+    height: 205px;
+    border-radius: 17px;
   }
 
   .section-heading h2 {
@@ -551,7 +626,8 @@ button {
     gap: 16px;
   }
 
-  .poem-card, .card-poem {
+  .poem-card,
+  .card-poem {
     min-height: 255px;
   }
 

@@ -5,10 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f7fb">
+  <meta name="description" content="Alfaaz - A collection of emotions, memories and unsaid words.">
   <title>Alfaaz — Feel Every Word</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
   <header class="topbar">
     <a class="brand" href="#">
       <span class="brand-mark">A</span>
@@ -25,19 +28,34 @@
   </header>
 
   <main class="page">
+
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">WORDS THAT TOUCH THE SOUL</p>
-        <h1>Some feelings are<br><span>better in words.</span></h1>
-        <p class="hero-subtitle">A little collection of emotions, memories and unsaid words.</p>
+
+        <h1>
+          Some feelings are
+          <br>
+          <span>better in words.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A little collection of emotions, memories and unsaid words.
+        </p>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-        <img id="heroImage" src="images/img%20(1).jpg" alt="">
+      <div class="hero-art">
+        <img
+          id="heroImage"
+          src="images/img%20(1).jpg"
+          alt="Alfaaz featured image"
+        >
+        <div class="hero-image-overlay"></div>
       </div>
     </section>
 
     <section class="library">
+
       <div class="section-heading">
         <div>
           <p class="eyebrow">THE COLLECTION</p>
@@ -46,6 +64,7 @@
       </div>
 
       <div class="toolbar">
+
         <div class="category-list" id="chips">
           <button class="chip active" data-category="all">All</button>
           <button class="chip" data-category="love">Love</button>
@@ -61,35 +80,61 @@
           placeholder="Search shayari..."
           aria-label="Search shayari"
         >
+
       </div>
 
       <div class="feed" id="feed"></div>
 
-      <div class="more-wrap">
-        <button class="more-btn" id="moreBtn">Load more</button>
+      <div class="loading-area" id="loadingArea" hidden>
+        <span class="loader"></span>
+        <p>Loading more shayari...</p>
       </div>
 
-      <p class="empty-state" id="emptyState" hidden>No shayari found.</p>
+      <div class="scroll-sentinel" id="scrollSentinel"></div>
+
+      <p class="end-message" id="endMessage" hidden>
+        You have reached the end.
+      </p>
+
+      <p class="empty-state" id="emptyState" hidden>
+        No shayari found.
+      </p>
+
     </section>
   </main>
 
+  <!-- FULL SCREEN READER -->
+
   <section class="reader" id="reader" aria-hidden="true">
+
     <div class="reader-background" id="readerImage"></div>
+
     <canvas id="weatherCanvas"></canvas>
+
     <div class="reader-shade"></div>
 
-    <button class="back-btn" id="backBtn" aria-label="Back">← Back</button>
+    <button class="back-btn" id="backBtn" aria-label="Back">
+      ← Back
+    </button>
 
-    <div class="reader-content" id="readerContent">
+    <div class="reader-content">
+
       <p class="reader-label">ALFAAZ</p>
+
       <div class="reader-poem" id="readerPoem"></div>
+
       <p class="reader-author" id="readerAuthor"></p>
-      <p class="reader-hint">Swipe to change · Hold to pause · Double tap to close</p>
+
+      <p class="reader-hint">
+        Swipe to change · Hold to pause · Double tap to close
+      </p>
+
     </div>
 
     <div class="reader-progress">
       <span id="readerProgress"></span>
     </div>
+
   </section>
 
   <audio id="backgroundMusic" preload="auto"></audio>
@@ -97,5 +142,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>
+
 </body>
 </html>
