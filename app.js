@@ -561,6 +561,14 @@ function setReaderImage(number) {
     `url("${imagePath(safeNumber)}")`;
 }
 
+function paintPoemText(value) {
+  const safe = String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+  return safe.replace(/\b(mohabbat|ishq|yaad|khwab|zindagi|dard|safar|sukoon|alfaaz|dil)\b/gi,
+    '<span class="poem-accent">$1</span>');
+}
+
 function stopTyping() {
   clearInterval(state.typingTimer);
   state.typingTimer = null;
@@ -577,7 +585,7 @@ function startTyping() {
     }
 
     state.typingIndex = Math.min(state.typingIndex + 2, state.typingText.length);
-    readerPoem.textContent = state.typingText.slice(0, state.typingIndex);
+    readerPoem.innerHTML = paintPoemText(state.typingText.slice(0, state.typingIndex));
 
     if (state.typingIndex >= state.typingText.length) stopTyping();
   }, 24);
@@ -1080,7 +1088,7 @@ async function previousSong() {
   await playMusic();
 }
 
-async async function playRandomSong() {
+async function playRandomSong() {
   if (!songs.length) return;
 
   let nextIndex = Math.floor(Math.random() * songs.length);
@@ -1191,7 +1199,9 @@ function changeHeroImage() {
   const heroImage = document.getElementById("heroImage");
   if (!heroImage) return;
 
+  heroImage.classList.add("image-changing");
   heroImage.src = imagePath(randomNumber);
+  window.setTimeout(() => heroImage.classList.remove("image-changing"), 720);
   heroImage.dataset.imageNumber = String(randomNumber);
 }
 
