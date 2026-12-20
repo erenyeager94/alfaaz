@@ -1,39 +1,31 @@
 
-/* =========================================
-   ALFAAZ - PREMIUM DESIGN
-========================================= */
-
 :root {
   --bg: #fbf8fc;
   --surface: #ffffff;
-  --surface-hover: #f7f1fb;
-  --text: #30283b;
-  --muted: #93899b;
-  --border: #eee7f2;
-  --accent: #ad83d1;
-  --accent2: #e8c2df;
-  --shadow: 0 8px 28px rgba(68, 42, 83, .07);
-  --reader-text: #ffffff;
+  --text: #342b40;
+  --muted: #988da0;
+  --border: #eee6f2;
+  --accent: #b18bd0;
+  --shadow: 0 8px 30px rgba(65,40,80,.07);
 }
 
 body.dark {
   --bg: #101522;
-  --surface: #191f2e;
-  --surface-hover: #222c40;
-  --text: #f0efff;
-  --muted: #a1a9bd;
-  --border: rgba(180, 195, 225, .11);
-  --accent: #a7a0ed;
-  --accent2: #8299d9;
-  --shadow: 0 10px 30px rgba(0, 0, 0, .19);
+  --surface: #191f30;
+  --text: #f1efff;
+  --muted: #9da9c0;
+  --border: #2a3246;
+  --accent: #a6a6ee;
+  --shadow: 0 9px 30px rgba(0,0,0,.22);
 }
-
-
-/* RESET */
 
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -42,34 +34,27 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, "Segoe UI", sans-serif;
-  transition: background .3s, color .3s;
+  font-family: Inter, sans-serif;
+  transition: background .3s,color .3s;
 }
 
-button,
-input {
+button,input {
   font: inherit;
 }
 
 button {
   color: inherit;
-}
-
-[hidden] {
-  display: none !important;
+  cursor: pointer;
 }
 
 
-/* =========================================
-   TOPBAR
-========================================= */
+/* TOPBAR */
 
 .topbar {
-  width: min(1120px, calc(100% - 44px));
-  min-height: 82px;
+  width: min(1120px,calc(100% - 40px));
+  height: 76px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -80,227 +65,187 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: var(--text);
+  gap: 11px;
   text-decoration: none;
+  color: var(--text);
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
+  width: 41px;
+  height: 41px;
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: linear-gradient(135deg, #eac5df, #b69ce1);
-  color: #48344f;
-  font-family: "Noto Serif Devanagari", serif;
-  font-size: 25px;
-  box-shadow: 0 5px 15px rgba(160, 115, 180, .17);
+  background: linear-gradient(135deg,#efc9e6,#b59be5);
+  color: #503b61;
+  font: 25px "Noto Serif Devanagari",serif;
 }
 
-.brand-info {
+.brand-name {
+  font: 700 23px Georgia,serif;
+}
+
+.header-actions {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 9px;
 }
 
-.brand-info strong {
-  font-family: Georgia, serif;
-  font-size: 21px;
-  letter-spacing: .3px;
-}
-
-.brand-info small {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--muted);
-}
-
-.theme-button {
+.icon-button,.theme-button {
+  height: 39px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-width: 105px;
-  padding: 10px 15px;
   border: 1px solid var(--border);
-  border-radius: 30px;
   background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
+  border-radius: 30px;
   transition: .2s;
 }
 
-.theme-button:hover {
-  border-color: var(--accent);
+.icon-button {
+  width: 39px;
 }
 
-.theme-button svg {
+.icon-button svg,.theme-button svg {
   width: 17px;
   height: 17px;
 }
 
+.icon-button:hover,.theme-button:hover {
+  border-color: var(--accent);
+}
 
-/* =========================================
-   MAIN CONTAINER
-========================================= */
+.theme-button {
+  gap: 8px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
 
-.main-container {
-  width: min(1120px, calc(100% - 44px));
+
+/* MAIN */
+
+.container {
+  width: min(1120px,calc(100% - 40px));
   margin: auto;
 }
 
 
-/* =========================================
-   HERO
-========================================= */
+/* HERO */
 
 .hero {
-  min-height: 290px;
+  height: 280px;
+  margin-top: 22px;
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
+  border-radius: 22px;
+  background: #171526;
+  box-shadow: var(--shadow);
+}
+
+.hero-image,.hero-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-image {
+  background-position: center;
+  background-size: cover;
+  transition: opacity .7s,transform 1s;
+}
+
+.hero-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(10,12,24,.68),
+    rgba(10,12,24,.36),
+    rgba(10,12,24,.72)
+  );
 }
 
 .hero-content {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding: 38px 0;
+  color: white;
 }
 
-.hero-symbol {
-  width: 105px;
-  height: 105px;
-  margin: 0 auto 15px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  border-radius: 35px;
-  background: linear-gradient(145deg, #edc9e2, #b69be1);
-  box-shadow: 0 12px 35px rgba(157, 116, 180, .19);
-}
-
-.hero-symbol span {
-  font-family: "Noto Serif Devanagari", serif;
-  font-size: 58px;
-  color: #554064;
-}
-
-.orbit {
-  position: absolute;
-  inset: -12px;
-  border: 1px solid var(--accent);
-  border-radius: 38%;
-  opacity: .35;
-  pointer-events: none;
-}
-
-.orbit-one {
-  transform: rotate(25deg);
-  animation: orbitOne 12s linear infinite;
-}
-
-.orbit-two {
-  transform: rotate(-25deg) scale(1.1);
-  animation: orbitTwo 16s linear infinite;
+.hero-small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  opacity: .85;
 }
 
 .hero h1 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: 43px;
-  letter-spacing: .5px;
+  margin: 13px 0 5px;
+  font: 700 57px Georgia,serif;
 }
 
 .hero p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-family: Georgia, serif;
-  font-size: 16px;
-  font-style: italic;
-}
-
-.hero-decoration {
-  position: absolute;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  filter: blur(65px);
-  opacity: .19;
-  pointer-events: none;
-}
-
-.decoration-one {
-  background: #df9ecb;
-  top: -100px;
-  left: 8%;
-}
-
-.decoration-two {
-  background: #9c9de8;
-  bottom: -120px;
-  right: 8%;
+  margin: 0;
+  font: italic 16px Georgia,serif;
+  color: #ead3ef;
 }
 
 
-/* =========================================
-   MOOD SECTION
-========================================= */
+/* ROTATING LINE */
+
+.quote-line {
+  min-height: 48px;
+  margin: 10px 0 22px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--accent);
+  font: italic 14px Georgia,serif;
+  letter-spacing: .2px;
+  transition: opacity .4s;
+}
+
+
+/* SECTION */
 
 .mood-section {
-  padding: 35px 0 25px;
+  padding: 12px 0 27px;
 }
 
-.section-heading {
+.section-title {
   margin-bottom: 17px;
 }
 
-.eyebrow {
-  display: block;
-  color: var(--accent);
+.section-title span {
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 2.5px;
-  margin-bottom: 9px;
+  letter-spacing: 2.4px;
+  color: var(--accent);
 }
 
-.section-heading h2 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -.4px;
+.section-title h2 {
+  margin: 8px 0 0;
+  font: 700 27px Georgia,serif;
 }
 
 .categories {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 12px;
 }
 
 .category-card {
-  min-width: 0;
-  min-height: 95px;
+  min-height: 83px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 13px;
-  padding: 15px 16px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
+  justify-content: space-between;
+  padding: 14px;
   border-radius: 15px;
-  cursor: pointer;
-  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
   box-shadow: var(--shadow);
-  transition: transform .25s, border-color .25s, background .25s;
+  transition: .25s;
 }
 
 .category-card:hover {
@@ -309,17 +254,16 @@ button {
 
 .category-card.active {
   border-color: var(--cat-color);
-  background: var(--surface-hover);
-  box-shadow: 0 0 0 1px var(--cat-color), var(--shadow);
+  box-shadow: 0 0 0 1px var(--cat-color),var(--shadow);
 }
 
-.category-symbol {
+.category-icon {
   width: 20px;
   height: 20px;
   color: var(--cat-color);
 }
 
-.category-symbol svg {
+.category-icon svg {
   width: 100%;
   height: 100%;
 }
@@ -327,199 +271,199 @@ button {
 .category-name {
   font-size: 12px;
   font-weight: 750;
-  line-height: 1.4;
 }
 
 
-/* =========================================
-   COLLECTION
-========================================= */
+/* COLLECTION */
 
-.collection-section {
-  padding: 17px 0 35px;
-  scroll-margin-top: 20px;
+.collection {
+  padding: 10px 0 35px;
 }
 
-.collection-heading {
-  display: flex;
-  align-items: center;
-  margin-bottom: 17px;
+.collection h2 {
+  margin: 0 0 17px;
+  font: 700 25px Georgia,serif;
 }
-
-.collection-heading h2 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: 25px;
-  font-weight: 700;
-}
-
-.collection-heading::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  margin-left: 17px;
-  background: var(--border);
-}
-
-
-/* SEARCH */
 
 .search-box {
+  height: 48px;
   display: flex;
   align-items: center;
   gap: 11px;
-  height: 49px;
-  padding: 0 15px;
-  margin-bottom: 17px;
-  background: var(--surface);
+  padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  transition: .2s;
+  background: var(--surface);
+  margin-bottom: 17px;
   box-shadow: var(--shadow);
 }
 
-.search-box:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(173, 131, 209, .10);
-}
-
-.search-box > svg {
+.search-box svg {
   width: 18px;
-  height: 18px;
   color: var(--muted);
-  flex-shrink: 0;
 }
 
 .search-box input {
   flex: 1;
+  width: 100%;
   min-width: 0;
-  border: 0;
   outline: 0;
+  border: 0;
   background: transparent;
   color: var(--text);
   font-size: 13px;
 }
 
-.search-box input::placeholder {
-  color: var(--muted);
-}
-
 .search-box button {
-  width: 25px;
-  height: 25px;
-  padding: 4px;
   border: 0;
   background: transparent;
-  cursor: pointer;
-}
-
-.search-box button svg {
-  width: 100%;
-  height: 100%;
+  font-size: 22px;
 }
 
 
-/* =========================================
-   SHAYARI CARDS
-========================================= */
+/* CARDS */
 
 .feed {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
 }
 
 .poem-card {
-  position: relative;
   min-width: 0;
-  min-height: 125px;
-  padding: 23px 20px;
-  margin: 0;
+  min-height: 245px;
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  box-shadow: var(--shadow);
+  justify-content: flex-end;
   overflow: hidden;
-  cursor: pointer;
-  transition: transform .25s, box-shadow .25s;
+  padding: 22px 18px 17px;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  isolation: isolate;
   animation: cardIn .4s ease both;
 }
 
-.poem-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 35px rgba(70, 45, 95, .11);
+.card-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  transition: transform .6s;
+}
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10,12,25,.15),
+    rgba(10,12,25,.48) 50%,
+    rgba(10,12,25,.86)
+  );
+}
+
+.poem-card:hover .card-background {
+  transform: scale(1.06);
 }
 
 .card-poem {
   width: 100%;
-  color: var(--text);
-  font-family: "Noto Serif Devanagari", serif;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 2;
+  margin: auto 0;
+  color: white;
+  font: 500 16px/2 "Noto Serif Devanagari",serif;
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-shadow: 0 2px 10px rgba(0,0,0,.65);
 }
 
 .card-author {
-  position: absolute;
-  bottom: 9px;
-  right: 13px;
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
+  margin-top: 9px;
+  color: #ead1ef;
+  font-size: 11px;
+  text-align: center;
 }
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.card-actions button {
+  min-width: 100px;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 750;
+  transition: .2s;
+}
+
+.view-button {
+  background: linear-gradient(120deg,#e9b7d9,#b9a3e8);
+  color: #34253e;
+}
+
+.download-button {
+  background: white;
+  color: #30283b;
+}
+
+.card-actions button:hover {
+  transform: translateY(-2px);
+}
+
+.card-actions button:disabled {
+  opacity: .6;
+}
+
 
 /* LOAD MORE */
 
 .more-button {
   display: block;
-  margin: 25px auto 0;
+  margin: 22px auto 0;
   padding: 12px 25px;
-  background: var(--surface);
-  color: var(--text);
   border: 1px solid var(--border);
+  background: var(--surface);
   border-radius: 30px;
   font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
 }
 
 .empty {
-  grid-column: 1 / -1;
-  padding: 40px 20px;
+  grid-column: 1/-1;
+  padding: 35px;
   text-align: center;
-  border: 1px dashed var(--border);
-  border-radius: 15px;
   color: var(--muted);
 }
 
 
-/* =========================================
-   FOOTER
-========================================= */
+/* FOOTER */
 
 .footer {
-  min-height: 75px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  min-height: 65px;
+  display: grid;
+  place-items: center;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
 }
 
 
-/* =========================================
-   SHAYARI READER
-========================================= */
+/* READER */
 
 .reader {
   position: fixed;
@@ -527,355 +471,212 @@ button {
   z-index: 1000;
   display: grid;
   place-items: center;
-  padding: 25px;
-  background: #080b13;
+  overflow: hidden;
+  background: #0b1020;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-  transition: opacity .35s, visibility .35s;
-  overflow: hidden;
+  transition: opacity .35s,visibility .35s;
   touch-action: pan-y;
 }
 
 .reader.open {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
 }
 
-.reader-background {
+.reader-image {
   position: absolute;
-  inset: -15px;
+  inset: -10px;
   background-position: center;
   background-size: cover;
-  background-repeat: no-repeat;
-  transform: scale(1.04);
-  transition: transform .8s;
+  transition: opacity .3s,transform .7s;
 }
 
-.reader.open .reader-background {
-  transform: scale(1);
-}
-
-/* Controlled image darkening, not excessive blur */
-
-.reader-overlay {
+.reader-shade {
   position: absolute;
   inset: 0;
-  background: rgba(9, 12, 23, .57);
+  background: rgba(8,12,25,.57);
   backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 
-.reader-frame {
+.reader-content {
   position: relative;
   z-index: 2;
-  width: min(760px, 100%);
-  min-height: min(680px, 85vh);
+  width: min(850px,90%);
+  padding: 45px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 45px 35px;
-  border: 1px solid rgba(255, 255, 255, .23);
-  border-radius: 24px;
-  background: rgba(20, 22, 37, .15);
-  box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
-  overflow: hidden;
-}
-
-.reader-text-area {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  text-align: center;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
 }
 
 .reader-poem {
-  width: 100%;
-  color: var(--reader-text);
-  font-family: "Noto Serif Devanagari", serif;
-  font-size: clamp(25px, 3.1vw, 36px);
-  font-weight: 600;
-  line-height: 2.1;
-  text-align: center;
+  color: white;
+  font: 600 clamp(27px,4vw,43px)/2.05 "Noto Serif Devanagari",serif;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, .65);
+  text-shadow: 0 3px 20px rgba(0,0,0,.75);
 }
 
 .reader-author {
-  margin-top: 22px;
-  color: #edc4e9;
+  margin-top: 25px;
+  color: #efc7e9;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-align: center;
 }
 
-.reader-content.slide-next .reader-poem {
-  animation: readerNext .4s ease both;
-}
-
-.reader-content.slide-prev .reader-poem {
-  animation: readerPrev .4s ease both;
-}
-
-
-/* DOWNLOAD BUTTON */
-
-.download-button {
+.reader-hint {
   position: absolute;
-  bottom: 30px;
-  left: 50%;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 145px;
-  padding: 13px 22px;
-  border: 0;
-  border-radius: 50px;
-  background: #ffffff;
-  color: #292438;
-  font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate(-50%, 15px);
-  transition: .25s;
-  cursor: pointer;
+  top: calc(100% + 80px);
+  color: rgba(255,255,255,.5);
+  font-size: 9px;
+  letter-spacing: 3px;
 }
 
-.download-button.visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate(-50%, 0);
+.reader-content.change-next {
+  animation: slideNext .35s ease;
 }
 
-.download-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-.download-button:disabled {
-  opacity: .7;
+.reader-content.change-prev {
+  animation: slidePrev .35s ease;
 }
 
 
-/* =========================================
-   TOAST
-========================================= */
+/* TOAST */
 
 .toast {
   position: fixed;
-  bottom: 25px;
-  left: 50%;
   z-index: 2000;
-  padding: 12px 20px;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%,15px);
+  padding: 11px 20px;
   border-radius: 30px;
-  background: #282439;
-  color: #ffffff;
+  background: #30283b;
+  color: white;
   font-size: 12px;
-  font-weight: 600;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 15px);
   transition: .25s;
   white-space: nowrap;
 }
 
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%,0);
 }
 
 
-/* =========================================
-   ANIMATIONS
-========================================= */
-
-@keyframes orbitOne {
-  to {
-    transform: rotate(385deg);
-  }
-}
-
-@keyframes orbitTwo {
-  to {
-    transform: rotate(-385deg) scale(1.1);
-  }
-}
+/* ANIMATIONS */
 
 @keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes readerNext {
-  from {
-    opacity: 0;
-    transform: translateX(45px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+@keyframes slideNext {
+  from { opacity: 0; transform: translateX(45px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes readerPrev {
-  from {
-    opacity: 0;
-    transform: translateX(-45px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+@keyframes slidePrev {
+  from { opacity: 0; transform: translateX(-45px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+/* RESPONSIVE */
 
-@media(max-width: 700px) {
-
-  .topbar,
-  .main-container {
-    width: calc(100% - 30px);
+@media(max-width:700px) {
+  .topbar,.container {
+    width: calc(100% - 28px);
   }
 
   .topbar {
-    min-height: 70px;
+    height: 68px;
+  }
+
+  .brand-name {
+    font-size: 20px;
   }
 
   .hero {
-    min-height: 235px;
-  }
-
-  .hero-symbol {
-    width: 88px;
-    height: 88px;
-    border-radius: 29px;
-  }
-
-  .hero-symbol span {
-    font-size: 49px;
+    height: 230px;
+    margin-top: 15px;
   }
 
   .hero h1 {
-    font-size: 36px;
-  }
-
-  .mood-section {
-    padding-top: 27px;
-  }
-
-  .section-heading h2 {
-    font-size: 23px;
+    font-size: 45px;
   }
 
   .categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 10px;
   }
 
   .category-card {
-    min-height: 85px;
-    padding: 13px;
+    min-height: 79px;
   }
 
-  .collection-heading h2 {
-    font-size: 22px;
+  .section-title h2 {
+    font-size: 24px;
   }
 
   .feed {
     grid-template-columns: 1fr;
-    gap: 11px;
+    gap: 12px;
   }
 
   .poem-card {
-    min-height: 105px;
-    padding: 19px 17px;
-    border-radius: 15px;
+    min-height: 235px;
   }
 
-  .card-poem {
-    font-size: 15px;
-    line-height: 1.9;
-  }
-
-  .reader {
-    padding: 12px;
-  }
-
-  .reader-frame {
+  .reader-content {
     width: 100%;
-    min-height: 86vh;
-    padding: 35px 20px;
-    border-radius: 21px;
+    padding: 20px;
   }
 
   .reader-poem {
-    font-size: clamp(23px, 6vw, 30px);
+    font-size: clamp(25px,6vw,34px);
     line-height: 2;
   }
 
-  .reader-author {
-    margin-top: 18px;
-  }
-
-  .download-button {
-    bottom: 22px;
+  .reader-hint {
+    top: calc(100% + 65px);
   }
 }
 
-@media(max-width: 360px) {
-  .brand-info strong {
+@media(max-width:370px) {
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-name {
     font-size: 18px;
   }
 
-  .brand-logo {
-    width: 38px;
-    height: 38px;
+  .header-actions {
+    gap: 5px;
   }
 
   .theme-button {
-    min-width: 90px;
-    padding: 9px 11px;
+    padding: 0 9px;
   }
 
-  .category-name {
-    font-size: 11px;
+  .icon-button {
+    width: 35px;
+  }
+
+  .card-actions button {
+    min-width: 90px;
   }
 }
 
-@media(prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
     animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
 }
