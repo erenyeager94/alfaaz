@@ -103,8 +103,13 @@ function preloadImage(number) {
 
   const promise = new Promise((resolve) => {
     const img = new Image();
+    img.decoding = "async";
+    img.fetchPriority = "high";
 
-    img.onload = () => resolve(img);
+    img.onload = async () => {
+      try { if (img.decode) await img.decode(); } catch (_) {}
+      resolve(img);
+    };
     img.onerror = () => resolve(null);
     img.src = imagePath(number);
   });
@@ -114,9 +119,10 @@ function preloadImage(number) {
 }
 
 function preloadImages() {
-  for (let i = 1; i <= Math.min(8, CONFIG.totalImages); i++) {
-    preloadImage(i);
-  }
+  const firstBatch = shuffleArray(
+    Array.from({ length: CONFIG.totalImages }, (_, i) => i + 1)
+  ).slice(0, Math.min(10, CONFIG.totalImages));
+  firstBatch.forEach(number => preloadImage(number));
 }
 
 /* =========================
@@ -1247,7 +1253,11 @@ function updateMusicButton() {
   musicBtn.setAttribute("aria-label", audio.paused ? "Play music" : "Pause music");
 }
 
+const SONG_PART_COUNT = 20;
+const playedPartsBySong = new Map();
 let pendingRandomSongStart = false;
+let currentSongPartEnd = 0;
+let changingSongPart = false;
 
 function loadSong(index) {
   if (!songs.length) return;
@@ -1255,6 +1265,7 @@ function loadSong(index) {
   state.currentSong = (index + songs.length) % songs.length;
   audio.pause();
   pendingRandomSongStart = true;
+  currentSongPartEnd = 0;
   audio.src = songs[state.currentSong];
   audio.load();
 }
@@ -1275,12 +1286,42 @@ async function prepareRandomSongStart() {
     });
   }
 
-  if (pendingRandomSongStart && Number.isFinite(audio.duration) && audio.duration > 20) {
-    const minTime = Math.min(12, audio.duration * 0.15);
-    const maxTime = audio.duration * 0.85;
-    audio.currentTime = minTime + Math.random() * Math.max(0, maxTime - minTime);
+  if (!pendingRandomSongStart) return;
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    const songKey = state.currentSong;
+    let playedParts = playedPartsBySong.get(songKey) || [];
+    if (playedParts.length >= SONG_PART_COUNT) playedParts = [];
+
+    const availableParts = Array.from({ length: SONG_PART_COUNT }, (_, i) => i)
+      .filter(i => !playedParts.includes(i));
+    const selectedPart = availableParts[Math.floor(Math.random() * availableParts.length)];
+    playedParts.push(selectedPart);
+    playedPartsBySong.set(songKey, playedParts);
+
+    const partLength = audio.duration / SONG_PART_COUNT;
+    const start = selectedPart * partLength;
+    currentSongPartEnd = selectedPart === SONG_PART_COUNT - 1
+      ? audio.duration
+      : (selectedPart + 1) * partLength;
+    audio.currentTime = Math.min(start + 0.05, Math.max(0, audio.duration - 0.1));
   }
   pendingRandomSongStart = false;
+}
+
+async function playNextRandomPart() {
+  if (changingSongPart || audio.paused) return;
+  changingSongPart = true;
+
+  const playedParts = playedPartsBySong.get(state.currentSong) || [];
+  if (playedParts.length >= SONG_PART_COUNT) {
+    changingSongPart = false;
+    await playRandomSong();
+    return;
+  }
+
+  pendingRandomSongStart = true;
+  await prepareRandomSongStart();
+  changingSongPart = false;
 }
 
 async function playMusic() {
@@ -1291,16 +1332,16 @@ async function playMusic() {
     }
 
     if (!audio.getAttribute("src")) loadSong(state.currentSong);
-    await prepareRandomSongStart();
     audio.muted = false;
     audio.volume = 0.32;
 
-    // Calling play() directly from the Music/card click preserves the
-    // browser's user-gesture permission while the MP3 buffers.
+    // Start playback directly from the user's click, then jump to the chosen
+    // random part as soon as track metadata is ready.
     const playRequest = audio.play();
     if (playRequest && typeof playRequest.then === "function") {
       await playRequest;
     }
+    await prepareRandomSongStart();
 
     state.musicStarted = true;
     updateMusicButton();
@@ -1352,8 +1393,14 @@ randomSongBtn.addEventListener("click", playRandomSong);
 audio.addEventListener("play", updateMusicButton);
 audio.addEventListener("pause", updateMusicButton);
 
+audio.addEventListener("timeupdate", () => {
+  if (currentSongPartEnd > 0 && audio.currentTime >= currentSongPartEnd - 0.12) {
+    playNextRandomPart();
+  }
+});
+
 audio.addEventListener("ended", () => {
-  playRandomSong();
+  if (!changingSongPart) playRandomSong();
 });
 
 audio.addEventListener("error", () => {
@@ -1409,7 +1456,14 @@ async function init() {
 
   const heroImage = $("#heroImage");
   if (heroImage) {
-    heroImage.src = imagePath(1);
+    const initialHeroNumber = Math.floor(Math.random() * CONFIG.totalImages) + 1;
+    heroImage.fetchPriority = "high";
+    heroImage.decoding = "async";
+    heroImage.dataset.imageNumber = String(initialHeroNumber);
+    lastHeroImage = initialHeroNumber;
+    preloadImage(initialHeroNumber).then(img => {
+      if (img) heroImage.src = img.src;
+    });
   }
 
   loadSong(chooseRandomSongIndex());
@@ -1432,9 +1486,7 @@ function changeHeroImage() {
     randomNumber = Math.floor(Math.random() * CONFIG.totalImages) + 1;
   } while (randomNumber === lastHeroImage && CONFIG.totalImages > 1);
 
-  // Load the next artwork first so the visible image never flashes or breaks.
-  const nextImage = new Image();
-  nextImage.src = imagePath(randomNumber);
+  // Reuse the decoded image cache so the next artwork appears immediately.
   heroImage.dataset.isChanging = "true";
 
   const showNextImage = () => {
@@ -1454,14 +1506,13 @@ function changeHeroImage() {
     }, 650);
   };
 
-  if (nextImage.complete && nextImage.naturalWidth > 0) {
-    showNextImage();
-  } else {
-    nextImage.onload = showNextImage;
-    nextImage.onerror = () => {
+  preloadImage(randomNumber).then(nextImage => {
+    if (nextImage && nextImage.naturalWidth > 0) {
+      showNextImage();
+    } else {
       heroImage.dataset.isChanging = "false";
-    };
-  }
+    }
+  });
 }
 
 const heroArt = document.querySelector(".hero-art");
