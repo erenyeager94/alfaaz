@@ -971,12 +971,22 @@ function downloadPoem(poem, imageNumber) {
       return;
     }
 
-    // Shared image treatment: same blur, brightness, saturation and overlay
-    // as the website's hero, shayari cards and full-screen reader.
+    // Read the same CSS variables used by the website artwork layers.
+    const artworkStyles = getComputedStyle(document.documentElement);
+    const blur = artworkStyles.getPropertyValue("--alfaaz-art-blur").trim() || "3px";
+    const brightness = artworkStyles.getPropertyValue("--alfaaz-art-brightness").trim() || ".72";
+    const saturation = artworkStyles.getPropertyValue("--alfaaz-art-saturation").trim() || ".92";
+    const opacityValue = Number(artworkStyles.getPropertyValue("--alfaaz-art-opacity").trim() || "1");
+    const imageOpacity = Number.isFinite(opacityValue) ? opacityValue : 1;
+    const overlayTop = artworkStyles.getPropertyValue("--alfaaz-overlay-top").trim() || "rgba(0,0,0,.18)";
+    const overlayMiddle = artworkStyles.getPropertyValue("--alfaaz-overlay-mid").trim() || "rgba(0,0,0,.28)";
+    const overlayBottom = artworkStyles.getPropertyValue("--alfaaz-overlay-bottom").trim() || "rgba(0,0,0,.42)";
+
     const scale = Math.max(width / img.width, height / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
-    ctx.filter = "blur(3px) brightness(0.72) saturate(0.92)";
+    ctx.filter = `blur(${blur}) brightness(${brightness}) saturate(${saturation})`;
+    ctx.globalAlpha = imageOpacity;
     ctx.drawImage(
       img,
       (width - drawWidth) / 2 - 12,
@@ -984,12 +994,13 @@ function downloadPoem(poem, imageNumber) {
       drawWidth + 24,
       drawHeight + 24
     );
+    ctx.globalAlpha = 1;
     ctx.filter = "none";
 
     const overlay = ctx.createLinearGradient(0, 0, 0, height);
-    overlay.addColorStop(0, "rgba(0,0,0,.18)");
-    overlay.addColorStop(.48, "rgba(0,0,0,.28)");
-    overlay.addColorStop(1, "rgba(0,0,0,.42)");
+    overlay.addColorStop(0, overlayTop);
+    overlay.addColorStop(.48, overlayMiddle);
+    overlay.addColorStop(1, overlayBottom);
     ctx.fillStyle = overlay;
     ctx.fillRect(0, 0, width, height);
 
