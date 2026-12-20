@@ -573,3 +573,44 @@ button {
     bottom: 20px;
   }
 }
+
+
+/* Compact music controls */
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.music-controls .icon-btn {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+}
+
+#randomSongBtn {
+  font-size: 21px;
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .music-controls {
+    gap: 4px;
+  }
+
+  .music-controls .icon-btn {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+}
