@@ -1014,7 +1014,7 @@ function downloadPoem(poem, imageNumber) {
         const isRed = partIndex === redIndex;
         ctx.shadowBlur = isRed ? 24 : 18;
         ctx.shadowColor = isRed ? "rgba(255,65,88,.68)" : "rgba(255,255,255,.28)";
-        ctx.fillStyle = isRed ? "#ff5268" : "#fff";
+        ctx.fillStyle = isRed ? "#8b0000" : "#fff";
         ctx.fillText(part.text, x, y);
         x += ctx.measureText(part.text).width;
       });
