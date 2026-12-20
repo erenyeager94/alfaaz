@@ -358,7 +358,7 @@ function renderCards() {
 
     const text = document.createElement("div");
     text.className = "card-poem";
-    text.innerHTML = formatPoemMarkup(poem.text);
+    text.innerHTML = formatPoemMarkup(poem.text, poem);
 
     const menuWrap = document.createElement("div");
     menuWrap.className = "poem-menu-wrap";
@@ -577,7 +577,7 @@ function startTyping() {
     }
 
     state.typingIndex = Math.min(state.typingIndex + 1, state.typingText.length);
-    readerPoem.innerHTML = formatPoemMarkup(state.typingText.slice(0, state.typingIndex));
+    readerPoem.innerHTML = formatPoemMarkup(state.typingText.slice(0, state.typingIndex), state.filteredPoems[state.readerIndex]);
 
     if (state.typingIndex >= state.typingText.length) stopTyping();
   }, 30);
@@ -911,57 +911,81 @@ window.addEventListener("resize", () => {
    DOWNLOAD SHAYARI POSTER
 ========================= */
 
-function highlightedPoemParts(text) {
-  // Keep every original line intact and color exactly one complete word red.
-  return String(text).split("\n").flatMap((line, lineIndex, lines) => {
-    const parts = line.split(/(\s+)/);
-    const wordIndexes = [];
-    parts.forEach((part, index) => {
-      if (/[\p{L}\p{N}]/u.test(part)) wordIndexes.push(index);
-    });
-    const selectedIndex = wordIndexes.length
-      ? wordIndexes[Math.floor((wordIndexes.length - 1) / 2)]
-      : -1;
-    return parts.map((part, index) => ({
-      text: part,
-      red: index === selectedIndex
-    })).concat(lineIndex < lines.length - 1 ? [{ text: "\n", red: false }] : []);
-  });
+/* Each poem receives one readable random color for this visit.
+   The same assignment is reused in cards, reader and downloaded posters. */
+const POEM_TEXT_COLORS = [
+  "#FFD166", "#FF9FB2", "#8FE3F0", "#C5B6FF",
+  "#A7E8BD", "#FFB86B", "#E7A6FF", "#A8DADC",
+  "#F6BD60", "#B8F2E6", "#F4A6C8", "#B7C9F2"
+];
+const poemColorAssignments = new WeakMap();
+
+function getPoemColor(poem) {
+  if (!poem || typeof poem !== "object") {
+    return POEM_TEXT_COLORS[Math.floor(Math.random() * POEM_TEXT_COLORS.length)];
+  }
+  if (!poemColorAssignments.has(poem)) {
+    const color = POEM_TEXT_COLORS[Math.floor(Math.random() * POEM_TEXT_COLORS.length)];
+    poemColorAssignments.set(poem, color);
+  }
+  return poemColorAssignments.get(poem);
 }
 
-function formatPoemMarkup(text) {
-  return highlightedPoemParts(text).map((part) =>
-    part.red
-      ? '<span class="poem-highlight">' + escapeHTML(part.text) + '</span>'
-      : escapeHTML(part.text)
-  ).join("");
+function formatPoemMarkup(text, poem) {
+  const color = getPoemColor(poem);
+  return '<span class="poem-color" style="--poem-color:' + color + '">' +
+    escapeHTML(text) +
+    '</span>';
 }
 
 function downloadPoem(poem, imageNumber) {
-  const choice = window.prompt("Kis size mein download karna hai?\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080", "mobile");
+  const choice = window.prompt(
+    "Kis size mein download karna hai?\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080",
+    "mobile"
+  );
   if (choice === null) return;
+
   const format = choice.trim().toLowerCase();
   if (format !== "mobile" && format !== "laptop") {
     showToast("Mobile ya Laptop type karo.");
     return;
   }
+
   const mobile = format === "mobile";
   const img = new Image();
-  img.onload = () => {
+
+  img.onload = async () => {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
     const width = mobile ? 1080 : 1920;
     const height = mobile ? 1920 : 1080;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
+
     const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      showToast("Poster create nahi ho paya.");
+      return;
+    }
+
+    // Shared image treatment: same blur, brightness, saturation and overlay
+    // as the website's hero, shayari cards and full-screen reader.
     const scale = Math.max(width / img.width, height / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
-    // Match the same image treatment used by cards and reader.
     ctx.filter = "blur(3px) brightness(0.72) saturate(0.92)";
-    ctx.drawImage(img, (width - drawWidth) / 2 - 8, (height - drawHeight) / 2 - 8, drawWidth + 16, drawHeight + 16);
+    ctx.drawImage(
+      img,
+      (width - drawWidth) / 2 - 12,
+      (height - drawHeight) / 2 - 12,
+      drawWidth + 24,
+      drawHeight + 24
+    );
     ctx.filter = "none";
-    // One shared soft black gradient keeps the photo visible and text readable.
+
     const overlay = ctx.createLinearGradient(0, 0, 0, height);
     overlay.addColorStop(0, "rgba(0,0,0,.18)");
     overlay.addColorStop(.48, "rgba(0,0,0,.28)");
@@ -970,69 +994,83 @@ function downloadPoem(poem, imageNumber) {
     ctx.fillRect(0, 0, width, height);
 
     const maxWidth = width * (mobile ? .82 : .78);
-    const maxHeight = height * (mobile ? .66 : .68);
-    let fontSize = mobile ? 112 : 78;
-    const parts = highlightedPoemParts(poem.text);
-    const buildLines = (size) => {
-      ctx.font = `600 ${size}px "Cormorant Garamond", Georgia, serif`;
+    const maxHeight = height * (mobile ? .68 : .70);
+    const paragraphs = String(poem.text).split("\n");
+
+    const buildLines = (fontSize) => {
+      ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
       const lines = [];
-      let line = [];
-      let lineWidth = 0;
-      const pushLine = () => { if (line.length) lines.push(line); line = []; lineWidth = 0; };
-      parts.forEach((part) => {
-        const chunks = part.text.split("\n");
-        chunks.forEach((chunk, i) => {
-          if (chunk) {
-            const w = ctx.measureText(chunk).width;
-            if (lineWidth + w > maxWidth && line.length && !/^\s+$/.test(chunk)) pushLine();
-            line.push({ text: chunk, red: false });
-            lineWidth += ctx.measureText(chunk).width;
+
+      paragraphs.forEach((paragraph) => {
+        if (!paragraph.trim()) {
+          lines.push("");
+          return;
+        }
+
+        const words = paragraph.trim().split(/\s+/);
+        let line = "";
+
+        words.forEach((word) => {
+          const candidate = line ? line + " " + word : word;
+          if (line && ctx.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
           }
-          if (i < chunks.length - 1) pushLine();
         });
+
+        if (line) lines.push(line);
       });
-      pushLine();
+
       return lines;
     };
+
+    let fontSize = mobile ? 112 : 78;
     let lines = buildLines(fontSize);
-    let lineHeight = fontSize * 1.48;
-    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 54 : 44)) {
+    let lineHeight = fontSize * 1.45;
+
+    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 46 : 38)) {
       fontSize -= 2;
       lines = buildLines(fontSize);
-      lineHeight = fontSize * 1.48;
+      lineHeight = fontSize * 1.45;
     }
-    ctx.textAlign = "left";
+
+    ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    let y = (height - lines.length * lineHeight) / 2 + lineHeight / 2;
+    ctx.fillStyle = getPoemColor(poem);
+    ctx.shadowColor = "rgba(0,0,0,.58)";
+    ctx.shadowBlur = 12;
+
+    const totalTextHeight = lines.length * lineHeight;
+    let y = (height - totalTextHeight) / 2 + lineHeight / 2;
+
     lines.forEach((line) => {
-      const lineWidth = line.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
-      let x = (width - lineWidth) / 2;
-      line.forEach((part) => {
-        const wordParts = line.map((item, index) => /[\p{L}\p{N}]/u.test(item.text) ? index : -1).filter(index => index >= 0);
-      const redIndex = wordParts.length ? wordParts[Math.floor((wordParts.length - 1) / 2)] : -1;
-      line.forEach((part, partIndex) => {
-        const isRed = partIndex === redIndex;
-        ctx.shadowBlur = isRed ? 24 : 18;
-        ctx.shadowColor = isRed ? "rgba(255,65,88,.68)" : "rgba(255,255,255,.28)";
-        ctx.fillStyle = isRed ? "#8b0000" : "#fff";
-        ctx.fillText(part.text, x, y);
-        x += ctx.measureText(part.text).width;
-      });
-      });
+      ctx.fillText(line, width / 2, y, maxWidth);
       y += lineHeight;
     });
+
     ctx.shadowBlur = 0;
+
     canvas.toBlob((blob) => {
-      if (!blob) { showToast("Poster download nahi ho paya."); return; }
+      if (!blob) {
+        showToast("Poster download nahi ho paya.");
+        return;
+      }
+
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = mobile ? "alfaaz-shayari-mobile.png" : "alfaaz-shayari-desktop.png";
+      link.download = mobile
+        ? "alfaaz-shayari-mobile.png"
+        : "alfaaz-shayari-desktop.png";
       link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast("Shayari downloaded!");
     }, "image/png");
   };
+
   img.onerror = () => showToast("Image load nahi hui. Dobara try karo.");
   img.src = imagePath(imageNumber);
 }
