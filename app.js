@@ -952,7 +952,13 @@ function downloadPoem(poem, imageNumber) {
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
     ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-    ctx.fillStyle = "rgba(0,0,0,.89)";
+    // Keep the artwork clearly visible in the exported poster.
+    // A soft gradient gives the poem contrast without hiding the photo.
+    const overlay = ctx.createLinearGradient(0, 0, 0, height);
+    overlay.addColorStop(0, "rgba(0,0,0,.28)");
+    overlay.addColorStop(.48, "rgba(0,0,0,.38)");
+    overlay.addColorStop(1, "rgba(0,0,0,.52)");
+    ctx.fillStyle = overlay;
     ctx.fillRect(0, 0, width, height);
 
     const maxWidth = width * (mobile ? .82 : .78);
