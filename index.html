@@ -16,8 +16,12 @@
     </a>
 
     <div class="top-actions">
-      <button class="icon-btn" id="musicBtn" aria-label="Play or pause music" title="Play / Pause">♫</button>
-      <button class="icon-btn" id="nextSongBtn" aria-label="Next song" title="Next song">⏭</button>
+      <div class="music-controls" aria-label="Music controls">
+        <button class="icon-btn" id="prevSongBtn" type="button" aria-label="Previous song" title="Previous song">⏮</button>
+        <button class="icon-btn" id="musicBtn" type="button" aria-label="Play or pause music" title="Play / Pause">♫</button>
+        <button class="icon-btn" id="randomSongBtn" type="button" aria-label="Play random song" title="Random song">⤨</button>
+        <button class="icon-btn" id="nextSongBtn" type="button" aria-label="Next song" title="Next song">⏭</button>
+      </div>
       <button class="icon-btn" id="themeBtn" aria-label="Change theme" title="Change theme">
         <span id="themeIcon">☾</span>
       </button>
@@ -88,6 +92,6 @@
   <audio id="backgroundMusic" preload="none"></audio>
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="app.js?v=20261220-3"></script>
+  <script src="app.js?v=20261220-music1"></script>
 </body>
 </html>
