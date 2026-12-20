@@ -96,7 +96,7 @@ The header includes previous, play/pause, random and next controls. Music uses t
 - HTML Canvas for PNG poster export
 - HTML Audio for background music
 - GitHub Pages for static hosting
-- GitHub Actions workflow for the optional issue-based shayari publishing process
+- A root-level issue-publishing workflow file is included as a template (not active until placed under `.github/workflows/`)
 
 No frontend framework or package installation is required.
 
@@ -162,7 +162,7 @@ Because the site loads JSON and text files with `fetch()`, open it through a loc
 5. Save and wait for the Pages deployment to complete.
 6. Visit https://erenyeager94.github.io/alfaaz/.
 
-The repository also contains `publish.yml`, an issue-triggered workflow. It runs for an issue titled with the `[Shayari]` prefix when the `approved` label is applied, and publishes the submitted poem into `data/shayaris.json`. Review the workflow and repository Actions permissions before relying on this contribution flow.
+The repository contains `publish.yml` at the project root as an issue-publishing workflow template. GitHub Actions only discovers workflow files inside `.github/workflows/`, so this root-level file does **not** run automatically in its current location. To enable that optional flow, move it into `.github/workflows/`, then review the workflow logic and repository Actions permissions before using it.
 
 ## Credits and usage notes
 
