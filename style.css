@@ -1464,3 +1464,69 @@ body.dark .hero { background: transparent; }
   .reader-author { margin-top: 8px; }
   .reader-hint { display: none; }
 }
+
+
+/* ==============================
+   POLISHED TYPOGRAPHY + MOTION
+================================ */
+.hero-copy .eyebrow,
+.hero-copy h1,
+.hero-copy .hero-subtitle,
+.hero-copy .hero-link {
+  animation: heroTextIn .85s cubic-bezier(.2,.75,.25,1) both;
+}
+.hero-copy h1 { animation-delay: .12s; }
+.hero-copy .hero-subtitle { animation-delay: .24s; }
+.hero-copy .hero-link { animation-delay: .34s; }
+
+@keyframes heroTextIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-art img {
+  transition: opacity .55s ease, transform 1.1s cubic-bezier(.2,.7,.2,1) !important;
+  will-change: opacity, transform;
+}
+.hero-art img.image-changing {
+  opacity: .25 !important;
+  transform: scale(1.055) !important;
+}
+.hero-art img:not(.image-changing) { opacity: 1 !important; transform: scale(1) !important; }
+
+.hero h1 { font-size: clamp(42px, 5.4vw, 66px); }
+.section-heading h2 { font-size: clamp(32px, 3.5vw, 42px); }
+.section-description { font-size: 15px; }
+.card-poem { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.72; }
+.reader-poem {
+  max-width: min(980px, 92vw);
+  font-size: clamp(28px, 4vw, 49px);
+  line-height: 1.58;
+  letter-spacing: .15px;
+}
+.poem-accent {
+  color: #e7c6ff;
+  font-style: italic;
+  text-shadow: 0 2px 18px rgba(195, 145, 255, .32);
+}
+.reader-poem .poem-accent {
+  color: #f1c9a8;
+  text-shadow: 0 2px 18px rgba(255, 190, 140, .28);
+}
+.poem-card { animation: cardRise .65s both; }
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.poem-card:hover { transform: translateY(-4px); transition: transform .25s ease; }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: clamp(32px, 8vw, 41px); }
+  .section-heading h2 { font-size: 29px; }
+  .card-poem { font-size: 19px; }
+  .reader-poem { font-size: clamp(25px, 7vw, 35px); line-height: 1.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .eyebrow, .hero-copy h1, .hero-copy .hero-subtitle,
+  .hero-copy .hero-link, .poem-card { animation: none !important; }
+  .hero-art img { transition: none !important; }
+}
