@@ -919,3 +919,65 @@ button {
   .reader-menu-wrap { top: 16px; right: 15px; }
   .reader-menu-toggle { width: 40px; height: 40px; }
 }
+
+
+/* Reader typing animation and playback controls */
+.reader-poem {
+  min-height: 1.65em;
+  animation: readerTextReveal .35s ease both;
+}
+
+@keyframes readerTextReveal {
+  from { opacity: .35; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+.reader-hint {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .55s ease, transform .55s ease;
+}
+
+.reader-hint.hide {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.reader-play-pause {
+  position: absolute;
+  z-index: 13;
+  right: 25px;
+  bottom: 28px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 50%;
+  background: rgba(0,0,0,.32);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(0,0,0,.2);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.reader-play-pause:hover {
+  transform: scale(1.07);
+  background: rgba(117,102,201,.65);
+}
+
+@media (max-width: 600px) {
+  .reader-play-pause {
+    right: 16px;
+    bottom: 35px;
+    width: 43px;
+    height: 43px;
+  }
+  .reader-hint {
+    max-width: calc(100% - 110px);
+    text-align: center;
+  }
+}
