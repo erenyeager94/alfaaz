@@ -389,6 +389,7 @@ function renderCards() {
       menu.appendChild(button);
     };
 
+    addMenuAction("Copy Shayari", () => copyPoemText(poem));
     addMenuAction("Copy link", () => copyPoemLink(poem));
     addMenuAction("Share", () => sharePoem(poem));
     addMenuAction("Download", (button) => downloadPoem(poem, imageNumber, button));
@@ -426,6 +427,39 @@ function makePoemLink(poem) {
   const url = new URL(window.location.href);
   url.hash = "poem=" + encodeURIComponent(poem.text);
   return url.toString();
+}
+
+async function copyPoemText(poem) {
+  if (!poem) return;
+  const plainText = String(poem.text ?? "");
+  try {
+    if (!navigator.clipboard || !window.isSecureContext) {
+      throw new Error("Clipboard API unavailable");
+    }
+    await navigator.clipboard.writeText(plainText);
+    showToast("Shayari Copied!");
+  } catch (clipboardError) {
+    let field = null;
+    try {
+      field = document.createElement("textarea");
+      field.value = plainText;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      field.style.top = "0";
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      if (!document.execCommand("copy")) throw new Error("Copy command failed");
+      showToast("Shayari Copied!");
+    } catch (error) {
+      console.warn("Shayari copy failed:", error || clipboardError);
+      showToast("Shayari copy nahi ho payi.");
+    } finally {
+      if (field) field.remove();
+    }
+  }
 }
 
 async function copyPoemLink(poem) {
@@ -694,6 +728,12 @@ readerMenuToggle.addEventListener("click", (event) => {
 
 readerMenuWrap.addEventListener("click", (event) => event.stopPropagation());
 
+$("#readerCopyShayari").addEventListener("click", () => {
+  const poem = state.filteredPoems[state.readerIndex];
+  if (poem) copyPoemText(poem);
+  closeReaderMenu();
+});
+
 $("#readerCopyLink").addEventListener("click", () => {
   const poem = state.filteredPoems[state.readerIndex];
   if (poem) copyPoemLink(poem);
@@ -898,7 +938,7 @@ function getPoemHighlight(poem) {
   if (!poem || typeof poem !== "object") return [];
   if (poemHighlightAssignments.has(poem)) return poemHighlightAssignments.get(poem);
   const original = String(poem.text ?? poem.poem ?? "");
-  const words = [...original.matchAll(/[\p{L}\p{N}]+/gu)];
+  const words = [...original.matchAll(/[\p{L}\p{N}]+(?:['’\-\u2010-\u2015][\p{L}\p{N}]+)*/gu)];
   if (!words.length) { poemHighlightAssignments.set(poem, []); return []; }
   const count = Math.min(words.length, 3 + Math.floor(Math.random() * 5));
   const indexes = shuffleArray(words.map((_,i)=>i)).slice(0,count).sort((a,b)=>a-b);
@@ -921,7 +961,7 @@ function formatPoemMarkup(text,poem) {
   return output+escapeHTML(visible.slice(cursor));
 }
 function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
-  const matches=[...line.matchAll(/[\p{L}\p{N}]+/gu)];
+  const matches=[...line.matchAll(/[\p{L}\p{N}]+(?:['’\-\u2010-\u2015][\p{L}\p{N}]+)*/gu)];
   const selected=new Set(highlights.map(item=>item.index));
   const parts=[];let cursor=0;
   matches.forEach(match=>{
