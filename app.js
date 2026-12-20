@@ -644,6 +644,10 @@ function closeReader() {
   state.readerOpen = false;
   state.paused = false;
 
+  // Stop reader music when returning to the main page.
+  audio.pause();
+  updateMusicButton();
+
   stopReaderTimer();
   stopTyping();
   clearTimeout(state.hintTimer);
