@@ -2252,3 +2252,15 @@ body.dark .hero { background: transparent; }
     ) !important;
   }
 }
+
+/* SHAYARI COLOR DECK + ONE MATCHED BACKGROUND TREATMENT */
+.poem-card .card-image { filter:blur(3px) brightness(.72) saturate(.92) !important; transform:scale(1.045) !important; }
+.reader-background { filter:blur(3px) brightness(.72) saturate(.92) !important; transform:scale(1.045) !important; }
+.poem-card .card-overlay,.reader-shade {
+  background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.28) 48%,rgba(0,0,0,.42) 100%) !important;
+}
+.poem-color-red { color:#ff5268 !important; text-shadow:0 0 7px rgba(255,75,100,.70),0 0 18px rgba(255,65,90,.42) !important; }
+.poem-color-yellow { color:#ffe36e !important; text-shadow:0 0 7px rgba(255,220,80,.72),0 0 18px rgba(255,210,65,.42) !important; }
+.poem-color-blue { color:#72c8ff !important; text-shadow:0 0 7px rgba(75,175,255,.72),0 0 18px rgba(75,165,255,.42) !important; }
+.poem-color-pink { color:#ff91cf !important; text-shadow:0 0 7px rgba(255,105,190,.72),0 0 18px rgba(255,105,190,.42) !important; }
+@media (max-width:600px) { .poem-card .card-image,.reader-background { filter:blur(3px) brightness(.72) saturate(.92) !important; } }
