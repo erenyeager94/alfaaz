@@ -674,8 +674,8 @@ function changeReader(direction) {
   state.elapsedBeforePause = 0;
   showReaderPoem();
 
-  // When the reader advances to another shayari, switch to a different
-  // allowed R&B track too — but never force music back on if the user paused it.
+  // Each next/previous/automatic shayari gets a different random track
+  // whenever the reader music is already playing.
   if (!audio.paused && songs.length > 1) {
     playRandomSong();
   }
@@ -1086,29 +1086,34 @@ async function previousSong() {
   await playMusic();
 }
 
+let pendingRandomSeekHandler = null;
+
 async function playRandomSong() {
   if (!songs.length) return;
 
-  // Pick a different track from the previous shayari whenever possible.
+  // Never repeat the immediately previous track when another track exists.
   let nextIndex = Math.floor(Math.random() * songs.length);
   if (songs.length > 1 && nextIndex === state.currentSong) {
     nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
   }
 
-  // Listen before loading so fast-cached MP3 files cannot skip the metadata event.
-  const metadataReady = new Promise((resolve) => {
-    audio.addEventListener("loadedmetadata", resolve, { once: true });
-    audio.addEventListener("error", resolve, { once: true });
-  });
-
-  loadSong(nextIndex, false);
-
-  // Start at a random point in the selected MP3, not always from 00:00.
-  await metadataReady;
-  if (Number.isFinite(audio.duration) && audio.duration > 12) {
-    audio.currentTime = Math.random() * (audio.duration - 8);
+  // Cancel any old seek callback before switching to the next poem's track.
+  if (pendingRandomSeekHandler) {
+    audio.removeEventListener("loadedmetadata", pendingRandomSeekHandler);
+    pendingRandomSeekHandler = null;
   }
 
+  // Register the seek first, then start playback immediately after loading.
+  // Waiting for metadata before play() can lose the browser's click permission.
+  pendingRandomSeekHandler = () => {
+    if (Number.isFinite(audio.duration) && audio.duration > 12) {
+      audio.currentTime = Math.random() * (audio.duration - 8);
+    }
+    pendingRandomSeekHandler = null;
+  };
+  audio.addEventListener("loadedmetadata", pendingRandomSeekHandler, { once: true });
+
+  loadSong(nextIndex, false);
   await playMusic();
 }
 
