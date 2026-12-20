@@ -639,8 +639,8 @@ function openReader(index, updateUrl = true) {
     const poem = state.filteredPoems[state.readerIndex];
     if (poem) history.replaceState(null, "", makePoemLink(poem));
   }
-  // Reuse the already-preloaded track so the reader starts music immediately.
-  playMusic();
+  // Every newly opened shayari gets a fresh random allowed track and a random start point.
+  playRandomSong();
   startReaderTimer();
   startWeather();
 }
@@ -1089,12 +1089,26 @@ async function previousSong() {
 async function playRandomSong() {
   if (!songs.length) return;
 
+  // Pick a different track from the previous shayari whenever possible.
   let nextIndex = Math.floor(Math.random() * songs.length);
   if (songs.length > 1 && nextIndex === state.currentSong) {
     nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
   }
 
+  // Listen before loading so fast-cached MP3 files cannot skip the metadata event.
+  const metadataReady = new Promise((resolve) => {
+    audio.addEventListener("loadedmetadata", resolve, { once: true });
+    audio.addEventListener("error", resolve, { once: true });
+  });
+
   loadSong(nextIndex, false);
+
+  // Start at a random point in the selected MP3, not always from 00:00.
+  await metadataReady;
+  if (Number.isFinite(audio.duration) && audio.duration > 12) {
+    audio.currentTime = Math.random() * (audio.duration - 8);
+  }
+
   await playMusic();
 }
 
