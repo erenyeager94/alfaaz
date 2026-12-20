@@ -11,7 +11,7 @@ const CONFIG = {
   autoChangeSeconds: 15,
   poemsPerPage: 20,
   imageFolder: "images/",
-  songFolder: "song/",
+  songFolder: "songs/",
   dataFolder: "data/"
 };
 
