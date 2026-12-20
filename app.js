@@ -576,11 +576,11 @@ function startTyping() {
       return;
     }
 
-    state.typingIndex = Math.min(state.typingIndex + 2, state.typingText.length);
-    readerPoem.textContent = state.typingText.slice(0, state.typingIndex);
+    state.typingIndex = Math.min(state.typingIndex + 1, state.typingText.length);
+    readerPoem.innerHTML = formatPoemMarkup(state.typingText.slice(0, state.typingIndex));
 
     if (state.typingIndex >= state.typingText.length) stopTyping();
-  }, 24);
+  }, 30);
 }
 
 function updateReaderPlaybackButton() {
@@ -911,101 +911,103 @@ window.addEventListener("resize", () => {
    DOWNLOAD SHAYARI POSTER
 ========================= */
 
+function highlightedPoemParts(text) {
+  const keywords = /^(ishq|mohabbat|muhabbat|pyaar|pyar|dil|yaad|yaadein|dard|khwab|khwaab|zindagi|waqt|tanha|tanhai|bewafa|wafa|intezaar|aansu|khushi|safar|rooh)$/i;
+  let wordIndex = 0;
+  return String(text).split(/(\s+)/).map((part) => {
+    if (!part || /^\s+$/.test(part)) return { text: part, red: false };
+    const clean = part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    const isWord = /[\p{L}\p{N}]/u.test(clean);
+    const red = isWord && (keywords.test(clean) || (++wordIndex % 5 === 0));
+    return { text: part, red };
+  });
+}
+
+function formatPoemMarkup(text) {
+  return highlightedPoemParts(text).map((part) =>
+    part.red
+      ? '<span class="poem-highlight">' + escapeHTML(part.text) + '</span>'
+      : escapeHTML(part.text)
+  ).join("");
+}
+
 function downloadPoem(poem, imageNumber) {
   const img = new Image();
-  img.crossOrigin = "anonymous";
-
   img.onload = () => {
+    const mobile = window.innerWidth <= 600;
+    const width = mobile ? 1080 : 1920;
+    const height = mobile ? 1920 : 1080;
     const canvas = document.createElement("canvas");
-    const width = 1080;
-    const height = 1350;
-
     canvas.width = width;
     canvas.height = height;
-
-    const context = canvas.getContext("2d");
-
+    const ctx = canvas.getContext("2d");
     const scale = Math.max(width / img.width, height / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
+    ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    ctx.fillStyle = "rgba(0,0,0,.70)";
+    ctx.fillRect(0, 0, width, height);
 
-    context.drawImage(
-      img,
-      (width - drawWidth) / 2,
-      (height - drawHeight) / 2,
-      drawWidth,
-      drawHeight
-    );
-
-    context.fillStyle = "rgba(10, 8, 22, .53)";
-    context.fillRect(0, 0, width, height);
-
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillStyle = "#ffffff";
-    context.shadowColor = "rgba(0,0,0,.65)";
-    context.shadowBlur = 12;
-
-    let fontSize = 48;
-    const maxWidth = 900;
-    const words = poem.text.split(/\s+/);
-    let lines = [];
-    let line = "";
-
-    context.font = `${fontSize}px Georgia`;
-
-    words.forEach((word) => {
-      const testLine = line ? `${line} ${word}` : word;
-
-      if (context.measureText(testLine).width > maxWidth && line) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = testLine;
-      }
-    });
-
-    if (line) lines.push(line);
-
-    while (lines.length * fontSize * 1.55 > height * .65 && fontSize > 25) {
+    const maxWidth = width * (mobile ? .82 : .78);
+    const maxHeight = height * (mobile ? .66 : .68);
+    let fontSize = mobile ? 54 : 66;
+    const parts = highlightedPoemParts(poem.text);
+    const buildLines = (size) => {
+      ctx.font = `600 ${size}px Georgia, "Times New Roman", serif`;
+      const lines = [];
+      let line = [];
+      let lineWidth = 0;
+      const pushLine = () => { if (line.length) lines.push(line); line = []; lineWidth = 0; };
+      parts.forEach((part) => {
+        const chunks = part.text.split("\n");
+        chunks.forEach((chunk, i) => {
+          if (chunk) {
+            const w = ctx.measureText(chunk).width;
+            if (lineWidth + w > maxWidth && line.length && !/^\s+$/.test(chunk)) pushLine();
+            line.push({ text: chunk, red: part.red });
+            lineWidth += ctx.measureText(chunk).width;
+          }
+          if (i < chunks.length - 1) pushLine();
+        });
+      });
+      pushLine();
+      return lines;
+    };
+    let lines = buildLines(fontSize);
+    let lineHeight = fontSize * 1.48;
+    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 30 : 38)) {
       fontSize -= 2;
-      context.font = `${fontSize}px Georgia`;
+      lines = buildLines(fontSize);
+      lineHeight = fontSize * 1.48;
     }
-
-    const lineHeight = fontSize * 1.55;
-    const startY = height / 2 - ((lines.length - 1) * lineHeight) / 2;
-
-    lines.forEach((lineText, index) => {
-      context.fillText(lineText, width / 2, startY + index * lineHeight, maxWidth);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    let y = (height - lines.length * lineHeight) / 2 + lineHeight / 2;
+    lines.forEach((line) => {
+      const lineWidth = line.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
+      let x = (width - lineWidth) / 2;
+      line.forEach((part) => {
+        ctx.shadowBlur = part.red ? 24 : 18;
+        ctx.shadowColor = part.red ? "rgba(255,65,88,.62)" : "rgba(255,255,255,.28)";
+        ctx.fillStyle = part.red ? "#ff5368" : "#fff";
+        ctx.fillText(part.text, x, y);
+        x += ctx.measureText(part.text).width;
+      });
+      y += lineHeight;
     });
-
-    context.shadowBlur = 0;
-    context.font = "24px Arial";
-    context.fillStyle = "rgba(255,255,255,.8)";
-    context.fillText("ALFAAZ", width / 2, height - 75);
-
+    ctx.shadowBlur = 0;
     canvas.toBlob((blob) => {
-      if (!blob) {
-        showToast("Poster download nahi ho paya.");
-        return;
-      }
-
+      if (!blob) { showToast("Poster download nahi ho paya."); return; }
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-
       link.href = url;
-      link.download = "alfaaz-shayari.png";
+      link.download = mobile ? "alfaaz-shayari-mobile.png" : "alfaaz-shayari-desktop.png";
       link.click();
-
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast("Shayari downloaded!");
     }, "image/png");
   };
-
-  img.onerror = () => {
-    showToast("Image load nahi hui. Dobara try karo.");
-  };
-
+  img.onerror = () => showToast("Image load nahi hui. Dobara try karo.");
   img.src = imagePath(imageNumber);
 }
 
@@ -1086,35 +1088,15 @@ async function previousSong() {
   await playMusic();
 }
 
-let pendingRandomSeekHandler = null;
-
 async function playRandomSong() {
   if (!songs.length) return;
-
-  // Never repeat the immediately previous track when another track exists.
   let nextIndex = Math.floor(Math.random() * songs.length);
   if (songs.length > 1 && nextIndex === state.currentSong) {
     nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
   }
-
-  // Cancel any old seek callback before switching to the next poem's track.
-  if (pendingRandomSeekHandler) {
-    audio.removeEventListener("loadedmetadata", pendingRandomSeekHandler);
-    pendingRandomSeekHandler = null;
-  }
-
-  // Register the seek first, then start playback immediately after loading.
-  // Waiting for metadata before play() can lose the browser's click permission.
-  pendingRandomSeekHandler = () => {
-    if (Number.isFinite(audio.duration) && audio.duration > 12) {
-      audio.currentTime = Math.random() * (audio.duration - 8);
-    }
-    pendingRandomSeekHandler = null;
-  };
-  audio.addEventListener("loadedmetadata", pendingRandomSeekHandler, { once: true });
-
+  // No metadata wait or random seek: begin the new track immediately.
   loadSong(nextIndex, false);
-  await playMusic();
+  playMusic();
 }
 
 musicBtn.addEventListener("click", () => {
