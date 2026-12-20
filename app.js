@@ -619,6 +619,46 @@ function changeReader(direction) {
 
 $("#backBtn").addEventListener("click", closeReader);
 
+const readerMenu = $("#readerMenu");
+const readerMenuToggle = $("#readerMenuToggle");
+const readerMenuWrap = $("#readerMenuWrap");
+
+function closeReaderMenu() {
+  readerMenu.hidden = true;
+  readerMenuToggle.setAttribute("aria-expanded", "false");
+}
+
+readerMenuToggle.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const opening = readerMenu.hidden;
+  readerMenu.hidden = !opening;
+  readerMenuToggle.setAttribute("aria-expanded", String(opening));
+});
+
+readerMenuWrap.addEventListener("click", (event) => event.stopPropagation());
+
+$("#readerCopyLink").addEventListener("click", () => {
+  const poem = state.filteredPoems[state.readerIndex];
+  if (poem) copyPoemLink(poem);
+  closeReaderMenu();
+});
+
+$("#readerShare").addEventListener("click", () => {
+  const poem = state.filteredPoems[state.readerIndex];
+  if (poem) sharePoem(poem);
+  closeReaderMenu();
+});
+
+$("#readerDownload").addEventListener("click", () => {
+  const poem = state.filteredPoems[state.readerIndex];
+  if (poem) downloadPoem(poem, getImageNumber(state.readerIndex));
+  closeReaderMenu();
+});
+
+reader.addEventListener("click", (event) => {
+  if (!readerMenuWrap.contains(event.target)) closeReaderMenu();
+});
+
 /* =========================
    15 SECOND AUTO CHANGE
 ========================= */
