@@ -1,19 +1,19 @@
 
 :root {
-  --bg: #faf7fc;
+  --bg: #f7f7f5;
   --surface: #ffffff;
-  --text: #282333;
-  --muted: #958b9b;
-  --border: rgba(70, 50, 80, .10);
-  --accent: #b78bd1;
-  --accent2: #e8b2ca;
-  --shadow: 0 14px 40px rgba(62, 37, 76, .09);
+  --surface-2: #f0f0ed;
+  --text: #242424;
+  --muted: #858585;
+  --border: #e9e9e5;
+  --accent: #7189a8;
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.055);
 }
 
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 html {
@@ -21,25 +21,26 @@ html {
 }
 
 body {
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, "Segoe UI", sans-serif;
-  transition: background .4s, color .4s;
-  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 body.dark {
-  --bg: #101321;
-  --surface: #191e30;
-  --text: #f1effa;
-  --muted: #a2a5bb;
-  --border: rgba(255,255,255,.09);
-  --accent: #a9a5f5;
-  --accent2: #7cb5d9;
-  --shadow: 0 15px 40px rgba(0,0,0,.25);
+  --bg: #111820;
+  --surface: #19232e;
+  --surface-2: #202d39;
+  --text: #edf1f5;
+  --muted: #a2adb8;
+  --border: #2a3946;
+  --accent: #91abc9;
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
 }
 
-button, input, select {
+button,
+input {
   font: inherit;
 }
 
@@ -47,9 +48,71 @@ button {
   cursor: pointer;
 }
 
-svg {
-  width: 20px;
-  height: 20px;
+.topbar {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.brand-mark {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 11px;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.brand-dot {
+  color: var(--accent);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.icon-btn {
+  width: 39px;
+  height: 39px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  transition: 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+
+.icon-btn svg,
+.search-wrap svg,
+.back-btn svg {
+  width: 19px;
+  height: 19px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -57,597 +120,375 @@ svg {
   stroke-linejoin: round;
 }
 
-/* TOPBAR */
+.page {
+  width: min(1120px, 86%);
+  margin: auto;
+}
 
-.topbar {
-  height: 76px;
-  padding: 0 6%;
+.hero {
+  min-height: 340px;
+  padding: 55px 0 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--surface);
+  gap: 40px;
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  backdrop-filter: blur(15px);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--text);
-  font-weight: 800;
-  letter-spacing: 3px;
-  font-size: 13px;
-}
-
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #e8b5d0, #ad9be1);
-  color: white;
-  font: 25px "Noto Serif Devanagari", serif;
-}
-
-.top-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.icon-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  transition: .25s;
-}
-
-.icon-btn:hover {
-  background: var(--accent);
-  color: white;
-  transform: translateY(-2px);
-}
-
-/* MAIN */
-
-.main {
-  width: min(1120px, 92%);
-  margin: 35px auto;
-}
-
-/* HERO */
-
-.hero {
-  height: 340px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 26px;
-  background: #191625;
-  isolation: isolate;
-  box-shadow: var(--shadow);
-}
-
-.hero-image {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: .75;
-  transition: opacity .8s, transform 5s;
-  transform: scale(1.04);
-}
-
-.hero:hover .hero-image {
-  transform: scale(1.09);
-}
-
-.hero-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(12,12,25,.83),
-    rgba(12,12,25,.30)
-  );
-}
-
-.hero-content {
-  position: absolute;
-  top: 50%;
-  left: 8%;
-  transform: translateY(-50%);
-  color: white;
-  animation: heroEnter .9s ease both;
 }
 
 .eyebrow {
-  color: #c69fcf;
+  color: var(--muted);
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 3px;
+  letter-spacing: 2.2px;
+  font-weight: 700;
 }
 
 .hero h1 {
-  font: 700 clamp(48px, 7vw, 76px) "Playfair Display", serif;
-  margin: 12px 0;
-  letter-spacing: 1px;
+  margin-top: 17px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 6vw, 67px);
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -2.5px;
 }
 
 .hero h1 span {
-  color: #e7b1d4;
+  color: var(--accent);
+  font-style: italic;
 }
 
-.hero-content p {
-  color: #e7dce9;
-  font: italic 17px Georgia, serif;
-  transition: opacity .4s;
-}
-
-.hero-bottom {
-  position: absolute;
-  bottom: 22px;
-  left: 8%;
-  right: 8%;
-  display: flex;
-  justify-content: space-between;
-  color: rgba(255,255,255,.68);
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-
-/* COLLECTION */
-
-.collection {
-  padding: 55px 0 30px;
-}
-
-.collection-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 25px;
-}
-
-.collection-heading h2 {
-  font: 700 30px "Playfair Display", serif;
-  margin-top: 7px;
-}
-
-.filter-row {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 25px;
-}
-
-.filter-row select,
-.search-box {
-  height: 48px;
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.filter-row select {
-  padding: 0 14px;
-  outline: none;
-  min-width: 190px;
-}
-
-.search-box {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-  gap: 10px;
-}
-
-.search-box svg {
+.hero-copy > p {
   color: var(--muted);
+  font-size: 14px;
+  margin-top: 19px;
+}
+
+.hero-art {
+  width: 255px;
+  height: 210px;
+  overflow: hidden;
+  border-radius: 45% 45% 12px 12px;
+  background: var(--surface-2);
   flex-shrink: 0;
 }
 
-.search-box input {
+.hero-art img {
   width: 100%;
-  outline: none;
-  border: none;
-  background: transparent;
-  color: var(--text);
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
 }
 
-/* SHAYARI CARDS */
+.library {
+  padding: 55px 0 65px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+}
+
+.section-heading h2 {
+  margin-top: 9px;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: 35px;
+  letter-spacing: -1px;
+}
+
+.search-wrap {
+  width: 245px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.search-wrap svg {
+  flex-shrink: 0;
+}
+
+.search-wrap input {
+  width: 100%;
+  outline: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 27px 0 28px;
+}
+
+.filter-chip {
+  padding: 9px 17px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
 
 .feed {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
 }
 
 .poem-card {
-  min-height: 255px;
-  border-radius: 19px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #171626;
-  box-shadow: var(--shadow);
+  min-height: 235px;
+  padding: 22px 20px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 24px 24px;
-  color: white;
-  animation: cardEnter .65s cubic-bezier(.2,.7,.2,1) both;
-  transition: transform .35s, box-shadow .35s;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
 }
 
 .poem-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 45px rgba(70,40,90,.2);
+  transform: translateY(-4px);
+  border-color: var(--accent);
 }
 
-.card-background {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-position: center;
-  background-size: cover;
-  transition: transform 1.2s;
-}
-
-.poem-card:hover .card-background {
-  transform: scale(1.07);
-}
-
-.card-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    140deg,
-    rgba(13,14,28,.65),
-    rgba(17,14,30,.82)
-  );
+.card-category {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
 }
 
 .card-poem {
-  font: 500 19px/2.1 "Noto Serif Devanagari", serif;
-  text-align: center;
-  white-space: pre-wrap;
+  flex: 1;
+  padding: 20px 0;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  line-height: 1.65;
+  white-space: pre-line;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 12px rgba(0,0,0,.4);
-}
-
-.card-author {
-  margin-top: 12px;
-  color: #e6b5d7;
-  font-size: 12px;
 }
 
 .card-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
-.view-button,
-.download-button {
-  border: 1px solid rgba(255,255,255,.45);
-  background: rgba(255,255,255,.12);
-  color: white;
-  border-radius: 30px;
-  padding: 10px 23px;
-  font-size: 12px;
-  font-weight: 700;
-  backdrop-filter: blur(10px);
-  transition: .25s;
+.card-btn {
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  transition: 0.2s;
 }
 
-.view-button {
-  background: linear-gradient(110deg, #e8b4d2, #b7a0e8);
-  color: #292035;
-  border: none;
+.card-btn.view {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
-.view-button:hover,
-.download-button:hover {
-  transform: translateY(-3px);
-}
-
-.more {
-  display: block;
-  margin: 30px auto 0;
-  border: 0;
-  background: var(--accent);
-  color: white;
-  border-radius: 30px;
-  padding: 13px 30px;
+.card-btn:hover {
+  border-color: var(--accent);
+  opacity: 0.85;
 }
 
 .loading,
-.empty {
+.empty-state {
   grid-column: 1 / -1;
-  text-align: center;
+  padding: 45px 15px;
   color: var(--muted);
-  padding: 40px;
+  text-align: center;
+  font-size: 14px;
 }
 
-/* FOOTER */
+.load-more-wrap {
+  text-align: center;
+  margin-top: 35px;
+}
+
+.load-more {
+  padding: 11px 25px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
 
 .footer {
-  text-align: center;
-  padding: 30px;
+  min-height: 85px;
+  padding: 20px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 11px;
-  letter-spacing: 1px;
 }
 
-.footer span {
-  font-weight: 800;
+.footer-brand {
   color: var(--text);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -1px;
 }
 
-.footer p {
-  margin-top: 9px;
-}
-
-/* FULL SCREEN READER */
+/* Reader */
 
 .reader {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background: #111321;
-  color: white;
-  display: flex;
-  flex-direction: column;
+  z-index: 20;
+  display: none;
   overflow: hidden;
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(.98);
-  transition:
-    opacity .45s ease,
-    transform .55s cubic-bezier(.2,.8,.2,1),
-    visibility .45s;
+  background: #18212b;
+  color: white;
   touch-action: pan-y;
+  user-select: none;
 }
 
 .reader.open {
-  visibility: visible;
-  opacity: 1;
-  transform: scale(1);
+  display: block;
 }
 
 .reader-background {
   position: absolute;
-  inset: -3%;
-  z-index: -2;
-  background-size: cover;
+  inset: -12px;
   background-position: center;
-  filter: blur(2px);
-  transform: scale(1.04);
-  transition:
-    background-image .6s,
-    opacity .55s,
-    transform 2s ease;
-  animation: backgroundDrift 18s ease-in-out infinite alternate;
+  background-size: cover;
+  filter: blur(4px);
+  transform: scale(1.035);
+  transition: background-image 0.35s ease;
 }
 
-.reader-overlay {
+.reader-shade {
   position: absolute;
   inset: 0;
-  z-index: -1;
   background: linear-gradient(
     135deg,
-    rgba(10,12,26,.69),
-    rgba(14,14,29,.77)
+    rgba(8, 15, 23, 0.48),
+    rgba(8, 15, 23, 0.27),
+    rgba(8, 15, 23, 0.62)
   );
+  pointer-events: none;
 }
 
-.reader-top {
-  width: min(100%, 1100px);
-  margin: 0 auto;
-  padding: 24px 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+#weatherCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .back-btn {
+  position: absolute;
+  z-index: 4;
+  top: 27px;
+  left: 28px;
+  height: 42px;
+  padding: 0 15px 0 11px;
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid rgba(255,255,255,.25);
-  color: white;
-  background: rgba(255,255,255,.10);
-  padding: 10px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 30px;
+  background: rgba(0, 0, 0, 0.17);
+  color: white;
   backdrop-filter: blur(10px);
-  transition: .25s;
+  font-size: 12px;
 }
 
 .back-btn:hover {
-  background: rgba(255,255,255,.22);
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.back-btn svg {
-  width: 17px;
+.reader-content {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 90px 9% 100px;
+  touch-action: pan-y;
 }
 
-.reader-brand {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 4px;
-  color: #e7c1e6;
-}
-
-.reader-center {
-  width: min(950px, 88%);
-  margin: auto;
+.reader-poem-wrap {
+  width: min(850px, 100%);
   text-align: center;
-  padding: 35px 20px;
-  position: relative;
-  animation: poemFloat 7s ease-in-out infinite;
-}
-
-.reader-quote {
-  font: 100px Georgia, serif;
-  color: #dcb0d7;
-  height: 80px;
-  opacity: .9;
+  pointer-events: none;
 }
 
 .reader-poem {
-  font: 600 clamp(27px, 4vw, 44px)/2.05 "Noto Serif Devanagari", serif;
-  white-space: pre-wrap;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(25px, 4.2vw, 46px);
+  line-height: 1.65;
+  font-weight: 400;
+  white-space: pre-line;
   overflow-wrap: anywhere;
-  text-shadow: 0 3px 25px rgba(0,0,0,.65);
-  animation: poemReveal .8s cubic-bezier(.2,.7,.2,1) both;
+  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.32);
 }
 
 .reader-author {
-  color: #e9bde2;
-  margin-top: 25px;
-  font-size: 14px;
-}
-
-.reader-bottom {
-  padding: 20px 8% 30px;
-  text-align: center;
-}
-
-.reader-progress {
-  height: 2px;
-  width: min(500px, 80%);
-  background: rgba(255,255,255,.20);
-  margin: 0 auto 16px;
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.reader-progress div {
-  width: 0;
-  height: 100%;
-  background: linear-gradient(90deg, #dba8d8, #9bbce9);
-}
-
-.reader-progress div.running {
-  animation: progress var(--timer-duration, 7s) linear forwards;
+  display: inline-block;
+  margin-top: 30px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  letter-spacing: 2px;
 }
 
 .reader-hint {
-  color: rgba(255,255,255,.55);
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-/* DOWNLOAD */
-
-.download-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(8,10,20,.75);
-  backdrop-filter: blur(12px);
-  opacity: 0;
-  visibility: hidden;
-  transition: .35s;
-}
-
-.download-modal.open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.download-card {
-  width: min(420px, 100%);
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 18px;
-  position: relative;
-  transform: translateY(20px);
-  transition: .35s;
-}
-
-.download-modal.open .download-card {
-  transform: translateY(0);
-}
-
-.close-download {
   position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 2;
-  width: 35px;
-  height: 35px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0,0,0,.5);
-  color: white;
-  font-size: 23px;
+  z-index: 3;
+  bottom: 25px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10px;
+  letter-spacing: 1px;
+  pointer-events: none;
 }
-
-.download-preview {
-  width: 100%;
-  aspect-ratio: 4/5;
-  border-radius: 12px;
-  background-size: cover;
-  background-position: center;
-  overflow: hidden;
-}
-
-.download-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.download-link {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: white;
-  background: linear-gradient(110deg, #d9a6d4, #a79de8);
-  border-radius: 30px;
-  padding: 13px;
-  margin-top: 15px;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-/* TOAST */
 
 .toast {
   position: fixed;
-  bottom: 25px;
+  z-index: 50;
   left: 50%;
-  transform: translate(-50%, 20px);
-  background: #272236;
-  color: white;
+  bottom: 25px;
+  transform: translate(-50%, 15px);
+  padding: 11px 18px;
   border-radius: 30px;
-  padding: 12px 20px;
+  background: var(--text);
+  color: var(--bg);
   font-size: 12px;
   opacity: 0;
   pointer-events: none;
-  transition: .3s;
-  z-index: 200;
+  transition: 0.25s;
 }
 
 .toast.show {
@@ -655,132 +496,122 @@ svg {
   transform: translate(-50%, 0);
 }
 
-/* ANIMATIONS */
-
-@keyframes heroEnter {
-  from { opacity: 0; transform: translate(-20px, -45%); }
-  to { opacity: 1; transform: translate(0, -50%); }
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes poemReveal {
-  from {
-    opacity: 0;
-    filter: blur(9px);
-    transform: translateY(22px);
+@media (max-width: 850px) {
+  .feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
+
+  .page {
+    width: 90%;
+  }
+
+  .topbar {
+    padding: 0 5%;
   }
 }
 
-@keyframes poemFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-@keyframes backgroundDrift {
-  from { transform: scale(1.04) translateX(-.5%); }
-  to { transform: scale(1.10) translateX(.5%); }
-}
-
-@keyframes progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 700px) {
+@media (max-width: 560px) {
   .topbar {
     height: 65px;
-    padding: 0 4%;
   }
 
-  .main {
-    width: 92%;
-    margin-top: 20px;
+  .brand {
+    font-size: 20px;
+  }
+
+  .icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .top-actions {
+    gap: 6px;
   }
 
   .hero {
-    height: 270px;
-    border-radius: 19px;
+    min-height: auto;
+    padding: 48px 0 35px;
+    gap: 18px;
   }
 
-  .hero-content {
-    left: 7%;
+  .hero h1 {
+    font-size: 42px;
   }
 
-  .hero-bottom {
-    left: 7%;
-    right: 7%;
-    font-size: 8px;
+  .hero-copy > p {
+    max-width: 210px;
+    line-height: 1.6;
+    font-size: 12px;
   }
 
-  .collection {
-    padding-top: 38px;
+  .hero-art {
+    width: 115px;
+    height: 145px;
+    border-radius: 45% 45% 10px 10px;
   }
 
-  .collection-heading h2 {
-    font-size: 25px;
+  .library {
+    padding: 40px 0 48px;
   }
 
-  .filter-row {
+  .section-heading {
+    align-items: stretch;
     flex-direction: column;
   }
 
-  .filter-row select {
+  .section-heading h2 {
+    font-size: 30px;
+  }
+
+  .search-wrap {
     width: 100%;
-    height: 45px;
+  }
+
+  .filters {
+    gap: 7px;
+    margin: 22px 0;
+  }
+
+  .filter-chip {
+    padding: 8px 13px;
+    font-size: 11px;
   }
 
   .feed {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 13px;
   }
 
   .poem-card {
-    min-height: 230px;
-    padding: 28px 17px;
+    min-height: 210px;
   }
 
-  .card-poem {
-    font-size: 18px;
+  .footer {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
   }
 
-  .reader-top {
-    padding: 17px 17px;
-  }
-
-  .reader-center {
-    width: 94%;
-    padding: 15px 8px;
-  }
-
-  .reader-quote {
-    font-size: 75px;
-    height: 65px;
+  .reader-content {
+    padding: 85px 8% 90px;
   }
 
   .reader-poem {
-    font-size: clamp(25px, 6vw, 34px);
-    line-height: 2.1;
+    font-size: clamp(24px, 7vw, 36px);
+    line-height: 1.65;
   }
 
-  .reader-bottom {
-    padding-bottom: 25px;
+  .back-btn {
+    top: 17px;
+    left: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

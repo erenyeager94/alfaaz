@@ -1,173 +1,124 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7fc">
-  <meta name="description" content="Alfaaz - A beautiful collection of Hindi Shayari.">
-  <title>Alfaaz — Words & Emotions</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Alfaaz — Words That Feel</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
   <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">अ</span>
-      <span>ALFAAZ</span>
+    <a class="brand" href="#" aria-label="Alfaaz home">
+      <span class="brand-mark">A</span>
+      <span>alfaaz<span class="brand-dot">.</span></span>
     </a>
 
     <div class="top-actions">
-      <button id="musicBtn" class="icon-btn" aria-label="Mute or unmute music">
-        <svg viewBox="0 0 24 24">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
+      <button class="icon-btn" id="musicBtn" title="Play or pause music" aria-label="Play or pause music">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
         </svg>
       </button>
 
-      <button id="nextSongBtn" class="icon-btn" aria-label="Next song">
-        <svg viewBox="0 0 24 24">
-          <path d="M5 5v14l11-7z"/>
-          <path d="M19 5v14"/>
+      <button class="icon-btn" id="nextSongBtn" title="Next song" aria-label="Next song">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5v14l11-7z"></path>
+          <path d="M19 5v14"></path>
         </svg>
       </button>
 
-      <button id="themeBtn" class="icon-btn" aria-label="Change theme">
-        <svg viewBox="0 0 24 24" id="themeIcon">
-          <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>
+      <button class="icon-btn" id="themeBtn" title="Change theme" aria-label="Change theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
         </svg>
       </button>
     </div>
   </header>
 
-  <main class="main">
-
+  <main class="page">
     <section class="hero">
-      <div class="hero-image" id="heroImage"></div>
-      <div class="hero-shade"></div>
-
-      <div class="hero-content">
-        <span class="eyebrow">WORDS & EMOTIONS</span>
-        <h1>Alfaaz<span>.</span></h1>
-        <p id="quoteLine">Har alfaaz mein ek kahani...</p>
+      <div class="hero-copy">
+        <span class="eyebrow">A LITTLE SPACE FOR YOUR FEELINGS</span>
+        <h1>Some words stay<br><span>forever.</span></h1>
+        <p>Alfaaz — words that say what the heart cannot.</p>
       </div>
-
-      <div class="hero-bottom">
-        <span>YOUR WORLD OF WORDS</span>
-        <span>EST. WITH LOVE</span>
+      <div class="hero-art" aria-hidden="true">
+        <img id="heroImage" src="images/img%20(1).jpg" alt="">
       </div>
     </section>
 
-    <section class="collection">
-
-      <div class="collection-heading">
+    <section class="library">
+      <div class="section-heading">
         <div>
-          <span class="eyebrow">YOUR COLLECTION</span>
-          <h2>Shayari Collection</h2>
+          <span class="eyebrow">THE COLLECTION</span>
+          <h2>Find your words.</h2>
+        </div>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search shayari..." autocomplete="off">
         </div>
       </div>
 
-      <div class="filter-row">
-        <select id="categorySelect" aria-label="Select category">
-          <option value="all">All Shayari</option>
-          <option value="attitude">Attitude</option>
-          <option value="love">Love</option>
-          <option value="heart">Heart Touching</option>
-          <option value="sad">Sad · Bewafa</option>
-          <option value="classic">Mashhoor Shayar</option>
-        </select>
-
-        <label class="search-box">
-          <svg viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m16 16 5 5"/>
-          </svg>
-          <input id="searchInput" type="search" placeholder="Search Shayari...">
-        </label>
+      <div class="filters" id="chips">
+        <button class="filter-chip active" data-category="all">All</button>
+        <button class="filter-chip" data-category="love">Love</button>
+        <button class="filter-chip" data-category="sad">Sad</button>
+        <button class="filter-chip" data-category="heart">Heart</button>
+        <button class="filter-chip" data-category="attitude">Attitude</button>
+        <button class="filter-chip" data-category="classic">Classic</button>
       </div>
 
       <div class="feed" id="feed">
-        <div class="loading">Loading Shayari...</div>
+        <div class="loading">Loading your words...</div>
       </div>
 
-      <button id="more" class="more" hidden>Load more</button>
-
+      <div class="load-more-wrap">
+        <button id="more" class="load-more" hidden>Load more</button>
+      </div>
     </section>
-
   </main>
 
   <footer class="footer">
-    <span>ALFAAZ</span>
-    <p>Some feelings are better expressed in words.</p>
+    <span class="footer-brand">alfaaz.</span>
+    <span>Made for the words you never said.</span>
   </footer>
 
-  <!-- FULL SCREEN READER -->
-
-  <section id="reader" class="reader" aria-hidden="true">
-
+  <!-- Full-screen reader -->
+  <section class="reader" id="reader" aria-hidden="true">
     <div class="reader-background" id="readerImage"></div>
-    <div class="reader-overlay"></div>
+    <canvas id="weatherCanvas"></canvas>
+    <div class="reader-shade"></div>
 
-    <header class="reader-top">
-      <button id="backBtn" class="back-btn">
-        <svg viewBox="0 0 24 24">
-          <path d="m15 18-6-6 6-6"/>
-          <path d="M9 12h12"/>
-        </svg>
-        <span>Back</span>
-      </button>
+    <button class="back-btn" id="backBtn" aria-label="Go back">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+      <span>Back</span>
+    </button>
 
-      <span class="reader-brand">ALFAAZ</span>
-    </header>
-
-    <div class="reader-center" id="readerContent">
-
-      <div class="reader-quote">“</div>
-
-      <div class="reader-poem" id="readerPoem"></div>
-
-      <div class="reader-author" id="readerAuthor"></div>
-
-    </div>
-
-    <div class="reader-bottom">
-      <div class="reader-progress">
-        <div id="progressBar"></div>
-      </div>
-      <div class="reader-hint" id="readerHint">
-        Swipe to explore
+    <div class="reader-content" id="readerContent">
+      <div class="reader-poem-wrap">
+        <p class="reader-poem" id="readerPoem"></p>
+        <span class="reader-author" id="readerAuthor">— Alfaaz</span>
       </div>
     </div>
 
+    <div class="reader-hint">Swipe left or right to explore</div>
   </section>
-
-  <!-- DOWNLOAD POSTER -->
-  <div id="downloadModal" class="download-modal">
-    <div class="download-card">
-      <button id="closeDownload" class="close-download" aria-label="Close">×</button>
-      <div class="download-preview" id="downloadPreview"></div>
-      <a id="downloadLink" class="download-link" download="Alfaaz-Shayari.jpg">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 3v12m-5-5 5 5 5-5"/>
-          <path d="M5 17v4h14v-4"/>
-        </svg>
-        Download Image
-      </a>
-    </div>
-  </div>
 
   <audio id="backgroundMusic" preload="none"></audio>
 
-  <div id="toast" class="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>
-
 </body>
 </html>
