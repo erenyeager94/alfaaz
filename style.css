@@ -1717,3 +1717,22 @@ body.dark .hero { background: transparent; }
   .reader-background { filter: blur(2.5px) brightness(.55) saturate(.88) !important; }
   .reader-poem { font-size: clamp(30px, 8vw, 40px) !important; line-height: 1.36 !important; }
 }
+
+
+/* Subtle black tint only — keep every image sharp, no extra blur. */
+.poem-card .card-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, .18) 0%,
+    rgba(0, 0, 0, .40) 52%,
+    rgba(0, 0, 0, .80) 100%
+  ) !important;
+}
+.reader-shade {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.53), rgba(0,0,0,.38) 45%, rgba(0,0,0,.68)),
+    radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.32)) !important;
+}
+.hero-art::after {
+  background: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.36)) !important;
+}
