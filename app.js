@@ -672,8 +672,9 @@ function openReader(index, updateUrl = true) {
     const poem = state.filteredPoems[state.readerIndex];
     if (poem) history.replaceState(null, "", makePoemLink(poem));
   }
-  // Every newly opened shayari gets a fresh random allowed track and a random start point.
-  playRandomSong();
+  // A random track is preloaded during page startup; use it immediately
+  // when the reader opens instead of downloading a different track on demand.
+  playMusic();
   startWeather();
 }
 
@@ -707,11 +708,8 @@ function changeReader(direction) {
   state.elapsedBeforePause = 0;
   showReaderPoem();
 
-  // Each next/previous/automatic shayari gets a different random track
-  // whenever the reader music is already playing.
-  if (!audio.paused && songs.length > 1) {
-    playRandomSong();
-  }
+  // Keep the current track playing across shayari changes.
+  // Its 20 random segments continue without reloading another MP3.
 
   // The typing-completion callback starts the next countdown.
 }
