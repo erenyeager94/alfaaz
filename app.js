@@ -1180,21 +1180,44 @@ init();
 let lastHeroImage = 1;
 
 function changeHeroImage() {
-  let randomNumber;
+  const heroImage = document.getElementById("heroImage");
+  if (!heroImage || heroImage.dataset.isChanging === "true") return;
 
+  let randomNumber;
   do {
     randomNumber = Math.floor(Math.random() * CONFIG.totalImages) + 1;
   } while (randomNumber === lastHeroImage && CONFIG.totalImages > 1);
 
-  lastHeroImage = randomNumber;
+  // Load the next artwork first so the visible image never flashes or breaks.
+  const nextImage = new Image();
+  nextImage.src = imagePath(randomNumber);
+  heroImage.dataset.isChanging = "true";
 
-  const heroImage = document.getElementById("heroImage");
-  if (!heroImage) return;
+  const showNextImage = () => {
+    heroImage.classList.add("image-changing");
 
-  heroImage.classList.add("image-changing");
-  heroImage.src = imagePath(randomNumber);
-  window.setTimeout(() => heroImage.classList.remove("image-changing"), 720);
-  heroImage.dataset.imageNumber = String(randomNumber);
+    window.setTimeout(() => {
+      heroImage.src = nextImage.src;
+      heroImage.dataset.imageNumber = String(randomNumber);
+      lastHeroImage = randomNumber;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          heroImage.classList.remove("image-changing");
+          heroImage.dataset.isChanging = "false";
+        });
+      });
+    }, 650);
+  };
+
+  if (nextImage.complete && nextImage.naturalWidth > 0) {
+    showNextImage();
+  } else {
+    nextImage.onload = showNextImage;
+    nextImage.onerror = () => {
+      heroImage.dataset.isChanging = "false";
+    };
+  }
 }
 
 const heroArt = document.querySelector(".hero-art");
@@ -1239,8 +1262,5 @@ if (heroArt) {
   });
 }
 
-// First random image
-changeHeroImage();
-
-// Change every 5 seconds
-setInterval(changeHeroImage, 5000);
+// Keep the opening artwork steady, then transition to a new image every 7 seconds.
+window.setInterval(changeHeroImage, 7000);
