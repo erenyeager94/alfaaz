@@ -1247,25 +1247,40 @@ function updateMusicButton() {
   musicBtn.setAttribute("aria-label", audio.paused ? "Play music" : "Pause music");
 }
 
-function loadSong(index, startInMiddle = true) {
+let pendingRandomSongStart = false;
+
+function loadSong(index) {
   if (!songs.length) return;
 
   state.currentSong = (index + songs.length) % songs.length;
   audio.pause();
-
-  // Start each selected track from a random point, not from 0:00.
-  if (startInMiddle) {
-    audio.addEventListener("loadedmetadata", () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 20) {
-        const minTime = Math.min(12, audio.duration * 0.15);
-        const maxTime = audio.duration * 0.85;
-        audio.currentTime = minTime + Math.random() * Math.max(0, maxTime - minTime);
-      }
-    }, { once: true });
-  }
-
+  pendingRandomSongStart = true;
   audio.src = songs[state.currentSong];
   audio.load();
+}
+
+async function prepareRandomSongStart() {
+  if (!pendingRandomSongStart) return;
+
+  if (audio.readyState < 1) {
+    await new Promise((resolve, reject) => {
+      const onReady = () => { cleanup(); resolve(); };
+      const onError = () => { cleanup(); reject(new Error("Song metadata could not load")); };
+      const cleanup = () => {
+        audio.removeEventListener("loadedmetadata", onReady);
+        audio.removeEventListener("error", onError);
+      };
+      audio.addEventListener("loadedmetadata", onReady, { once: true });
+      audio.addEventListener("error", onError, { once: true });
+    });
+  }
+
+  if (pendingRandomSongStart && Number.isFinite(audio.duration) && audio.duration > 20) {
+    const minTime = Math.min(12, audio.duration * 0.15);
+    const maxTime = audio.duration * 0.85;
+    audio.currentTime = minTime + Math.random() * Math.max(0, maxTime - minTime);
+  }
+  pendingRandomSongStart = false;
 }
 
 async function playMusic() {
@@ -1275,7 +1290,8 @@ async function playMusic() {
       return;
     }
 
-    if (!audio.getAttribute("src")) loadSong(state.currentSong, false);
+    if (!audio.getAttribute("src")) loadSong(state.currentSong);
+    await prepareRandomSongStart();
     audio.muted = false;
     audio.volume = 0.32;
 
@@ -1305,24 +1321,24 @@ function pauseMusic() {
 }
 
 async function nextSong() {
-  loadSong(state.currentSong + 1, false);
+  loadSong(state.currentSong + 1);
   await playMusic();
 }
 
 async function previousSong() {
-  loadSong(state.currentSong - 1, false);
+  loadSong(state.currentSong - 1);
   await playMusic();
 }
 
 async function playRandomSong() {
   if(!songs.length)return;
-  loadSong(chooseRandomSongIndex(),false);
+  loadSong(chooseRandomSongIndex());
   await playMusic();
 }
 
 musicBtn.addEventListener("click", () => {
   if (audio.paused) {
-    if (!audio.getAttribute("src")) loadSong(state.currentSong, false);
+    if (!audio.getAttribute("src")) loadSong(state.currentSong);
     playMusic();
   } else {
     pauseMusic();
