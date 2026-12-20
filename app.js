@@ -791,7 +791,7 @@ function startReaderTimer() {
     ? Math.max(0, (currentSongPartEnd - audio.currentTime) * 1000)
     : CONFIG.autoChangeSeconds * 1000;
   const duration = Math.max(100, partRemaining + state.elapsedBeforePause);
-  const remaining = Math.max(100, partRemaining - state.elapsedBeforePause);
+  const remaining = Math.max(100, partRemaining);
   state.timerDuration = duration;
   state.timerStartedAt = Date.now() - state.elapsedBeforePause;
   state.progressId=setInterval(()=>{
