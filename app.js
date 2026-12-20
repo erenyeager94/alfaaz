@@ -231,7 +231,7 @@ async function loadAllPoems() {
   const combined = [...jsonPoems, ...textCollections.flat()];
   const seen = new Set();
 
-  state.poems = combined.filter((poem) => {
+  const uniquePoems = combined.filter((poem) => {
     const key = poem.text
       .toLocaleLowerCase()
       .replace(/\s+/g, " ")
@@ -241,6 +241,9 @@ async function loadAllPoems() {
     seen.add(key);
     return true;
   });
+
+  // Shuffle the full collection so refresh shows a fresh mix of shayaris.
+  state.poems = shuffleArray(uniquePoems);
 
   if (!state.poems.length) {
     emptyState.hidden = false;
@@ -272,8 +275,37 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function shuffleArray(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+const poemImageAssignments = new WeakMap();
+let shuffledImageNumbers = shuffleArray(
+  Array.from({ length: CONFIG.totalImages }, (_, i) => i + 1)
+);
+let nextImageAssignment = 0;
+
 function getImageNumber(index) {
-  return (index % CONFIG.totalImages) + 1;
+  const poem = state.filteredPoems[index];
+  if (!poem) return Math.floor(Math.random() * CONFIG.totalImages) + 1;
+
+  if (!poemImageAssignments.has(poem)) {
+    if (nextImageAssignment >= shuffledImageNumbers.length) {
+      shuffledImageNumbers = shuffleArray(
+        Array.from({ length: CONFIG.totalImages }, (_, i) => i + 1)
+      );
+      nextImageAssignment = 0;
+    }
+
+    poemImageAssignments.set(poem, shuffledImageNumbers[nextImageAssignment++]);
+  }
+
+  return poemImageAssignments.get(poem);
 }
 
 function renderCards() {
@@ -776,10 +808,15 @@ function downloadPoem(poem, imageNumber) {
    MUSIC PLAYER - MP3
 ========================= */
 
-const songs = Array.from(
-  { length: CONFIG.totalSongs },
-  (_, index) => songPath(index + 1)
-);
+// Only these selected MP3 tracks are allowed in the random playlist.
+const allowedSongNumbers = [3, 5, 6, 9, 12, 13, 14, 15, 26, 28];
+const songs = allowedSongNumbers.map(songPath);
+
+// Soft background playback with a slightly lower, warmer lo-fi tone.
+audio.volume = 0.24;
+audio.playbackRate = 0.94;
+audio.preservesPitch = false;
+if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = false;
 
 function updateMusicButton() {
   musicBtn.textContent = audio.paused ? "♫" : "Ⅱ";
@@ -864,7 +901,7 @@ audio.addEventListener("ended", () => {
 
 audio.addEventListener("error", () => {
   console.error("Audio file could not be loaded:", audio.src);
-  showToast("MP3 song nahi mili. song/ folder aur file names check karo.");
+  showToast("Selected MP3 load nahi hui. song/ folder check karo.");
   updateMusicButton();
 });
 
