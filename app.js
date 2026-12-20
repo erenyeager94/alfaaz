@@ -91,6 +91,7 @@ function songPath(number) {
 ========================= */
 
 const imageCache = new Map();
+let lastHeroImage = 1;
 
 function preloadImage(number) {
   if (number < 1 || number > CONFIG.totalImages) {
@@ -1474,8 +1475,6 @@ init();
 /* =========================
    RANDOM HERO IMAGE
 ========================= */
-
-let lastHeroImage = 1;
 
 function changeHeroImage() {
   const heroImage = document.getElementById("heroImage");
