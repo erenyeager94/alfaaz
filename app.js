@@ -57,6 +57,8 @@ const weatherCanvas = $("#weatherCanvas");
 const audio = $("#backgroundMusic");
 const musicBtn = $("#musicBtn");
 const nextSongBtn = $("#nextSongBtn");
+const prevSongBtn = $("#prevSongBtn");
+const randomSongBtn = $("#randomSongBtn");
 const themeBtn = $("#themeBtn");
 const themeIcon = $("#themeIcon");
 const toast = $("#toast");
@@ -448,6 +450,7 @@ function openReader(index) {
   document.body.style.overflow = "hidden";
 
   showReaderPoem();
+  playRandomSong();
   startReaderTimer();
   startWeather();
 }
@@ -473,6 +476,7 @@ function changeReader(direction) {
 
   state.elapsedBeforePause = 0;
   showReaderPoem();
+  playRandomSong();
 
   if (!state.paused) {
     startReaderTimer();
@@ -779,11 +783,24 @@ const songs = Array.from(
 
 function updateMusicButton() {
   musicBtn.textContent = audio.paused ? "♫" : "Ⅱ";
+  musicBtn.title = audio.paused ? "Play music" : "Pause music";
+  musicBtn.setAttribute("aria-label", audio.paused ? "Play music" : "Pause music");
 }
 
-function loadSong(index) {
-  state.currentSong =
-    (index + songs.length) % songs.length;
+function loadSong(index, startInMiddle = true) {
+  state.currentSong = (index + songs.length) % songs.length;
+
+  // Seek only after metadata is available; start at a random middle point.
+  audio.addEventListener("loadedmetadata", () => {
+    if (!startInMiddle || !Number.isFinite(audio.duration) || audio.duration < 12) {
+      audio.currentTime = 0;
+      return;
+    }
+
+    const minTime = Math.min(18, audio.duration * 0.2);
+    const maxTime = Math.max(minTime, audio.duration * 0.72);
+    audio.currentTime = minTime + Math.random() * (maxTime - minTime);
+  }, { once: true });
 
   audio.src = songs[state.currentSong];
   audio.load();
@@ -791,16 +808,13 @@ function loadSong(index) {
 
 async function playMusic() {
   try {
-    if (!audio.src) {
-      loadSong(state.currentSong);
-    }
-
+    if (!audio.src) loadSong(state.currentSong, true);
     await audio.play();
     state.musicStarted = true;
     updateMusicButton();
   } catch (error) {
     console.error("Music playback error:", error);
-    showToast("MP3 song load nahi hua. Internet connection aur song/ folder check karo.");
+    showToast("Music browser ne block kiya ya MP3 load nahi hui. Play button dobara dabao.");
     updateMusicButton();
   }
 }
@@ -811,30 +825,46 @@ function pauseMusic() {
 }
 
 async function nextSong() {
-  loadSong(state.currentSong + 1);
+  loadSong(state.currentSong + 1, true);
+  await playMusic();
+}
+
+async function previousSong() {
+  loadSong(state.currentSong - 1, true);
+  await playMusic();
+}
+
+async function playRandomSong() {
+  if (!songs.length) return;
+
+  let nextIndex = Math.floor(Math.random() * songs.length);
+  if (songs.length > 1 && nextIndex === state.currentSong) {
+    nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (songs.length - 1))) % songs.length;
+  }
+
+  loadSong(nextIndex, true);
   await playMusic();
 }
 
 musicBtn.addEventListener("click", () => {
-  if (audio.paused) {
-    playMusic();
-  } else {
-    pauseMusic();
-  }
+  if (audio.paused) playMusic();
+  else pauseMusic();
 });
 
+prevSongBtn.addEventListener("click", previousSong);
 nextSongBtn.addEventListener("click", nextSong);
+randomSongBtn.addEventListener("click", playRandomSong);
 
 audio.addEventListener("play", updateMusicButton);
 audio.addEventListener("pause", updateMusicButton);
 
 audio.addEventListener("ended", () => {
-  nextSong();
+  playRandomSong();
 });
 
 audio.addEventListener("error", () => {
   console.error("Audio file could not be loaded:", audio.src);
-  showToast("Song file nahi mili. songs folder check karo.");
+  showToast("MP3 song nahi mili. song/ folder aur file names check karo.");
   updateMusicButton();
 });
 
