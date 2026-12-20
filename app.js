@@ -912,25 +912,27 @@ window.addEventListener("resize", () => {
 ========================= */
 
 function highlightedPoemParts(text) {
-  const keywords = /^(ishq|mohabbat|muhabbat|pyaar|pyar|dil|yaad|yaadein|dard|khwab|khwaab|zindagi|waqt|tanha|tanhai|bewafa|wafa|intezaar|aansu|khushi|safar|rooh)$/i;
-  const palette = ["red", "yellow", "blue", "pink"];
-  let wordIndex = 0;
-  return String(text).split(/(\s+)/).map((part) => {
-    if (!part || /^\s+$/.test(part)) return { text: part, color: null };
-    const clean = part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    const isWord = /[\p{L}\p{N}]/u.test(clean);
-    const currentIndex = wordIndex++;
-    const highlighted = isWord && (keywords.test(clean) || ((currentIndex + 1) % 5 === 0));
-    let hash = currentIndex * 31;
-    for (let i = 0; i < clean.length; i++) hash = (hash * 33 + clean.charCodeAt(i)) >>> 0;
-    return { text: part, color: highlighted ? palette[hash % palette.length] : null };
+  // Keep every original line intact and color exactly one complete word red.
+  return String(text).split("\n").flatMap((line, lineIndex, lines) => {
+    const parts = line.split(/(\s+)/);
+    const wordIndexes = [];
+    parts.forEach((part, index) => {
+      if (/[\p{L}\p{N}]/u.test(part)) wordIndexes.push(index);
+    });
+    const selectedIndex = wordIndexes.length
+      ? wordIndexes[Math.floor((wordIndexes.length - 1) / 2)]
+      : -1;
+    return parts.map((part, index) => ({
+      text: part,
+      red: index === selectedIndex
+    })).concat(lineIndex < lines.length - 1 ? [{ text: "\n", red: false }] : []);
   });
 }
 
 function formatPoemMarkup(text) {
   return highlightedPoemParts(text).map((part) =>
-    part.color
-      ? '<span class="poem-color-' + part.color + '">' + escapeHTML(part.text) + '</span>'
+    part.red
+      ? '<span class="poem-highlight">' + escapeHTML(part.text) + '</span>'
       : escapeHTML(part.text)
   ).join("");
 }
@@ -983,7 +985,7 @@ function downloadPoem(poem, imageNumber) {
           if (chunk) {
             const w = ctx.measureText(chunk).width;
             if (lineWidth + w > maxWidth && line.length && !/^\s+$/.test(chunk)) pushLine();
-            line.push({ text: chunk, color: part.color });
+            line.push({ text: chunk, red: false });
             lineWidth += ctx.measureText(chunk).width;
           }
           if (i < chunks.length - 1) pushLine();
@@ -1006,18 +1008,16 @@ function downloadPoem(poem, imageNumber) {
       const lineWidth = line.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
       let x = (width - lineWidth) / 2;
       line.forEach((part) => {
-        const colors = {
-          red: { fill: "#ff5268", glow: "rgba(255,65,88,.68)" },
-          yellow: { fill: "#ffe36e", glow: "rgba(255,220,80,.66)" },
-          blue: { fill: "#72c8ff", glow: "rgba(75,175,255,.68)" },
-          pink: { fill: "#ff91cf", glow: "rgba(255,105,190,.68)" }
-        };
-        const colorStyle = part.color ? colors[part.color] : null;
-        ctx.shadowBlur = colorStyle ? 24 : 18;
-        ctx.shadowColor = colorStyle ? colorStyle.glow : "rgba(255,255,255,.28)";
-        ctx.fillStyle = colorStyle ? colorStyle.fill : "#fff";
+        const wordParts = line.map((item, index) => /[\p{L}\p{N}]/u.test(item.text) ? index : -1).filter(index => index >= 0);
+      const redIndex = wordParts.length ? wordParts[Math.floor((wordParts.length - 1) / 2)] : -1;
+      line.forEach((part, partIndex) => {
+        const isRed = partIndex === redIndex;
+        ctx.shadowBlur = isRed ? 24 : 18;
+        ctx.shadowColor = isRed ? "rgba(255,65,88,.68)" : "rgba(255,255,255,.28)";
+        ctx.fillStyle = isRed ? "#ff5268" : "#fff";
         ctx.fillText(part.text, x, y);
         x += ctx.measureText(part.text).width;
+      });
       });
       y += lineHeight;
     });
