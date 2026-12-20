@@ -25,6 +25,7 @@ const state = {
   paused: false,
   timerStartedAt: 0,
   elapsedBeforePause: 0,
+  timerDuration: 0,
   timerId: null,
   progressId: null,
   currentSong: 0,
@@ -618,7 +619,7 @@ function startTyping() {
     if(state.paused||!state.readerOpen){stopTyping();return;}
     state.typingIndex=Math.min(state.typingIndex+1,state.typingText.length);
     readerPoem.innerHTML=formatPoemMarkup(state.typingText.slice(0,state.typingIndex),state.filteredPoems[state.readerIndex]);
-    if(state.typingIndex>=state.typingText.length){stopTyping();startReaderTimer();}
+    if(state.typingIndex>=state.typingText.length){stopTyping();if(readerPartFinished&&!state.paused)changeReader(1);else startReaderTimer();}
   },38);
 }
 
@@ -706,6 +707,7 @@ function changeReader(direction) {
     state.filteredPoems.length;
 
   state.elapsedBeforePause = 0;
+  readerPartFinished = false;
   showReaderPoem();
 
   // Every shayari change selects a different random song and a random
@@ -778,15 +780,28 @@ function stopReaderTimer() {
 function startReaderTimer() {
   stopReaderTimer();
   if(state.downloadInProgress||!state.readerOpen||state.paused||state.typingIndex<state.typingText.length)return;
-  const duration=CONFIG.autoChangeSeconds*1000;
-  const remaining=Math.max(100,duration-state.elapsedBeforePause);
-  state.timerStartedAt=Date.now()-state.elapsedBeforePause;
+
+  if (readerPartFinished) {
+    changeReader(1);
+    return;
+  }
+
+  // Match the shayari countdown to the remaining length of its selected song part.
+  const partRemaining = currentSongPartEnd > 0 && !audio.paused
+    ? Math.max(0, (currentSongPartEnd - audio.currentTime) * 1000)
+    : CONFIG.autoChangeSeconds * 1000;
+  const duration = Math.max(100, partRemaining + state.elapsedBeforePause);
+  const remaining = Math.max(100, partRemaining - state.elapsedBeforePause);
+  state.timerDuration = duration;
+  state.timerStartedAt = Date.now() - state.elapsedBeforePause;
   state.progressId=setInterval(()=>{
     const elapsed=Date.now()-state.timerStartedAt;
     readerProgress.style.width=`${Math.min(elapsed/duration*100,100)}%`;
   },80);
   state.timerId=setTimeout(()=>{
-    state.timerId=null;state.elapsedBeforePause=0;changeReader(1);
+    state.timerId=null;
+    state.elapsedBeforePause=0;
+    changeReader(1);
   },remaining);
 }
 
@@ -796,7 +811,7 @@ function pauseReaderTimer() {
   state.paused = true;
   state.elapsedBeforePause = state.timerId === null
     ? 0
-    : Math.min(Date.now() - state.timerStartedAt, CONFIG.autoChangeSeconds * 1000);
+    : Math.min(Date.now() - state.timerStartedAt, state.timerDuration || CONFIG.autoChangeSeconds * 1000);
 
   stopReaderTimer();
   stopTyping();
@@ -1260,6 +1275,7 @@ const playedPartsBySong = new Map();
 let pendingRandomSongStart = false;
 let currentSongPartEnd = 0;
 let changingSongPart = false;
+let readerPartFinished = false;
 
 function loadSong(index) {
   if (!songs.length) return;
@@ -1302,6 +1318,7 @@ async function prepareRandomSongStart() {
 
     const partLength = audio.duration / SONG_PART_COUNT;
     const start = selectedPart * partLength;
+    readerPartFinished = false;
     currentSongPartEnd = selectedPart === SONG_PART_COUNT - 1
       ? audio.duration
       : (selectedPart + 1) * partLength;
@@ -1313,6 +1330,17 @@ async function prepareRandomSongStart() {
 async function playNextRandomPart() {
   if (changingSongPart || audio.paused) return;
   changingSongPart = true;
+
+  // In the reader, one complete random song segment belongs to one shayari.
+  // Do not start another segment until the next shayari is shown.
+  if (state.readerOpen) {
+    readerPartFinished = true;
+    if (state.typingIndex >= state.typingText.length && !state.paused) {
+      changeReader(1);
+    }
+    changingSongPart = false;
+    return;
+  }
 
   const playedParts = playedPartsBySong.get(state.currentSong) || [];
   if (playedParts.length >= SONG_PART_COUNT) {
