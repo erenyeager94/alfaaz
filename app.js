@@ -966,16 +966,24 @@ function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
   const selected=new Set(highlights.map(item=>item.index));
   const parts=[];let cursor=0;
   matches.forEach(match=>{
-    const color=selected.has(state.wordIndex)?"#8B0000":"#FFFFFF";
+    const highlighted=selected.has(state.wordIndex);
+    const color=highlighted?"#A31645":"#FFFFFF";
     state.wordIndex++;
-    if(match.index>cursor)parts.push({text:line.slice(cursor,match.index),color:"#FFFFFF"});
-    parts.push({text:match[0],color});
+    if(match.index>cursor)parts.push({text:line.slice(cursor,match.index),color:"#FFFFFF",highlighted:false});
+    parts.push({text:match[0],color,highlighted});
     cursor=match.index+match[0].length;
   });
-  if(cursor<line.length)parts.push({text:line.slice(cursor),color:"#FFFFFF"});
+  if(cursor<line.length)parts.push({text:line.slice(cursor),color:"#FFFFFF",highlighted:false});
   const total=parts.reduce((sum,part)=>sum+ctx.measureText(part.text).width,0);
   let x=centerX-total/2;ctx.textAlign="left";
-  parts.forEach(part=>{ctx.fillStyle=part.color;ctx.fillText(part.text,x,y);x+=ctx.measureText(part.text).width;});
+  parts.forEach(part=>{
+    ctx.fillStyle=part.color;
+    ctx.shadowColor=part.highlighted?"rgba(163,22,69,.78)":"rgba(0,0,0,.62)";
+    ctx.shadowBlur=part.highlighted?9:0;
+    ctx.fillText(part.text,x,y);
+    x+=ctx.measureText(part.text).width;
+  });
+  ctx.shadowBlur=0;
 }
 
 async function downloadPoem(poem, imageNumber, button = null) {
@@ -1095,10 +1103,10 @@ async function downloadPoem(poem, imageNumber, button = null) {
       return lines;
     };
 
-    let fontSize = mobile ? 112 : 78;
+    let fontSize = mobile ? 104 : 72;
     let lines = buildLines(fontSize);
-    let lineHeight = fontSize * 1.45;
-    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 46 : 38)) {
+    let lineHeight = fontSize * 1.42;
+    while (lines.length * lineHeight > maxHeight && fontSize > (mobile ? 44 : 36)) {
       fontSize -= 2;
       lines = buildLines(fontSize);
       lineHeight = fontSize * 1.45;
