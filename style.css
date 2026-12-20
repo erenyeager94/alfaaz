@@ -2055,8 +2055,6 @@ body.dark .hero { background: transparent; }
 
 
 /* ALFAAZ READER — centered shayari, dark artwork, quiet interface */
-.reader-background { filter: brightness(.22) saturate(.72) !important; transform: none !important; }
-.reader-shade { background: rgba(0,0,0,.48) !important; }
 .reader-content {
   justify-content: center !important;
   align-items: center !important;
@@ -2078,12 +2076,7 @@ body.dark .hero { background: transparent; }
   text-shadow: 0 0 10px rgba(255,255,255,.16), 0 3px 22px rgba(0,0,0,.95) !important;
   overflow-wrap: anywhere;
 }
-.reader-poem .poem-highlight {
-  color: #ff596f !important;
-  text-shadow: 0 0 7px rgba(255,72,100,.72), 0 0 20px rgba(255,55,88,.42) !important;
-}
 @media (max-width: 600px) {
-  .reader-background { filter: brightness(.19) saturate(.68) !important; }
   .reader-content { padding: 34px 7% !important; }
   .reader-poem { font-size: clamp(28px, 7.3vw, 42px) !important; line-height: 1.5 !important; }
 }
@@ -2224,33 +2217,6 @@ body.dark .hero { background: transparent; }
   .hero-art-meta,
   .hero-art-caption-row { width: 100% !important; }
   .hero-download-btn { right: 15px !important; bottom: 43px !important; }
-}
-
-
-/* READER BACKGROUND — lift the shadows so the artwork stays visible */
-.reader-background {
-  filter: brightness(.42) saturate(.96) !important;
-}
-.reader-shade {
-  background: linear-gradient(
-    180deg,
-    rgba(0,0,0,.18) 0%,
-    rgba(0,0,0,.24) 48%,
-    rgba(0,0,0,.38) 100%
-  ) !important;
-}
-@media (max-width: 600px) {
-  .reader-background {
-    filter: brightness(.38) saturate(.94) !important;
-  }
-  .reader-shade {
-    background: linear-gradient(
-      180deg,
-      rgba(0,0,0,.22) 0%,
-      rgba(0,0,0,.28) 52%,
-      rgba(0,0,0,.40) 100%
-    ) !important;
-  }
 }
 
 
