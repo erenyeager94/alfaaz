@@ -911,31 +911,60 @@ window.addEventListener("resize", () => {
    DOWNLOAD SHAYARI POSTER
 ========================= */
 
-/* Each poem receives one readable random color for this visit.
-   The same assignment is reused in cards, reader and downloaded posters. */
-const POEM_TEXT_COLORS = [
-  "#FFD166", "#FF9FB2", "#8FE3F0", "#C5B6FF",
-  "#A7E8BD", "#FFB86B", "#E7A6FF", "#A8DADC",
-  "#F6BD60", "#B8F2E6", "#F4A6C8", "#B7C9F2"
-];
-const poemColorAssignments = new WeakMap();
+/* One complete word is selected once per poem and reused everywhere. */
+const poemHighlightAssignments = new WeakMap();
 
-function getPoemColor(poem) {
-  if (!poem || typeof poem !== "object") {
-    return POEM_TEXT_COLORS[Math.floor(Math.random() * POEM_TEXT_COLORS.length)];
+function getPoemHighlight(poem) {
+  if (!poem || typeof poem !== "object") return null;
+  if (poemHighlightAssignments.has(poem)) return poemHighlightAssignments.get(poem);
+  const original = String(poem.text ?? poem.poem ?? "");
+  const words = [...original.matchAll(/[\p{L}\p{N}]+/gu)];
+  if (!words.length) {
+    poemHighlightAssignments.set(poem, null);
+    return null;
   }
-  if (!poemColorAssignments.has(poem)) {
-    const color = POEM_TEXT_COLORS[Math.floor(Math.random() * POEM_TEXT_COLORS.length)];
-    poemColorAssignments.set(poem, color);
-  }
-  return poemColorAssignments.get(poem);
+  const selected = words[Math.floor(Math.random() * words.length)];
+  const sameWordMatches = [...original.matchAll(new RegExp("[\\p{L}\\p{N}]*", "gu"))];
+  const occurrence = words.slice(0, words.indexOf(selected))
+    .filter((item) => item[0] === selected[0]).length;
+  const value = { start: selected.index, end: selected.index + selected[0].length,
+    word: selected[0], occurrence };
+  poemHighlightAssignments.set(poem, value);
+  return value;
 }
 
 function formatPoemMarkup(text, poem) {
-  const color = getPoemColor(poem);
-  return '<span class="poem-color" style="--poem-color:' + color + '">' +
-    escapeHTML(text) +
-    '</span>';
+  const visible = String(text ?? "");
+  const chosen = getPoemHighlight(poem);
+  if (!chosen || chosen.end > visible.length) return escapeHTML(visible);
+  return escapeHTML(visible.slice(0, chosen.start)) +
+    '<span class="poem-highlight">' + escapeHTML(visible.slice(chosen.start, chosen.end)) +
+    '</span>' + escapeHTML(visible.slice(chosen.end));
+}
+
+function drawPoemCanvasLine(ctx, line, centerX, y, highlight, state) {
+  const matches = [...line.matchAll(/[\p{L}\p{N}]+/gu)];
+  let cursor = 0;
+  const parts = [];
+  matches.forEach((match) => {
+    let color = "#FFFFFF";
+    if (highlight && match[0] === highlight.word) {
+      if (state.count === highlight.occurrence) color = "#8B0000";
+      state.count += 1;
+    }
+    if (match.index > cursor) parts.push({ text: line.slice(cursor, match.index), color: "#FFFFFF" });
+    parts.push({ text: match[0], color });
+    cursor = match.index + match[0].length;
+  });
+  if (cursor < line.length) parts.push({ text: line.slice(cursor), color: "#FFFFFF" });
+  const total = parts.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
+  let x = centerX - total / 2;
+  ctx.textAlign = "left";
+  parts.forEach((part) => {
+    ctx.fillStyle = part.color;
+    ctx.fillText(part.text, x, y);
+    x += ctx.measureText(part.text).width;
+  });
 }
 
 function downloadPoem(poem, imageNumber) {
@@ -982,20 +1011,16 @@ function downloadPoem(poem, imageNumber) {
     const overlayMiddle = artworkStyles.getPropertyValue("--alfaaz-overlay-mid").trim() || "rgba(0,0,0,.28)";
     const overlayBottom = artworkStyles.getPropertyValue("--alfaaz-overlay-bottom").trim() || "rgba(0,0,0,.42)";
 
-    const scale = Math.max(width / img.width, height / img.height);
+    ctx.fillStyle = "#111014";
+    ctx.fillRect(0, 0, width, height);
+    const scale = Math.min((width - 36) / img.width, (height - 36) / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
-    ctx.filter = `blur(${blur}) brightness(${brightness}) saturate(${saturation})`;
+    ctx.save();
+    ctx.filter = "blur(" + blur + ") brightness(" + brightness + ") saturate(" + saturation + ")";
     ctx.globalAlpha = imageOpacity;
-    ctx.drawImage(
-      img,
-      (width - drawWidth) / 2 - 12,
-      (height - drawHeight) / 2 - 12,
-      drawWidth + 24,
-      drawHeight + 24
-    );
-    ctx.globalAlpha = 1;
-    ctx.filter = "none";
+    ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    ctx.restore();
 
     const overlay = ctx.createLinearGradient(0, 0, 0, height);
     overlay.addColorStop(0, overlayTop);
@@ -1050,15 +1075,16 @@ function downloadPoem(poem, imageNumber) {
     ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = getPoemColor(poem);
-    ctx.shadowColor = "rgba(0,0,0,.58)";
-    ctx.shadowBlur = 12;
+    const highlight = getPoemHighlight(poem);
+    const occurrenceState = { count: 0 };
+    ctx.shadowColor = "rgba(0,0,0,.62)";
+    ctx.shadowBlur = 10;
 
     const totalTextHeight = lines.length * lineHeight;
     let y = (height - totalTextHeight) / 2 + lineHeight / 2;
 
     lines.forEach((line) => {
-      ctx.fillText(line, width / 2, y, maxWidth);
+      drawPoemCanvasLine(ctx, line, width / 2, y, highlight, occurrenceState);
       y += lineHeight;
     });
 
