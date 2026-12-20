@@ -2255,18 +2255,18 @@ body.dark .hero { background: transparent; }
 
 
 /* =========================================================
-   ALFAAZ — SHARED ARTWORK SYSTEM + RANDOM SHAYARI COLORS
-   Keep image treatment identical across hero, cards, reader
-   and exported posters. Canvas values mirror these variables.
+   ALFAAZ — SHARED ARTWORK + WHITE / DARK-RED SHAYARI SYSTEM
 ========================================================= */
 :root {
   --alfaaz-art-blur: 3px;
   --alfaaz-art-brightness: .72;
   --alfaaz-art-saturation: .92;
   --alfaaz-art-opacity: 1;
-  --alfaaz-overlay-top: rgba(0,0,0,.18);
-  --alfaaz-overlay-mid: rgba(0,0,0,.28);
-  --alfaaz-overlay-bottom: rgba(0,0,0,.42);
+  --alfaaz-overlay-top: rgba(0,0,0,.22);
+  --alfaaz-overlay-mid: rgba(0,0,0,.32);
+  --alfaaz-overlay-bottom: rgba(0,0,0,.46);
+  --alfaaz-poem-text: #FFFFFF;
+  --alfaaz-poem-highlight: #8B0000;
 }
 
 .hero {
@@ -2291,23 +2291,11 @@ body.dark .hero { background: transparent; }
   -webkit-text-fill-color: currentColor !important;
   text-shadow: none !important;
 }
-.hero-copy .eyebrow,
-.hero-copy .hero-subtitle,
-.hero-copy .hero-link {
-  text-shadow: none !important;
-}
-.hero-art {
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}
-.hero-image-frame {
-  overflow: hidden !important;
-  border: 1px solid rgba(255,255,255,.42) !important;
-  box-shadow: 0 12px 30px rgba(20,16,28,.12) !important;
+
+/* One image treatment for home artwork, cards and full-screen reader. */
+.hero-image-frame,
+.poem-card {
+  background: #111014 !important;
 }
 .hero-image-frame img,
 .poem-card .card-image,
@@ -2320,8 +2308,10 @@ body.dark .hero { background: transparent; }
 }
 .hero-image-frame img,
 .poem-card .card-image {
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
+  background: #111014 !important;
+  transform: none !important;
 }
 .hero-image-frame::after,
 .poem-card .card-overlay,
@@ -2333,6 +2323,10 @@ body.dark .hero { background: transparent; }
     var(--alfaaz-overlay-bottom) 100%
   ) !important;
 }
+.hero-image-frame {
+  position: relative !important;
+  overflow: hidden !important;
+}
 .hero-image-frame::after {
   content: "" !important;
   display: block !important;
@@ -2342,31 +2336,32 @@ body.dark .hero { background: transparent; }
   border-radius: inherit !important;
   pointer-events: none !important;
 }
-.poem-card .card-image {
-  transform: scale(1.045) !important;
-}
-.reader-background {
-  inset: -12px !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  transform: scale(1.02) !important;
-}
 .poem-card .card-overlay,
 .reader-shade {
   opacity: 1 !important;
 }
+.reader-background {
+  inset: 0 !important;
+  background-color: #111014 !important;
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  transform: none !important;
+}
 
-/* One random, readable color per shayari, shared by every view and export. */
-.poem-card .poem-color,
-.reader-poem .poem-color {
-  color: var(--poem-color) !important;
-  -webkit-text-fill-color: var(--poem-color) !important;
-  text-shadow: 0 2px 12px rgba(0,0,0,.42) !important;
+/* All poem words are white except one complete selected word. */
+.poem-card .card-poem,
+.reader-poem {
+  color: var(--alfaaz-poem-text) !important;
+  -webkit-text-fill-color: var(--alfaaz-poem-text) !important;
 }
-.poem-card .card-poem {
-  text-align: center !important;
+.poem-card .poem-highlight,
+.reader-poem .poem-highlight {
+  color: var(--alfaaz-poem-highlight) !important;
+  -webkit-text-fill-color: var(--alfaaz-poem-highlight) !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.62) !important;
 }
+.poem-card .card-poem,
 .reader-poem {
   text-align: center !important;
 }
@@ -2389,9 +2384,7 @@ body.dark .hero { background: transparent; }
     width: min(100%, 240px) !important;
     height: 205px !important;
   }
-  .poem-card .card-poem {
-    overflow-wrap: anywhere !important;
-  }
+  .poem-card .card-poem,
   .reader-poem {
     overflow-wrap: anywhere !important;
   }
