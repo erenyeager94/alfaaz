@@ -31,6 +31,7 @@
         <h1>Some feelings are<br><span>better in words.</span></h1>
         <p class="hero-subtitle">A little collection of emotions, memories and unsaid words.</p>
       </div>
+
       <div class="hero-art" aria-hidden="true">
         <img id="heroImage" src="images/img%20(1).jpg" alt="">
       </div>
@@ -53,8 +54,13 @@
           <button class="chip" data-category="attitude">Attitude</button>
         </div>
 
-        <input id="searchInput" class="search-input" type="search"
-          placeholder="Search shayari..." aria-label="Search shayari">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search shayari..."
+          aria-label="Search shayari"
+        >
       </div>
 
       <div class="feed" id="feed"></div>
@@ -62,6 +68,7 @@
       <div class="more-wrap">
         <button class="more-btn" id="moreBtn">Load more</button>
       </div>
+
       <p class="empty-state" id="emptyState" hidden>No shayari found.</p>
     </section>
   </main>
@@ -85,7 +92,8 @@
     </div>
   </section>
 
-  <audio id="backgroundMusic" preload="none"></audio>
+  <audio id="backgroundMusic" preload="auto"></audio>
+
   <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>

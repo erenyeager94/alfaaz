@@ -170,10 +170,12 @@ button {
 }
 
 .hero-art img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity .5s ease, transform .5s ease;
+  opacity: 1;
+  transition: opacity .45s ease;
 }
 
 .library {
@@ -343,7 +345,7 @@ button {
   padding: 35px;
 }
 
-/* Full-screen reader */
+/* Reader */
 
 .reader {
   position: fixed;
@@ -368,7 +370,6 @@ button {
   background-position: center;
   filter: blur(5px);
   transform: scale(1.04);
-  transition: background-image .3s ease;
 }
 
 .reader-shade {
@@ -530,7 +531,7 @@ button {
     bottom: -25px;
     width: 145px;
     height: 145px;
-    opacity: .48;
+    opacity: .65;
   }
 
   .section-heading h2 {
