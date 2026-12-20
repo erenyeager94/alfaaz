@@ -232,7 +232,7 @@ async function loadAllPoems() {
   state.poems = combined.filter((poem) => {
     const key = poem.text
       .toLocaleLowerCase()
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
 
     if (!key || seen.has(key)) return false;
@@ -245,13 +245,14 @@ async function loadAllPoems() {
     emptyState.textContent =
       "Shayari load nahi hui. Data files ya GitHub Pages deployment check karo.";
     moreBtn.hidden = true;
+    moreBtn.style.display = "none";
     console.error("ALFAAZ: No poems loaded from JSON or TXT files.");
     return;
   }
 
   state.filteredPoems = [...state.poems];
   state.visibleCount = CONFIG.poemsPerPage;
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "auto" });
   renderCards();
 }
 
@@ -325,6 +326,7 @@ function renderCards() {
 
   // Infinite scroll is used instead of a manual Load more button.
   moreBtn.hidden = true;
+  moreBtn.style.display = "none";
   maybeAutoLoadMore();
 }
 
