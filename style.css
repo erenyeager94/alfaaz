@@ -1833,3 +1833,189 @@ body.dark .hero { background: transparent; }
     transition: none !important;
   }
 }
+
+
+/* ==========================================
+   ALFAAZ HERO — CLEAN EDITORIAL ARTWORK
+   Replaces the old floating/decorative hero treatment.
+========================================== */
+.hero-art {
+  width: 100%;
+  min-height: 0 !important;
+  height: auto !important;
+  align-self: center;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 13px;
+  position: relative;
+  overflow: visible !important;
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  cursor: default;
+}
+.hero-art-meta,
+.hero-art-caption-row {
+  width: min(100%, 410px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-art-meta {
+  color: var(--muted, #898394);
+  font: 600 9px/1.2 "DM Sans", sans-serif;
+  letter-spacing: 2.2px;
+}
+.hero-art-meta span:last-child,
+.hero-art-note {
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  opacity: .72;
+}
+.hero-image-frame {
+  width: min(100%, 410px) !important;
+  height: clamp(290px, 34vw, 410px) !important;
+  padding: 0 !important;
+  margin-inline: auto;
+  position: relative;
+  border: 1px solid rgba(145, 127, 180, .24);
+  border-radius: 22px !important;
+  overflow: hidden;
+  background: #e9e4ef !important;
+  box-shadow: 0 22px 55px rgba(36, 27, 52, .13) !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+.hero-image-frame::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 2;
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.hero-image-frame::after,
+.hero-art::after,
+.hero-decoration,
+.hero-image-caption::before {
+  display: none !important;
+}
+.hero-image-frame img,
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 21px !important;
+  filter: none !important;
+  transform: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  transition: opacity 420ms ease !important;
+  will-change: opacity;
+}
+.hero-art:hover .hero-image-frame,
+.hero-art:hover .hero-image-frame img {
+  transform: none !important;
+  scale: 1 !important;
+  box-shadow: 0 22px 55px rgba(36, 27, 52, .13) !important;
+}
+.hero-art-caption-row {
+  min-height: 20px;
+}
+.hero-image-caption {
+  position: static !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text, #292532) !important;
+  font: italic 500 15px/1.3 "Cormorant Garamond", Georgia, serif !important;
+  letter-spacing: .2px !important;
+  text-transform: none !important;
+  backdrop-filter: none !important;
+}
+.dark .hero-image-caption {
+  color: rgba(255,255,255,.88) !important;
+}
+.hero-art-note {
+  color: var(--muted, #898394);
+  font-family: "DM Sans", sans-serif;
+  font-weight: 600;
+}
+.hero-download-btn {
+  left: auto !important;
+  right: max(16px, calc((100% - 410px) / 2 + 16px)) !important;
+  bottom: 51px !important;
+  transform: translateY(7px) !important;
+  padding: 10px 15px !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 999px !important;
+  background: rgba(18, 17, 25, .84) !important;
+  color: #fff !important;
+  font: 600 11px/1 "DM Sans", sans-serif !important;
+  letter-spacing: .2px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  backdrop-filter: blur(12px);
+  transition: opacity .18s ease, visibility .18s ease, transform .18s ease !important;
+}
+.hero-download-btn.show {
+  transform: translateY(0) !important;
+}
+.hero-copy .eyebrow,
+.hero-copy h1,
+.hero-copy .hero-subtitle,
+.hero-copy .hero-link {
+  animation: none !important;
+}
+.hero-copy h1,
+.hero-copy h1 span {
+  text-shadow: none !important;
+}
+@media (max-width: 900px) {
+  .hero-art { gap: 11px; }
+  .hero-image-frame {
+    width: min(100%, 390px) !important;
+    height: clamp(260px, 43vw, 340px) !important;
+  }
+  .hero-art-meta,
+  .hero-art-caption-row { width: min(100%, 390px); }
+}
+@media (max-width: 600px) {
+  .hero-art { width: 100%; gap: 10px; }
+  .hero-image-frame {
+    width: min(100%, 360px) !important;
+    height: clamp(245px, 72vw, 310px) !important;
+    border-radius: 18px !important;
+  }
+  .hero-image-frame img { border-radius: 17px !important; }
+  .hero-art-meta,
+  .hero-art-caption-row { width: min(100%, 360px); }
+  .hero-art-meta { font-size: 8px; letter-spacing: 1.7px; }
+  .hero-image-caption { font-size: 14px !important; }
+  .hero-art-note { font-size: 7px; }
+  .hero-download-btn {
+    right: max(14px, calc((100% - 360px) / 2 + 13px)) !important;
+    bottom: 48px !important;
+    padding: 9px 12px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-art *,
+  .hero-copy .eyebrow,
+  .hero-copy h1,
+  .hero-copy .hero-subtitle,
+  .hero-copy .hero-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
