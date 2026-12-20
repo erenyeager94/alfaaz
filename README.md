@@ -10,7 +10,7 @@ ALFAAZ is a responsive, browser-based shayari collection built with HTML, CSS an
 - Browse a mixed collection of shayari loaded from local JSON and UTF-8 text files.
 - Filter by category and search poem text.
 - Open a focused, full-screen reader with automatic progression.
-- Give each shayari a randomly selected readable text color for the current visit. Its color is reused in the card, reader and downloaded poster.
+- Keep all shayari text white and highlight exactly one randomly selected complete word in dark red (#8B0000). The selected word remains consistent in the card, reader and downloaded poster.
 - Display artwork with one shared blur, brightness, saturation, opacity and dark-overlay treatment.
 - Download a shayari poster in mobile or laptop dimensions.
 - Use the music controls and switch between light and dark themes.
@@ -42,7 +42,7 @@ The JSON data can also contain additional category values. Text-file collections
 
 ### Random shayari colors
 
-Each poem receives one color chosen from a small palette of readable accent colors. The assignment stays consistent for that poem during the current page visit, including its card, reader and downloaded poster. A fresh page visit can produce a different color assignment. The original poem wording and line breaks are not rewritten for the color effect.
+Each poem receives one randomly selected complete word (Unicode letters or numbers) when it is first displayed. Every other word remains white (#FFFFFF), and only that selected word is dark red (#8B0000). The selection is reused in the poem card, full-screen reader and downloaded poster during the current page visit. A fresh page visit can select a different word. The source poem, punctuation and line breaks are not rewritten.
 
 ### Artwork and background rendering
 
@@ -52,9 +52,9 @@ The home artwork, shayari cards and full-screen reader use the same shared visua
 - Brightness: 0.72
 - Saturation: 0.92
 - Opacity: 1
-- Shared black gradient overlay: 18% at the top, 28% in the middle and 42% at the bottom
+- Shared black gradient overlay: 22% at the top, 32% in the middle and 46% at the bottom
 
-The downloaded poster uses matching canvas filter and gradient values. The artwork itself is not forced to be the same across the site: each shayari is assigned an image from the existing image collection, while the home artwork changes independently.
+The downloaded poster reads the same CSS filter and gradient values. Artwork remains different for different shayaris; the home artwork changes independently. Hero and card images use contain sizing, and the reader uses a contain background so the complete artwork is shown without distortion or unnecessary cropping. Unused space is filled with a dark backing color.
 
 ### Reader
 
@@ -72,7 +72,7 @@ Use the three-dot menu on a shayari card or in the reader and choose **Download*
 - `mobile` for a 1080 × 1920 PNG.
 - `laptop` for a 1920 × 1080 PNG.
 
-The poster includes the shayari's assigned random text color and the shared artwork treatment.
+The poster uses the same one-word dark-red highlight and shared artwork treatment as the website. The canvas fits the complete background image without cropping, preserves the image ratio, and retains explicit poem line breaks.
 
 ### Music
 
