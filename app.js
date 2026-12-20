@@ -72,7 +72,7 @@ function imagePath(number) {
 
 function songPath(number) {
   return CONFIG.songFolder +
-    encodeURIComponent(`song (${number}).webm`);
+    encodeURIComponent(`song (${number}).mp3`);
 }
 
 /* =========================
@@ -800,7 +800,7 @@ async function playMusic() {
     updateMusicButton();
   } catch (error) {
     console.error("Music playback error:", error);
-    showToast("Song play nahi hua. WEBM file ka naam check karo.");
+    showToast("Song play nahi hua. MP3 file ka naam check karo.");
     updateMusicButton();
   }
 }
