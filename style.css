@@ -575,12 +575,11 @@ button {
 
   .hero-art {
     position: absolute;
-    right: 12px;
-    bottom: 16px;
+    right: 5px;
+    bottom: 4px;
     width: 112px;
     height: 161px;
     border-radius: 17px;
-    border-width: 3px;
     opacity: 1;
     box-shadow: 0 9px 22px rgba(40, 30, 70, .22);
   }
