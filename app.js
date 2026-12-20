@@ -115,7 +115,12 @@ function preloadImages() {
 ========================= */
 
 function cleanPoem(value) {
-  return String(value ?? "").trim();
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+
+  // Keep existing endings exactly; JSON poems without the signature get it added.
+  if (/!!!$/.test(text)) return text;
+  return text + "......!!!";
 }
 
 function splitPoems(text) {
@@ -284,6 +289,8 @@ function shuffleArray(items) {
   return result;
 }
 
+// A fresh shuffled deck of all 49 images is created on every page load.
+// Each shayari gets its own random image, reused by its card and full-screen reader.
 const poemImageAssignments = new WeakMap();
 let shuffledImageNumbers = shuffleArray(
   Array.from({ length: CONFIG.totalImages }, (_, i) => i + 1)
