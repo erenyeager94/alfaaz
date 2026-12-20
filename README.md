@@ -40,7 +40,7 @@ The interface provides these category filters:
 
 The JSON data can also contain additional category values. Text-file collections are currently grouped as Love, Attitude, Heart and Sad.
 
-### Random shayari colors
+### White text with one dark-red word
 
 Each poem receives one randomly selected complete word (Unicode letters or numbers) when it is first displayed. Every other word remains white (#FFFFFF), and only that selected word is dark red (#8B0000). The selection is reused in the poem card, full-screen reader and downloaded poster during the current page visit. A fresh page visit can select a different word. The source poem, punctuation and line breaks are not rewritten.
 
@@ -55,6 +55,15 @@ The home artwork, shayari cards and full-screen reader use the same shared visua
 - Shared black gradient overlay: 22% at the top, 32% in the middle and 46% at the bottom
 
 The downloaded poster reads the same CSS filter and gradient values. Artwork remains different for different shayaris; the home artwork changes independently. Hero and card images use contain sizing, and the reader uses a contain background so the complete artwork is shown without distortion or unnecessary cropping. Unused space is filled with a dark backing color.
+
+### Main hero
+
+The home hero keeps the exact heading:
+
+> Some feelings are  
+> better in words.
+
+It retains the ALFAAZ identity, featured artwork and collection link, with responsive spacing for desktop, tablet and mobile.
 
 ### Reader
 
@@ -118,7 +127,7 @@ alfaaz/
 ├── images/
 │   └── img (1).jpg ... img (49).jpg
 └── songs/
-    └── selected MP3 tracks
+    └── selected MP3 tracks (10 files)
 ```
 
 The repository currently includes 49 JPG artwork files and 10 selected MP3 tracks. Keep the filenames and folder names unchanged unless the paths in `app.js` are updated as well.
