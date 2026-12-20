@@ -359,7 +359,8 @@ function renderCards() {
 
     const text = document.createElement("div");
     text.className = "card-poem";
-    text.innerHTML = formatPoemMarkup(poem.text, poem);
+    // Homepage cards stay plain white; highlighting is reserved for reader view and posters.
+    text.textContent = poem.text;
 
     const menuWrap = document.createElement("div");
     menuWrap.className = "poem-menu-wrap";
