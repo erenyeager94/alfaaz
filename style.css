@@ -735,3 +735,88 @@ button {
     font-size: 15px;
   }
 }
+
+
+/* Mobile category dropdown */
+.mobile-category-label,
+.mobile-category-select {
+  display: none;
+}
+@media (max-width: 600px) {
+  .category-list { display: none; }
+  .mobile-category-label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: -8px;
+  }
+  .mobile-category-select {
+    display: block;
+    width: 100%;
+    min-height: 45px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    appearance: auto;
+  }
+  .mobile-category-select:focus {
+    border-color: var(--accent);
+  }
+}
+
+/* Shayari card tap and three-dot actions */
+.poem-card { cursor: pointer; }
+.poem-menu-wrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+}
+.poem-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 50%;
+  background: rgba(18,16,30,.48);
+  color: #fff;
+  font-size: 25px;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+}
+.poem-menu {
+  position: absolute;
+  top: 43px;
+  right: 0;
+  width: 145px;
+  padding: 6px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  background: rgba(25,23,40,.96);
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+  backdrop-filter: blur(12px);
+}
+.poem-menu[hidden] { display: none; }
+.poem-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font-size: 12px;
+}
+.poem-menu button:hover,
+.poem-menu button:focus-visible {
+  background: rgba(255,255,255,.13);
+  outline: none;
+}
