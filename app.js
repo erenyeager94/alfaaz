@@ -967,7 +967,7 @@ function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
   const parts=[];let cursor=0;
   matches.forEach(match=>{
     const highlighted=selected.has(state.wordIndex);
-    const color=highlighted?"#A31645":"#FFFFFF";
+    const color=highlighted?"#8B0000":"#FFFFFF";
     state.wordIndex++;
     if(match.index>cursor)parts.push({text:line.slice(cursor,match.index),color:"#FFFFFF",highlighted:false});
     parts.push({text:match[0],color,highlighted});
@@ -978,7 +978,7 @@ function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
   let x=centerX-total/2;ctx.textAlign="left";
   parts.forEach(part=>{
     ctx.fillStyle=part.color;
-    ctx.shadowColor=part.highlighted?"rgba(163,22,69,.78)":"rgba(0,0,0,.62)";
+    ctx.shadowColor=part.highlighted?"rgba(139,0,0,.78)":"rgba(0,0,0,.62)";
     ctx.shadowBlur=part.highlighted?9:0;
     ctx.fillText(part.text,x,y);
     x+=ctx.measureText(part.text).width;
