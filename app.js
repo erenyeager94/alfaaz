@@ -932,9 +932,16 @@ function formatPoemMarkup(text) {
 }
 
 function downloadPoem(poem, imageNumber) {
+  const choice = window.prompt("Kis size mein download karna hai?\\n\\nMOBILE = 1080 × 1920\\nLAPTOP = 1920 × 1080", "mobile");
+  if (choice === null) return;
+  const format = choice.trim().toLowerCase();
+  if (format !== "mobile" && format !== "laptop") {
+    showToast("Mobile ya Laptop type karo.");
+    return;
+  }
+  const mobile = format === "mobile";
   const img = new Image();
   img.onload = () => {
-    const mobile = window.innerWidth <= 600;
     const width = mobile ? 1080 : 1920;
     const height = mobile ? 1920 : 1080;
     const canvas = document.createElement("canvas");
