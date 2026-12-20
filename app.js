@@ -612,7 +612,7 @@ function startTyping() {
     state.typingIndex=Math.min(state.typingIndex+1,state.typingText.length);
     readerPoem.innerHTML=formatPoemMarkup(state.typingText.slice(0,state.typingIndex),state.filteredPoems[state.readerIndex]);
     if(state.typingIndex>=state.typingText.length){stopTyping();startReaderTimer();}
-  },30);
+  },38);
 }
 
 function updateReaderPlaybackButton() {
@@ -939,7 +939,7 @@ function getPoemHighlight(poem) {
   if (!poem || typeof poem !== "object") return [];
   if (poemHighlightAssignments.has(poem)) return poemHighlightAssignments.get(poem);
   const original = String(poem.text ?? poem.poem ?? "");
-  const words = [...original.matchAll(/[\p{L}\p{N}]+(?:['’\-\u2010-\u2015][\p{L}\p{N}]+)*/gu)];
+  const words = [...original.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-\u2010-\u2015][\p{L}\p{M}\p{N}]+)*/gu)];
   if (!words.length) { poemHighlightAssignments.set(poem, []); return []; }
   const count = Math.min(words.length, 3 + Math.floor(Math.random() * 5));
   const indexes = shuffleArray(words.map((_,i)=>i)).slice(0,count).sort((a,b)=>a-b);
@@ -962,7 +962,7 @@ function formatPoemMarkup(text,poem) {
   return output+escapeHTML(visible.slice(cursor));
 }
 function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
-  const matches=[...line.matchAll(/[\p{L}\p{N}]+(?:['’\-\u2010-\u2015][\p{L}\p{N}]+)*/gu)];
+  const matches=[...line.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-\u2010-\u2015][\p{L}\p{M}\p{N}]+)*/gu)];
   const selected=new Set(highlights.map(item=>item.index));
   const parts=[];let cursor=0;
   matches.forEach(match=>{
