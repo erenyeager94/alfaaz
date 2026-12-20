@@ -1,13 +1,13 @@
 
 :root {
   --bg: #f7f7f5;
-  --surface: #ffffff;
-  --surface-2: #f0f0ed;
-  --text: #242424;
+  --surface: #fff;
+  --surface-2: #efefec;
+  --text: #252525;
   --muted: #858585;
-  --border: #e9e9e5;
-  --accent: #7189a8;
-  --shadow: 0 12px 35px rgba(0, 0, 0, 0.055);
+  --border: #e8e8e4;
+  --accent: #849bb8;
+  --shadow: 0 10px 30px rgba(0,0,0,.06);
 }
 
 * {
@@ -16,16 +16,14 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
-  transition: background 0.25s ease, color 0.25s ease;
+  transition: background .25s, color .25s;
 }
 
 body.dark {
@@ -36,17 +34,11 @@ body.dark {
   --muted: #a2adb8;
   --border: #2a3946;
   --accent: #91abc9;
-  --shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+  --shadow: 0 10px 30px rgba(0,0,0,.2);
 }
 
-button,
-input {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
+button, input { font: inherit; }
+button { cursor: pointer; }
 
 .topbar {
   height: 76px;
@@ -59,7 +51,7 @@ button {
 }
 
 .brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 11px;
   color: var(--text);
@@ -81,9 +73,7 @@ button {
   font-size: 22px;
 }
 
-.brand-dot {
-  color: var(--accent);
-}
+.brand-dot { color: var(--accent); }
 
 .top-actions {
   display: flex;
@@ -94,13 +84,13 @@ button {
 .icon-btn {
   width: 39px;
   height: 39px;
+  display: grid;
+  place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  display: grid;
-  place-items: center;
-  transition: 0.2s;
+  transition: .2s;
 }
 
 .icon-btn:hover {
@@ -157,30 +147,27 @@ button {
 }
 
 .hero-copy > p {
+  margin-top: 19px;
   color: var(--muted);
   font-size: 14px;
-  margin-top: 19px;
 }
 
 .hero-art {
   width: 255px;
   height: 210px;
   overflow: hidden;
+  flex-shrink: 0;
   border-radius: 45% 45% 12px 12px;
   background: var(--surface-2);
-  flex-shrink: 0;
 }
 
 .hero-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.88;
 }
 
-.library {
-  padding: 55px 0 65px;
-}
+.library { padding: 55px 0 65px; }
 
 .section-heading {
   display: flex;
@@ -200,24 +187,20 @@ button {
 .search-wrap {
   width: 245px;
   height: 43px;
+  padding: 0 13px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 13px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--muted);
 }
 
-.search-wrap svg {
-  flex-shrink: 0;
-}
-
 .search-wrap input {
   width: 100%;
-  outline: none;
   border: 0;
+  outline: none;
   background: transparent;
   color: var(--text);
   font-size: 13px;
@@ -237,7 +220,7 @@ button {
   background: var(--surface);
   color: var(--muted);
   font-size: 12px;
-  transition: 0.2s;
+  transition: .2s;
 }
 
 .filter-chip:hover,
@@ -254,15 +237,20 @@ button {
 }
 
 .poem-card {
-  min-height: 235px;
+  position: relative;
+  isolation: isolate;
+  min-height: 260px;
+  overflow: hidden;
   padding: 22px 20px 17px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #263443;
+  color: #fff;
   box-shadow: var(--shadow);
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform .2s, border-color .2s;
 }
 
 .poem-card:hover {
@@ -270,8 +258,38 @@ button {
   border-color: var(--accent);
 }
 
+.card-background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .78;
+  transition: transform .5s ease;
+}
+
+.poem-card:hover .card-background {
+  transform: scale(1.045);
+}
+
+.card-overlay {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(8, 14, 22, .68),
+    rgba(8, 14, 22, .38),
+    rgba(8, 14, 22, .78)
+  );
+}
+
 .card-category {
-  color: var(--accent);
+  position: absolute;
+  top: 17px;
+  left: 19px;
+  color: rgba(255,255,255,.78);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 1.7px;
@@ -279,17 +297,22 @@ button {
 }
 
 .card-poem {
-  flex: 1;
-  padding: 20px 0;
-  font-family: Georgia, serif;
-  font-size: 17px;
-  line-height: 1.65;
-  white-space: pre-line;
+  width: 100%;
+  margin: auto;
+  padding: 24px 0 20px;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.7;
+  text-align: center;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-shadow: 0 2px 9px rgba(0,0,0,.55);
 }
 
 .card-actions {
   display: flex;
+  justify-content: center;
   gap: 9px;
   margin-top: auto;
   padding-top: 10px;
@@ -297,28 +320,36 @@ button {
 
 .card-btn {
   min-height: 34px;
-  padding: 0 15px;
+  padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.55);
   border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  background: rgba(255,255,255,.12);
+  color: #fff;
   font-size: 11px;
-  transition: 0.2s;
+  backdrop-filter: blur(8px);
+  transition: .2s;
 }
 
 .card-btn.view {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  background: #fff;
+  border-color: #fff;
+  color: #20252b;
 }
 
 .card-btn:hover {
-  border-color: var(--accent);
-  opacity: 0.85;
+  background: rgba(255,255,255,.25);
 }
 
-.loading,
-.empty-state {
+.card-btn.view:hover {
+  background: #e8edf3;
+}
+
+.card-btn:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.loading, .empty-state {
   grid-column: 1 / -1;
   padding: 45px 15px;
   color: var(--muted);
@@ -327,8 +358,8 @@ button {
 }
 
 .load-more-wrap {
-  text-align: center;
   margin-top: 35px;
+  text-align: center;
 }
 
 .load-more {
@@ -358,12 +389,12 @@ button {
   letter-spacing: -1px;
 }
 
-/* Reader */
+/* Full-screen reader */
 
 .reader {
   position: fixed;
-  inset: 0;
   z-index: 20;
+  inset: 0;
   display: none;
   overflow: hidden;
   background: #18212b;
@@ -372,18 +403,16 @@ button {
   user-select: none;
 }
 
-.reader.open {
-  display: block;
-}
+.reader.open { display: block; }
 
 .reader-background {
   position: absolute;
   inset: -12px;
   background-position: center;
   background-size: cover;
-  filter: blur(4px);
+  filter: blur(3px);
   transform: scale(1.035);
-  transition: background-image 0.35s ease;
+  transition: background-image .2s ease;
 }
 
 .reader-shade {
@@ -391,9 +420,9 @@ button {
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(8, 15, 23, 0.48),
-    rgba(8, 15, 23, 0.27),
-    rgba(8, 15, 23, 0.62)
+    rgba(8,15,23,.43),
+    rgba(8,15,23,.25),
+    rgba(8,15,23,.62)
   );
   pointer-events: none;
 }
@@ -416,16 +445,12 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255,255,255,.35);
   border-radius: 30px;
-  background: rgba(0, 0, 0, 0.17);
+  background: rgba(0,0,0,.17);
   color: white;
   backdrop-filter: blur(10px);
   font-size: 12px;
-}
-
-.back-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
 }
 
 .reader-content {
@@ -445,19 +470,21 @@ button {
 }
 
 .reader-poem {
+  color: #fff;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(25px, 4.2vw, 46px);
   line-height: 1.65;
   font-weight: 400;
-  white-space: pre-line;
+  text-align: center;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.32);
+  text-shadow: 0 2px 15px rgba(0,0,0,.4);
 }
 
 .reader-author {
   display: inline-block;
   margin-top: 30px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255,255,255,.78);
   font-size: 12px;
   letter-spacing: 2px;
 }
@@ -469,7 +496,7 @@ button {
   left: 0;
   right: 0;
   text-align: center;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255,255,255,.65);
   font-size: 10px;
   letter-spacing: 1px;
   pointer-events: none;
@@ -480,7 +507,6 @@ button {
   z-index: 50;
   left: 50%;
   bottom: 25px;
-  transform: translate(-50%, 15px);
   padding: 11px 18px;
   border-radius: 30px;
   background: var(--text);
@@ -488,7 +514,8 @@ button {
   font-size: 12px;
   opacity: 0;
   pointer-events: none;
-  transition: 0.25s;
+  transform: translate(-50%, 15px);
+  transition: .25s;
 }
 
 .toast.show {
@@ -497,36 +524,16 @@ button {
 }
 
 @media (max-width: 850px) {
-  .feed {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .page {
-    width: 90%;
-  }
-
-  .topbar {
-    padding: 0 5%;
-  }
+  .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page { width: 90%; }
+  .topbar { padding: 0 5%; }
 }
 
 @media (max-width: 560px) {
-  .topbar {
-    height: 65px;
-  }
-
-  .brand {
-    font-size: 20px;
-  }
-
-  .icon-btn {
-    width: 35px;
-    height: 35px;
-  }
-
-  .top-actions {
-    gap: 6px;
-  }
+  .topbar { height: 65px; }
+  .brand { font-size: 20px; }
+  .icon-btn { width: 35px; height: 35px; }
+  .top-actions { gap: 6px; }
 
   .hero {
     min-height: auto;
@@ -534,57 +541,27 @@ button {
     gap: 18px;
   }
 
-  .hero h1 {
-    font-size: 42px;
-  }
-
-  .hero-copy > p {
-    max-width: 210px;
-    line-height: 1.6;
-    font-size: 12px;
-  }
+  .hero h1 { font-size: 42px; }
+  .hero-copy > p { max-width: 210px; line-height: 1.6; font-size: 12px; }
 
   .hero-art {
     width: 115px;
     height: 145px;
-    border-radius: 45% 45% 10px 10px;
   }
 
-  .library {
-    padding: 40px 0 48px;
-  }
+  .library { padding: 40px 0 48px; }
 
   .section-heading {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .section-heading h2 {
-    font-size: 30px;
-  }
-
-  .search-wrap {
-    width: 100%;
-  }
-
-  .filters {
-    gap: 7px;
-    margin: 22px 0;
-  }
-
-  .filter-chip {
-    padding: 8px 13px;
-    font-size: 11px;
-  }
-
-  .feed {
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
-
-  .poem-card {
-    min-height: 210px;
-  }
+  .section-heading h2 { font-size: 30px; }
+  .search-wrap { width: 100%; }
+  .filters { gap: 7px; margin: 22px 0; }
+  .filter-chip { padding: 8px 13px; font-size: 11px; }
+  .feed { grid-template-columns: 1fr; gap: 13px; }
+  .poem-card { min-height: 245px; }
 
   .footer {
     flex-direction: column;
@@ -592,26 +569,19 @@ button {
     gap: 8px;
   }
 
-  .reader-content {
-    padding: 85px 8% 90px;
-  }
+  .reader-content { padding: 85px 8% 90px; }
 
   .reader-poem {
     font-size: clamp(24px, 7vw, 36px);
     line-height: 1.65;
   }
 
-  .back-btn {
-    top: 17px;
-    left: 16px;
-  }
+  .back-btn { top: 17px; left: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
   }
 }
