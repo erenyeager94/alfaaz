@@ -1548,3 +1548,112 @@ body.dark .hero { background: transparent; }
 }
 .hero-download-btn { z-index: 3; }
 .reader-background { filter: none !important; }
+
+
+/* ALFAAZ — editorial artwork frame and refined shayari typography */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+.hero-art {
+  min-height: 360px;
+  isolation: isolate;
+}
+.hero-image-frame {
+  width: min(88%, 390px);
+  height: clamp(270px, 31vw, 365px);
+  padding: 8px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(190,169,218,.58));
+  box-shadow: 0 28px 70px rgba(43, 31, 57, .18), 0 5px 18px rgba(43,31,57,.10);
+  transform: rotate(-2.2deg);
+  overflow: hidden;
+  transition: transform .65s cubic-bezier(.2,.75,.25,1), box-shadow .65s ease;
+}
+.hero-image-frame::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 17px;
+  pointer-events: none;
+}
+.hero-image-frame img,
+.hero-art img {
+  border-radius: 17px !important;
+  object-fit: cover;
+  object-position: center;
+}
+.hero-art:hover .hero-image-frame {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 34px 82px rgba(43, 31, 57, .23);
+}
+.hero-decoration-one {
+  width: min(76%, 330px);
+  height: min(76%, 330px);
+  right: 1%;
+  top: 3%;
+  border: 1px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  border-radius: 28px;
+  transform: rotate(5deg);
+  opacity: .55;
+}
+.hero-decoration-two {
+  width: 88px;
+  height: 88px;
+  left: 1%;
+  bottom: 3%;
+  border-radius: 50%;
+  filter: blur(.2px);
+}
+.hero-image-caption {
+  right: 2%;
+  bottom: 0;
+  padding: 9px 14px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: rgba(20,17,29,.58);
+  color: #fff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+
+/* Softer, literary type for the actual shayari */
+.card-poem,
+.reader-poem {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 600;
+  letter-spacing: .1px;
+}
+.card-poem {
+  font-size: clamp(22px, 2vw, 26px);
+  line-height: 1.48;
+}
+.reader-poem {
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 1.38;
+  letter-spacing: .15px;
+  font-weight: 600;
+}
+.reader-author {
+  font-family: "DM Sans", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .hero-art { min-height: 300px; }
+  .hero-image-frame { width: min(82%, 350px); height: clamp(250px, 42vw, 315px); }
+}
+@media (max-width: 600px) {
+  .hero-art { min-height: 275px; }
+  .hero-image-frame { width: min(84%, 320px); height: 255px; }
+  .hero-image-caption { right: 0; bottom: 0; font-size: 8px; padding: 8px 11px; }
+  .card-poem { font-size: 22px; line-height: 1.5; }
+  .reader-poem { font-size: clamp(29px, 8vw, 39px); line-height: 1.38; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-image-frame { transition: none !important; }
+}
