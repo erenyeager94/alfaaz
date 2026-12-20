@@ -32,7 +32,11 @@ const state = {
   toastTimer: null,
   touchStartX: 0,
   touchStartY: 0,
-  lastTap: 0
+  lastTap: 0,
+  typingTimer: null,
+  typingIndex: 0,
+  typingText: "",
+  hintTimer: null
 };
 
 /* =========================
@@ -553,11 +557,52 @@ function setReaderImage(number) {
     `url("${imagePath(safeNumber)}")`;
 }
 
+function stopTyping() {
+  clearInterval(state.typingTimer);
+  state.typingTimer = null;
+}
+
+function startTyping() {
+  stopTyping();
+  if (!state.readerOpen || state.paused || state.typingIndex >= state.typingText.length) return;
+
+  state.typingTimer = setInterval(() => {
+    if (state.paused || !state.readerOpen) {
+      stopTyping();
+      return;
+    }
+
+    state.typingIndex = Math.min(state.typingIndex + 2, state.typingText.length);
+    readerPoem.textContent = state.typingText.slice(0, state.typingIndex);
+
+    if (state.typingIndex >= state.typingText.length) stopTyping();
+  }, 24);
+}
+
+function updateReaderPlaybackButton() {
+  const button = $("#readerPlayPause");
+  if (!button) return;
+  button.textContent = state.paused ? "▶" : "Ⅱ";
+  button.setAttribute("aria-label", state.paused ? "Resume shayari autoplay" : "Pause shayari autoplay");
+  button.title = state.paused ? "Play" : "Pause";
+}
+
+function toggleReaderPlayback() {
+  if (!state.readerOpen) return;
+  if (state.paused) resumeReaderTimer();
+  else pauseReaderTimer();
+  updateReaderPlaybackButton();
+}
+
 function showReaderPoem() {
   const poem = state.filteredPoems[state.readerIndex];
   if (!poem) return;
 
-  readerPoem.textContent = poem.text;
+  stopTyping();
+  state.typingText = poem.text;
+  state.typingIndex = 0;
+  readerPoem.textContent = "";
+  startTyping();
   readerAuthor.textContent = poem.author ? `— ${poem.author}` : "";
 
   const imageNumber = getImageNumber(state.readerIndex);
@@ -579,6 +624,13 @@ function openReader(index, updateUrl = true) {
   document.body.style.overflow = "hidden";
 
   showReaderPoem();
+  updateReaderPlaybackButton();
+  const hint = $("#readerHint");
+  if (hint) {
+    hint.classList.remove("hide");
+    clearTimeout(state.hintTimer);
+    state.hintTimer = setTimeout(() => hint.classList.add("hide"), 3200);
+  }
   if (updateUrl) {
     const poem = state.filteredPoems[state.readerIndex];
     if (poem) history.replaceState(null, "", makePoemLink(poem));
@@ -593,6 +645,8 @@ function closeReader() {
   state.paused = false;
 
   stopReaderTimer();
+  stopTyping();
+  clearTimeout(state.hintTimer);
   stopWeather();
 
   reader.classList.remove("open");
@@ -700,7 +754,9 @@ function pauseReaderTimer() {
   );
 
   stopReaderTimer();
+  stopTyping();
   pauseWeather();
+  updateReaderPlaybackButton();
 }
 
 function resumeReaderTimer() {
@@ -708,7 +764,9 @@ function resumeReaderTimer() {
 
   state.paused = false;
   resumeWeather();
+  startTyping();
   startReaderTimer();
+  updateReaderPlaybackButton();
 }
 
 /* =========================
@@ -716,37 +774,28 @@ function resumeReaderTimer() {
 ========================= */
 
 reader.addEventListener("touchstart", (event) => {
-  if (!state.readerOpen) return;
-
+  if (!state.readerOpen || event.target.closest("button, .reader-menu")) return;
   state.touchStartX = event.changedTouches[0].clientX;
   state.touchStartY = event.changedTouches[0].clientY;
-
-  pauseReaderTimer();
 }, { passive: true });
 
 reader.addEventListener("touchend", (event) => {
-  if (!state.readerOpen) return;
+  if (!state.readerOpen || event.target.closest("button, .reader-menu")) return;
 
   const deltaX = event.changedTouches[0].clientX - state.touchStartX;
   const deltaY = event.changedTouches[0].clientY - state.touchStartY;
 
   if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
     changeReader(deltaX < 0 ? 1 : -1);
+  } else if (Math.abs(deltaX) < 18 && Math.abs(deltaY) < 18) {
+    toggleReaderPlayback();
   }
-
-  resumeReaderTimer();
 }, { passive: true });
 
-reader.addEventListener("pointerdown", (event) => {
-  if (event.pointerType === "mouse" && event.target.closest("button")) return;
-  pauseReaderTimer();
+$("#readerPlayPause").addEventListener("click", (event) => {
+  event.stopPropagation();
+  toggleReaderPlayback();
 });
-
-reader.addEventListener("pointerup", (event) => {
-  if (event.pointerType === "mouse") resumeReaderTimer();
-});
-
-reader.addEventListener("pointercancel", resumeReaderTimer);
 
 reader.addEventListener("dblclick", (event) => {
   if (event.target.closest("button")) return;
