@@ -1,22 +1,175 @@
-# Alfaaz — Shayari ❀
+# ALFAAZ — Feelings in Words
 
-Attitude, Love, Heart Touching, Sad aur Mashhoor Shayar ki shayari ka collection.
-Sirf padho, category se filter karo aur Copy karo. Pure HTML, CSS, JS, GitHub Pages par free.
+ALFAAZ is a responsive, browser-based shayari collection built with HTML, CSS and vanilla JavaScript. It brings together poetry, changing artwork and optional background music in a simple reading experience.
 
-## Shayari kahan se aati hai
-`data` folder ki files se:
+**Live website:** https://erenyeager94.github.io/alfaaz/  
+**Repository:** https://github.com/erenyeager94/alfaaz
 
+## Project overview
+
+- Browse a mixed collection of shayari loaded from local JSON and UTF-8 text files.
+- Filter by category and search poem text.
+- Open a focused, full-screen reader with automatic progression.
+- Give each shayari a randomly selected readable text color for the current visit. Its color is reused in the card, reader and downloaded poster.
+- Display artwork with one shared blur, brightness, saturation, opacity and dark-overlay treatment.
+- Download a shayari poster in mobile or laptop dimensions.
+- Use the music controls and switch between light and dark themes.
+
+## Features
+
+### Shayari collection
+
+The site combines `data/shayaris.json` with four text collections. Duplicate text is filtered when the data is loaded. The collection is shuffled on page load and displayed in batches, with automatic loading as the visitor scrolls.
+
+### Categories
+
+The interface provides these category filters:
+
+- All
+- Love
+- Ishq
+- Sad
+- Dard
+- Heart
+- Attitude
+- Zindagi
+- Dosti
+- Bewafai
+- Motivation
+- Intezaar
+
+The JSON data can also contain additional category values. Text-file collections are currently grouped as Love, Attitude, Heart and Sad.
+
+### Random shayari colors
+
+Each poem receives one color chosen from a small palette of readable accent colors. The assignment stays consistent for that poem during the current page visit, including its card, reader and downloaded poster. A fresh page visit can produce a different color assignment. The original poem wording and line breaks are not rewritten for the color effect.
+
+### Artwork and background rendering
+
+The home artwork, shayari cards and full-screen reader use the same shared visual settings:
+
+- Blur: 3px
+- Brightness: 0.72
+- Saturation: 0.92
+- Opacity: 1
+- Shared black gradient overlay: 18% at the top, 28% in the middle and 42% at the bottom
+
+The downloaded poster uses matching canvas filter and gradient values. The artwork itself is not forced to be the same across the site: each shayari is assigned an image from the existing image collection, while the home artwork changes independently.
+
+### Reader
+
+- Full-screen shayari view.
+- Typing-style text reveal.
+- Automatic progression (15-second interval).
+- Previous/next navigation by swipe or keyboard where supported by the existing interface.
+- Reader pause/play control.
+- Copy-link and share actions when supported by the browser.
+
+### Download posters
+
+Use the three-dot menu on a shayari card or in the reader and choose **Download**. Enter:
+
+- `mobile` for a 1080 × 1920 PNG.
+- `laptop` for a 1920 × 1080 PNG.
+
+The poster includes the shayari's assigned random text color and the shared artwork treatment.
+
+### Music
+
+The header includes previous, play/pause, random and next controls. Music uses the selected MP3 files in `songs/`. A browser may require the visitor to press Play once before audio can start. The player can choose another track when the current track ends. Opening a shayari also requests a random track; changing shayari switches tracks while music is already playing.
+
+### Other interface features
+
+- Responsive desktop, tablet and mobile layouts.
+- Light/dark theme toggle (theme preference is stored in browser local storage).
+- Search field and category filters.
+- Copy and share links for individual shayari.
+- Rotating home artwork.
+- Reader visual-effects canvas.
+
+## Technologies
+
+- HTML5
+- CSS3 (responsive layout, custom properties and media queries)
+- Vanilla JavaScript (ES6+)
+- JSON and UTF-8 text files for shayari data
+- HTML Canvas for PNG poster export
+- HTML Audio for background music
+- GitHub Pages for static hosting
+- GitHub Actions workflow for the optional issue-based shayari publishing process
+
+No frontend framework or package installation is required.
+
+## Project structure
+
+```text
+alfaaz/
+├── index.html
+├── style.css
+├── app.js
+├── README.md
+├── publish.yml
+├── data/
+│   ├── shayaris.json
+│   ├── attitude.txt
+│   ├── heart.txt
+│   ├── love.txt
+│   └── sad.txt
+├── images/
+│   └── img (1).jpg ... img (49).jpg
+└── songs/
+    └── selected MP3 tracks
 ```
-data/attitude.txt   Attitude
-data/love.txt       Love
-data/heart.txt      Heart Touching
-data/sad.txt        Sad · Bewafa
-data/shayaris.json  Mashhoor Shayar (Ghalib, Mir, Zafar, Iqbal...)
-```
 
-Text files mein har shayari ke end mein `!!!` hona chahiye (jaise `...mein.....!!!`). Site apne aap sab alag kar leti hai.
-Nayi shayari jodni ho to file ke end mein paste karo aur commit karo.
-Files **UTF-8** mein save honi chahiye (VS Code: neeche Encoding → Save with Encoding → UTF-8).
+The repository currently includes 49 JPG artwork files and 10 selected MP3 tracks. Keep the filenames and folder names unchanged unless the paths in `app.js` are updated as well.
 
-## Setup
-Repo Public ho, **Settings → Pages**: branch `main`, folder `/ (root)`.
+## Run locally
+
+Because the site loads JSON and text files with `fetch()`, open it through a local web server rather than opening `index.html` directly with `file://`.
+
+### Option 1: Python
+
+1. Install Python if it is not already installed.
+2. Open PowerShell or Command Prompt in the project folder.
+3. Run:
+
+   ```powershell
+   py -m http.server 5500
+   ```
+
+4. Open http://localhost:5500 in your browser.
+
+### Option 2: VS Code Live Server
+
+1. Open the project folder in VS Code.
+2. Start the folder with the Live Server extension.
+3. Open the local URL shown by the extension.
+
+## Add or edit shayari
+
+- Add entries to `data/shayaris.json`, or add text to one of the four `.txt` collections.
+- Keep text files encoded as UTF-8.
+- Text-file entries should use the existing `!!!` ending convention so the parser can identify poem boundaries.
+- Preserve the JSON structure and use a category value that matches the category filters when appropriate.
+- Commit and push the changed data file to publish the update.
+
+## Deployment with GitHub Pages
+
+1. Push the project to the `main` branch of the GitHub repository.
+2. Open **Settings → Pages** in the repository.
+3. Select **Deploy from a branch**.
+4. Choose branch `main` and folder `/ (root)`.
+5. Save and wait for the Pages deployment to complete.
+6. Visit https://erenyeager94.github.io/alfaaz/.
+
+The repository also contains `publish.yml`, an issue-triggered workflow. It runs for an issue titled with the `[Shayari]` prefix when the `approved` label is applied, and publishes the submitted poem into `data/shayaris.json`. Review the workflow and repository Actions permissions before relying on this contribution flow.
+
+## Credits and usage notes
+
+- ALFAAZ's interface and code are maintained in this repository.
+- Poetry, photographs and music may belong to their respective authors or rights holders. This repository does not include a complete attribution manifest; verify permissions and add appropriate credits before redistributing media or reusing third-party work.
+- If you contribute, keep existing data and media files intact and test both the collection and reader before publishing.
+
+---
+
+Made for words that are easier to feel than to say.
