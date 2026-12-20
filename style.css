@@ -1804,3 +1804,32 @@ body.dark .hero { background: transparent; }
     scale: 1 !important;
   }
 }
+
+
+/* ALFAAZ — calm, seamless hero artwork transitions */
+.hero-image-frame img,
+.hero-art img {
+  opacity: 1 !important;
+  transform: none !important;
+  scale: 1 !important;
+  transition: opacity 650ms cubic-bezier(.22,.61,.36,1) !important;
+  will-change: opacity;
+}
+.hero-image-frame img.image-changing,
+.hero-art img.image-changing {
+  opacity: 0 !important;
+  transform: none !important;
+  scale: 1 !important;
+}
+.hero-image-frame {
+  animation: none !important;
+}
+.hero-image-frame img {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-image-frame img,
+  .hero-art img {
+    transition: none !important;
+  }
+}
