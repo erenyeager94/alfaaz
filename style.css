@@ -2052,3 +2052,42 @@ body.dark .hero { background: transparent; }
     filter: brightness(.42) saturate(.86) !important;
   }
 }
+
+
+/* ALFAAZ READER — centered shayari, dark artwork, quiet interface */
+.reader-background { filter: brightness(.22) saturate(.72) !important; transform: none !important; }
+.reader-shade { background: rgba(0,0,0,.48) !important; }
+.reader-content {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 34px 7% !important;
+  text-align: center !important;
+}
+.reader-label, .reader-hint, .reader-author { display: none !important; }
+.reader-poem {
+  width: min(100%, 1040px) !important;
+  max-width: 1040px !important;
+  margin: 0 auto !important;
+  color: #fff !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: clamp(30px, 4.2vw, 58px) !important;
+  font-weight: 600 !important;
+  line-height: 1.48 !important;
+  letter-spacing: .15px !important;
+  text-align: center !important;
+  text-shadow: 0 0 10px rgba(255,255,255,.16), 0 3px 22px rgba(0,0,0,.95) !important;
+  overflow-wrap: anywhere;
+}
+.reader-poem .poem-highlight {
+  color: #ff596f !important;
+  text-shadow: 0 0 7px rgba(255,72,100,.72), 0 0 20px rgba(255,55,88,.42) !important;
+}
+@media (max-width: 600px) {
+  .reader-background { filter: brightness(.19) saturate(.68) !important; }
+  .reader-content { padding: 34px 7% !important; }
+  .reader-poem { font-size: clamp(28px, 7.3vw, 42px) !important; line-height: 1.5 !important; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .reader-content { padding: 42px 7% !important; }
+  .reader-poem { font-size: clamp(22px, 5vh, 34px) !important; }
+}
