@@ -820,3 +820,58 @@ button {
   background: rgba(255,255,255,.13);
   outline: none;
 }
+
+
+/* Three-dot menu inside the full-screen shayari reader */
+.reader-menu-wrap {
+  position: absolute;
+  z-index: 12;
+  top: 24px;
+  right: 24px;
+}
+.reader-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 50%;
+  background: rgba(0,0,0,.28);
+  color: #fff;
+  font-size: 29px;
+  line-height: 1;
+  backdrop-filter: blur(9px);
+}
+.reader-menu {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 155px;
+  padding: 6px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 13px;
+  background: rgba(25,23,40,.97);
+  box-shadow: 0 12px 30px rgba(0,0,0,.3);
+  backdrop-filter: blur(12px);
+}
+.reader-menu[hidden] { display: none; }
+.reader-menu button {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font-size: 13px;
+}
+.reader-menu button:hover,
+.reader-menu button:focus-visible {
+  background: rgba(255,255,255,.13);
+  outline: none;
+}
+@media (max-width: 600px) {
+  .reader-menu-wrap { top: 16px; right: 15px; }
+  .reader-menu-toggle { width: 40px; height: 40px; }
+}
