@@ -4,28 +4,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f7f5">
-  <title>Alfaaz — Words That Feel</title>
-  <link rel="preload" as="image" href="images/img%20(1).jpg">
+  <meta name="theme-color" content="#f7f7fb">
+  <title>Alfaaz — Feel Every Word</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <header class="topbar">
     <a class="brand" href="#">
       <span class="brand-mark">A</span>
-      <span>alfaaz<span class="brand-dot">.</span></span>
+      <span>Alfaaz</span>
     </a>
 
     <div class="top-actions">
-      <button class="icon-btn" id="musicBtn" aria-label="Play or pause music" title="Play / Pause">
-        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-      </button>
-      <button class="icon-btn" id="nextSongBtn" aria-label="Next song" title="Next song">
-        <svg viewBox="0 0 24 24"><path d="M5 5v14l11-7z"></path><path d="M19 5v14"></path></svg>
-      </button>
+      <button class="icon-btn" id="musicBtn" aria-label="Play or pause music" title="Play / Pause">♫</button>
+      <button class="icon-btn" id="nextSongBtn" aria-label="Next song" title="Next song">⏭</button>
       <button class="icon-btn" id="themeBtn" aria-label="Change theme" title="Change theme">
-        <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span id="themeIcon">☾</span>
       </button>
     </div>
   </header>
@@ -33,69 +27,62 @@
   <main class="page">
     <section class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">A LITTLE SPACE FOR YOUR FEELINGS</span>
-        <h1>Some words stay<br><span>forever.</span></h1>
-        <p>Alfaaz — words that say what the heart cannot.</p>
+        <p class="eyebrow">WORDS THAT TOUCH THE SOUL</p>
+        <h1>Some feelings are<br><span>better in words.</span></h1>
+        <p class="hero-subtitle">A little collection of emotions, memories and unsaid words.</p>
       </div>
-      <div class="hero-art">
-        <img id="heroImage" src="images/img%20(1).jpg" alt="Alfaaz background" fetchpriority="high">
+      <div class="hero-art" aria-hidden="true">
+        <img id="heroImage" src="images/img%20(1).jpg" alt="">
       </div>
     </section>
 
     <section class="library">
       <div class="section-heading">
         <div>
-          <span class="eyebrow">THE COLLECTION</span>
-          <h2>Find your words.</h2>
-        </div>
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
-          <input id="searchInput" type="search" placeholder="Search shayari..." autocomplete="off">
+          <p class="eyebrow">THE COLLECTION</p>
+          <h2>Explore shayari</h2>
         </div>
       </div>
 
-      <div class="filters" id="chips">
-        <button class="filter-chip active" data-category="all">All</button>
-        <button class="filter-chip" data-category="love">Love</button>
-        <button class="filter-chip" data-category="sad">Sad</button>
-        <button class="filter-chip" data-category="heart">Heart</button>
-        <button class="filter-chip" data-category="attitude">Attitude</button>
-        <button class="filter-chip" data-category="classic">Classic</button>
+      <div class="toolbar">
+        <div class="category-list" id="chips">
+          <button class="chip active" data-category="all">All</button>
+          <button class="chip" data-category="love">Love</button>
+          <button class="chip" data-category="sad">Sad</button>
+          <button class="chip" data-category="heart">Heart</button>
+          <button class="chip" data-category="attitude">Attitude</button>
+        </div>
+
+        <input id="searchInput" class="search-input" type="search"
+          placeholder="Search shayari..." aria-label="Search shayari">
       </div>
 
-      <div class="feed" id="feed">
-        <div class="loading">Loading your words...</div>
-      </div>
+      <div class="feed" id="feed"></div>
 
-      <div class="load-more-wrap">
-        <button id="more" class="load-more" hidden>Load more</button>
+      <div class="more-wrap">
+        <button class="more-btn" id="moreBtn">Load more</button>
       </div>
+      <p class="empty-state" id="emptyState" hidden>No shayari found.</p>
     </section>
   </main>
-
-  <footer class="footer">
-    <span class="footer-brand">alfaaz.</span>
-    <span>Made for the words you never said.</span>
-  </footer>
 
   <section class="reader" id="reader" aria-hidden="true">
     <div class="reader-background" id="readerImage"></div>
     <canvas id="weatherCanvas"></canvas>
     <div class="reader-shade"></div>
 
-    <button class="back-btn" id="backBtn" aria-label="Go back">
-      <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
-      <span>Back</span>
-    </button>
+    <button class="back-btn" id="backBtn" aria-label="Back">← Back</button>
 
     <div class="reader-content" id="readerContent">
-      <div class="reader-poem-wrap">
-        <p class="reader-poem" id="readerPoem"></p>
-        <span class="reader-author" id="readerAuthor">— Alfaaz</span>
-      </div>
+      <p class="reader-label">ALFAAZ</p>
+      <div class="reader-poem" id="readerPoem"></div>
+      <p class="reader-author" id="readerAuthor"></p>
+      <p class="reader-hint">Swipe to change · Hold to pause · Double tap to close</p>
     </div>
 
-    <div class="reader-hint">Swipe left or right to explore</div>
+    <div class="reader-progress">
+      <span id="readerProgress"></span>
+    </div>
   </section>
 
   <audio id="backgroundMusic" preload="none"></audio>

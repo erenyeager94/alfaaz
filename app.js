@@ -1,288 +1,211 @@
 
 "use strict";
 
-/* =========================================
-   ALFAAZ SETTINGS
-========================================= */
+/* =========================
+   ALFAAZ - MAIN SETTINGS
+========================= */
 
-const SETTINGS = {
-  changeInterval: 15000,
-  imageCount: 49,
-  poemsPerPage: 24,
-
-  textFiles: {
-    attitude: "data/attitude.txt",
-    love: "data/love.txt",
-    heart: "data/heart.txt",
-    sad: "data/sad.txt"
-  },
-
-  jsonFile: "data/shayaris.json",
-
-songs: Array.from(
-  { length: 29 },
-  (_, index) => `songs/${encodeURIComponent(`song (${index + 1}).webm`)}`
-)
+const CONFIG = {
+  totalImages: 49,
+  totalSongs: 29,
+  autoChangeSeconds: 15,
+  poemsPerPage: 9,
+  imageFolder: "images/",
+  songFolder: "songs/",
+  dataFolder: "data/"
 };
 
-/* =========================================
+const state = {
+  poems: [],
+  filteredPoems: [],
+  visibleCount: CONFIG.poemsPerPage,
+  category: "all",
+  readerIndex: 0,
+  readerOpen: false,
+  paused: false,
+  timerStartedAt: 0,
+  elapsedBeforePause: 0,
+  timerId: null,
+  progressId: null,
+  currentSong: 0,
+  musicStarted: false,
+  toastTimer: null,
+  touchStartX: 0,
+  touchStartY: 0,
+  lastTap: 0
+};
+
+/* =========================
    ELEMENTS
-========================================= */
+========================= */
 
-const $ = (id) => document.getElementById(id);
+const $ = (selector) => document.querySelector(selector);
 
-const feed = $("feed");
-const chips = $("chips");
-const searchInput = $("searchInput");
-const moreBtn = $("more");
+const feed = $("#feed");
+const searchInput = $("#searchInput");
+const chips = $("#chips");
+const moreBtn = $("#moreBtn");
+const emptyState = $("#emptyState");
 
-const reader = $("reader");
-const readerImage = $("readerImage");
-const readerPoem = $("readerPoem");
-const readerAuthor = $("readerAuthor");
-const readerContent = $("readerContent");
-const backBtn = $("backBtn");
-const weatherCanvas = $("weatherCanvas");
+const reader = $("#reader");
+const readerImage = $("#readerImage");
+const readerPoem = $("#readerPoem");
+const readerAuthor = $("#readerAuthor");
+const readerProgress = $("#readerProgress");
+const weatherCanvas = $("#weatherCanvas");
 
-const music = $("backgroundMusic");
-const musicBtn = $("musicBtn");
-const nextSongBtn = $("nextSongBtn");
+const audio = $("#backgroundMusic");
+const musicBtn = $("#musicBtn");
+const nextSongBtn = $("#nextSongBtn");
+const themeBtn = $("#themeBtn");
+const themeIcon = $("#themeIcon");
+const toast = $("#toast");
 
-const toastElement = $("toast");
+/* =========================
+   FILE PATHS
+========================= */
 
-/* =========================================
-   STATE
-========================================= */
+function imagePath(number) {
+  return CONFIG.imageFolder +
+    encodeURIComponent(`img (${number}).jpg`);
+}
 
-let allPoems = [];
-let filteredPoems = [];
+function songPath(number) {
+  return CONFIG.songFolder +
+    encodeURIComponent(`song (${number}).webm`);
+}
 
-let selectedCategory = "all";
-let visibleCount = SETTINGS.poemsPerPage;
-
-let currentReaderIndex = 0;
-let currentImageNumber = 1;
-
-let autoTimer = null;
-let toastTimer = null;
-
-let songIndex = 0;
-
-let isHolding = false;
-let pointerStartX = 0;
-let pointerStartY = 0;
-let pointerStartTime = 0;
-let lastTapTime = 0;
-
-let weatherType = "snow";
-let particles = [];
-
-let animationFrame = null;
-let canvasWidth = 0;
-let canvasHeight = 0;
+/* =========================
+   IMAGE PRELOADING
+========================= */
 
 const imageCache = new Map();
 
-/* =========================================
-   HELPERS
-========================================= */
-
-function showToast(message) {
-  toastElement.textContent = message;
-  toastElement.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toastElement.classList.remove("show");
-  }, 2200);
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (char) => {
-    const map = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    };
-
-    return map[char];
-  });
-}
-
-function shuffle(array) {
-  const result = [...array];
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
-  return result;
-}
-
-function getImagePath(number) {
-  const safeNumber = Math.max(
-    1,
-    Math.min(SETTINGS.imageCount, number)
-  );
-
-  return `images/${encodeURIComponent(`img (${safeNumber}).jpg`)}`;
-}
-
 function preloadImage(number) {
-  const path = getImagePath(number);
-
-  if (imageCache.has(path)) {
-    return imageCache.get(path);
+  if (number < 1 || number > CONFIG.totalImages) {
+    return Promise.resolve(null);
   }
 
-  const image = new Image();
-  image.decoding = "async";
-  image.src = path;
+  if (imageCache.has(number)) {
+    return imageCache.get(number);
+  }
 
-  const promise = image.decode()
-    .then(() => image)
-    .catch(() => null);
+  const promise = new Promise((resolve) => {
+    const img = new Image();
 
-  imageCache.set(path, promise);
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = imagePath(number);
+  });
 
+  imageCache.set(number, promise);
   return promise;
 }
 
-function preloadNextImages(number) {
-  const next = number >= SETTINGS.imageCount ? 1 : number + 1;
-  const afterNext = next >= SETTINGS.imageCount ? 1 : next + 1;
-
-  preloadImage(next);
-  preloadImage(afterNext);
+function preloadImages() {
+  for (let i = 1; i <= Math.min(8, CONFIG.totalImages); i++) {
+    preloadImage(i);
+  }
 }
 
-function getRandomImage(exclude = 0) {
-  if (SETTINGS.imageCount <= 1) return 1;
+/* =========================
+   SHAYARI DATA LOADING
+========================= */
 
-  let number;
-
-  do {
-    number = Math.floor(Math.random() * SETTINGS.imageCount) + 1;
-  } while (number === exclude);
-
-  return number;
+function cleanPoem(value) {
+  return String(value ?? "").trim();
 }
 
-function normalizeCategory(category) {
-  const value = String(category || "classic").toLowerCase().trim();
+function splitPoems(text) {
+  const content = String(text || "").replace(/\r/g, "").trim();
 
-  const allowed = [
-    "love",
-    "sad",
-    "heart",
-    "attitude",
-    "classic"
-  ];
+  if (!content) return [];
 
-  return allowed.includes(value) ? value : "classic";
+  // Preserve endings such as ......!!! and !!!
+  const chunks = content.split(/(?<=\.{6}!!!|!!!)\s*(?:\n+|$)/g);
+
+  return chunks
+    .map(cleanPoem)
+    .filter(Boolean);
 }
 
-/* =========================================
-   SHAYARI FILE PARSER
-
-   The ending markers are kept in the poem:
-   ......!!! stays visible.
-   !!! also stays visible.
-========================================= */
-
-function parseTextFile(text, category) {
-  const parts = String(text).split(/(\.{6}!!!|!!!)/g);
-
-  const poems = [];
-  let current = "";
-
-  for (const part of parts) {
-    if (part === "......!!!" || part === "!!!") {
-      current += part;
-
-      const finished = current.trim();
-
-      if (finished) {
-        poems.push({
-          text: finished,
-          category: normalizeCategory(category),
-          author: "Alfaaz"
-        });
-      }
-
-      current = "";
-    } else {
-      current += part;
-    }
+function normalizePoem(item, category = "general") {
+  if (typeof item === "string") {
+    return {
+      text: cleanPoem(item),
+      category,
+      author: ""
+    };
   }
 
-  const remaining = current.trim();
+  if (item && typeof item === "object") {
+    const text = cleanPoem(
+      item.text ?? item.shayari ?? item.poem ?? item.content ?? ""
+    );
 
-  if (remaining) {
-    poems.push({
-      text: remaining,
-      category: normalizeCategory(category),
-      author: "Alfaaz"
-    });
+    if (!text) return null;
+
+    return {
+      text,
+      category: String(item.category || category).toLowerCase(),
+      author: String(item.author || "")
+    };
   }
 
-  return poems;
+  return null;
 }
 
-async function loadTextFile(path, category) {
+async function loadTextFile(filename, category) {
   try {
-    const response = await fetch(path, {
-      cache: "no-cache"
-    });
+    const response = await fetch(CONFIG.dataFolder + filename);
 
     if (!response.ok) {
-      throw new Error(`Could not load ${path}`);
+      throw new Error(`Could not load ${filename}`);
     }
 
     const text = await response.text();
 
-    return parseTextFile(text, category);
+    return splitPoems(text)
+      .map((poem) => normalizePoem(poem, category))
+      .filter(Boolean);
   } catch (error) {
     console.warn(error.message);
     return [];
   }
 }
 
-async function loadJSONFile() {
+async function loadJsonFile() {
   try {
-    const response = await fetch(SETTINGS.jsonFile, {
-      cache: "no-cache"
-    });
+    const response = await fetch(CONFIG.dataFolder + "shayaris.json");
 
     if (!response.ok) {
-      throw new Error("Could not load shayaris.json");
+      throw new Error("JSON file not available");
     }
 
     const data = await response.json();
 
-    if (!Array.isArray(data)) return [];
+    let list = [];
 
-    return data
-      .map((item) => {
-        if (typeof item === "string") {
-          return {
-            text: item.trim(),
-            category: "classic",
-            author: "Alfaaz"
-          };
+    if (Array.isArray(data)) {
+      list = data;
+    } else if (data && typeof data === "object") {
+      for (const [category, entries] of Object.entries(data)) {
+        if (Array.isArray(entries)) {
+          list.push(
+            ...entries.map((entry) => {
+              if (typeof entry === "string") {
+                return { text: entry, category };
+              }
+              return { ...entry, category: entry.category || category };
+            })
+          );
         }
+      }
+    }
 
-        return {
-          text: String(item.text || item.shayari || "").trim(),
-          category: normalizeCategory(item.category),
-          author: String(item.author || "Alfaaz")
-        };
-      })
-      .filter((item) => item.text);
+    return list
+      .map((item) => normalizePoem(item))
+      .filter(Boolean);
   } catch (error) {
     console.warn(error.message);
     return [];
@@ -290,676 +213,641 @@ async function loadJSONFile() {
 }
 
 async function loadAllPoems() {
-  feed.innerHTML = '<div class="loading">Loading your words...</div>';
+  const jsonPoems = await loadJsonFile();
 
-  const jobs = Object.entries(SETTINGS.textFiles).map(
-    ([category, path]) => loadTextFile(path, category)
-  );
+  if (jsonPoems.length) {
+    state.poems = jsonPoems;
+  } else {
+    const categories = [
+      ["love.txt", "love"],
+      ["attitude.txt", "attitude"],
+      ["heart.txt", "heart"],
+      ["sad.txt", "sad"]
+    ];
 
-  const results = await Promise.all([
-    ...jobs,
-    loadJSONFile()
-  ]);
+    const results = await Promise.all(
+      categories.map(([file, category]) =>
+        loadTextFile(file, category)
+      )
+    );
 
-  const combined = results.flat();
-  const seen = new Set();
+    state.poems = results.flat();
+  }
 
-  allPoems = combined.filter((poem) => {
-    const key = poem.text.toLowerCase();
-
-    if (seen.has(key)) return false;
-
-    seen.add(key);
-    return true;
-  });
-
-  allPoems = shuffle(allPoems);
-
-  if (allPoems.length === 0) {
-    feed.innerHTML = `
-      <div class="empty-state">
-        No shayari found.
-      </div>
-    `;
-
-    moreBtn.hidden = true;
+  if (!state.poems.length) {
+    emptyState.hidden = false;
+    emptyState.textContent =
+      "Shayari load nahi hui. Data folder aur files check karo.";
     return;
   }
 
-  applyFilters();
+  state.filteredPoems = [...state.poems];
+  renderCards();
 }
 
-/* =========================================
-   CATEGORY AND SEARCH
-========================================= */
+/* =========================
+   CARD RENDERING
+========================= */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function getImageNumber(index) {
+  return (index % CONFIG.totalImages) + 1;
+}
+
+function renderCards() {
+  feed.innerHTML = "";
+
+  const visible = state.filteredPoems.slice(0, state.visibleCount);
+
+  emptyState.hidden = visible.length > 0;
+
+  visible.forEach((poem, index) => {
+    const globalIndex = state.filteredPoems.indexOf(poem);
+    const imageNumber = getImageNumber(globalIndex);
+
+    const card = document.createElement("article");
+    card.className = "poem-card";
+
+    const img = document.createElement("img");
+    img.className = "card-image";
+    img.src = imagePath(imageNumber);
+    img.alt = "";
+    img.loading = index < 6 ? "eager" : "lazy";
+    img.decoding = "async";
+
+    const overlay = document.createElement("div");
+    overlay.className = "card-overlay";
+
+    const text = document.createElement("div");
+    text.className = "card-poem";
+    text.textContent = poem.text;
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.textContent = "View";
+    viewBtn.addEventListener("click", () => openReader(globalIndex));
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.type = "button";
+    downloadBtn.textContent = "Download";
+    downloadBtn.addEventListener("click", () => {
+      downloadPoem(poem, imageNumber);
+    });
+
+    actions.append(viewBtn, downloadBtn);
+    card.append(img, overlay, text, actions);
+    feed.append(card);
+
+    preloadImage(imageNumber);
+  });
+
+  moreBtn.hidden = state.visibleCount >= state.filteredPoems.length;
+}
+
+/* =========================
+   SEARCH AND CATEGORY
+========================= */
 
 function applyFilters() {
   const query = searchInput.value.trim().toLowerCase();
 
-  filteredPoems = allPoems.filter((poem) => {
+  state.filteredPoems = state.poems.filter((poem) => {
     const categoryMatch =
-      selectedCategory === "all" ||
-      poem.category === selectedCategory;
+      state.category === "all" ||
+      poem.category.toLowerCase() === state.category;
 
     const searchMatch =
-      !query || poem.text.toLowerCase().includes(query);
+      poem.text.toLowerCase().includes(query) ||
+      poem.category.toLowerCase().includes(query);
 
     return categoryMatch && searchMatch;
   });
 
-  visibleCount = SETTINGS.poemsPerPage;
+  state.visibleCount = CONFIG.poemsPerPage;
   renderCards();
-}
-
-function renderCards() {
-  const visiblePoems = filteredPoems.slice(0, visibleCount);
-
-  if (visiblePoems.length === 0) {
-    feed.innerHTML = `
-      <div class="empty-state">
-        No matching shayari found.
-      </div>
-    `;
-
-    moreBtn.hidden = true;
-    return;
-  }
-
-  feed.innerHTML = visiblePoems.map((poem, index) => {
-    const category = escapeHTML(poem.category);
-    const text = escapeHTML(poem.text);
-    const actualIndex = allPoems.indexOf(poem);
-
-    const imageNumber = (index % SETTINGS.imageCount) + 1;
-    const imagePath = getImagePath(imageNumber);
-
-    return `
-      <article class="poem-card">
-        <img
-          class="card-background"
-          src="${imagePath}"
-          alt=""
-          loading="${index < 6 ? "eager" : "lazy"}"
-          decoding="async"
-        >
-
-        <div class="card-overlay"></div>
-
-        <span class="card-category">${category}</span>
-
-        <p class="card-poem">${text}</p>
-
-        <div class="card-actions">
-          <button
-            class="card-btn view"
-            data-action="view"
-            data-index="${actualIndex}">
-            View
-          </button>
-
-          <button
-            class="card-btn"
-            data-action="download"
-            data-index="${actualIndex}">
-            Download
-          </button>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  moreBtn.hidden = visibleCount >= filteredPoems.length;
 }
 
 chips.addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
 
-  selectedCategory = button.dataset.category;
-
-  chips.querySelectorAll(".filter-chip").forEach((chip) => {
-    chip.classList.toggle("active", chip === button);
+  chips.querySelectorAll(".chip").forEach((chip) => {
+    chip.classList.remove("active");
   });
 
+  button.classList.add("active");
+  state.category = button.dataset.category;
   applyFilters();
 });
 
 searchInput.addEventListener("input", applyFilters);
 
 moreBtn.addEventListener("click", () => {
-  visibleCount += SETTINGS.poemsPerPage;
+  state.visibleCount += CONFIG.poemsPerPage;
   renderCards();
 });
 
-/* =========================================
-   DOWNLOAD POSTER
-========================================= */
+/* =========================
+   READER
+========================= */
 
-async function downloadPoster(poem) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
+function setReaderImage(number) {
+  const safeNumber =
+    ((number - 1 + CONFIG.totalImages) % CONFIG.totalImages) + 1;
 
-  canvas.width = 1080;
-  canvas.height = 1350;
-
-  const imageNumber = getRandomImage();
-  const image = await preloadImage(imageNumber);
-
-  if (image) {
-    const scale = Math.max(
-      canvas.width / image.width,
-      canvas.height / image.height
-    );
-
-    const width = image.width * scale;
-    const height = image.height * scale;
-
-    ctx.drawImage(
-      image,
-      (canvas.width - width) / 2,
-      (canvas.height - height) / 2,
-      width,
-      height
-    );
-  } else {
-    const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
-    gradient.addColorStop(0, "#28394b");
-    gradient.addColorStop(1, "#101923");
-
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  ctx.fillStyle = "rgba(8,15,23,.62)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "rgba(0,0,0,.35)";
-  ctx.shadowBlur = 10;
-
-  const lines = wrapText(ctx, poem.text, 850, 57);
-  const lineHeight = 90;
-  const totalHeight = lines.length * lineHeight;
-
-  let y = (canvas.height - totalHeight) / 2;
-
-  lines.forEach((line) => {
-    ctx.font = '57px Georgia, "Times New Roman", serif';
-    ctx.fillText(line, canvas.width / 2, y, 900);
-    y += lineHeight;
-  });
-
-  ctx.shadowBlur = 0;
-  ctx.font = "bold 34px Arial";
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText("ALFAAZ.", canvas.width / 2, 1220);
-
-  const link = document.createElement("a");
-  link.download = "alfaaz-shayari.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-
-  showToast("Poster downloaded");
-}
-
-function wrapText(ctx, text, maxWidth, fontSize) {
-  ctx.font = `${fontSize}px Georgia`;
-
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
-
-  words.forEach((word) => {
-    const testLine = line ? `${line} ${word}` : word;
-
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = testLine;
+  preloadImage(safeNumber).then((img) => {
+    if (img && state.readerOpen &&
+        getImageNumber(state.readerIndex) === safeNumber) {
+      readerImage.style.backgroundImage =
+        `url("${imagePath(safeNumber)}")`;
     }
   });
 
-  if (line) lines.push(line);
-
-  return lines;
+  // Set immediately so the reader does not wait for image decoding.
+  readerImage.style.backgroundImage =
+    `url("${imagePath(safeNumber)}")`;
 }
 
-feed.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const index = Number(button.dataset.index);
-  const poem = allPoems[index];
-
+function showReaderPoem() {
+  const poem = state.filteredPoems[state.readerIndex];
   if (!poem) return;
 
-  if (button.dataset.action === "view") {
-    openReader(index);
-  }
+  readerPoem.textContent = poem.text;
+  readerAuthor.textContent = poem.author ? `— ${poem.author}` : "";
 
-  if (button.dataset.action === "download") {
-    button.disabled = true;
+  const imageNumber = getImageNumber(state.readerIndex);
+  setReaderImage(imageNumber);
 
-    try {
-      await downloadPoster(poem);
-    } catch (error) {
-      console.error(error);
-      showToast("Could not download poster");
-    } finally {
-      button.disabled = false;
-    }
-  }
-});
-
-/* =========================================
-   READER
-========================================= */
-
-async function setReaderImage(number) {
-  currentImageNumber = number;
-
-  const path = getImagePath(number);
-  const image = await preloadImage(number);
-
-  if (!image || !reader.classList.contains("open")) return;
-
-  if (currentImageNumber !== number) return;
-
-  readerImage.style.backgroundImage = `url("${path}")`;
-
-  preloadNextImages(number);
+  readerProgress.style.width = "0%";
 }
 
 function openReader(index) {
-  if (!allPoems[index]) return;
+  if (!state.filteredPoems.length) return;
 
-  currentReaderIndex = index;
-  currentImageNumber = getRandomImage();
+  state.readerIndex = index;
+  state.readerOpen = true;
+  state.paused = false;
+  state.elapsedBeforePause = 0;
 
   reader.classList.add("open");
   reader.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
 
   showReaderPoem();
+  startReaderTimer();
   startWeather();
-  resetAutoTimer();
 }
 
 function closeReader() {
+  state.readerOpen = false;
+  state.paused = false;
+
+  stopReaderTimer();
+  stopWeather();
+
   reader.classList.remove("open");
   reader.setAttribute("aria-hidden", "true");
-
   document.body.style.overflow = "";
-
-  clearTimeout(autoTimer);
-  autoTimer = null;
-
-  isHolding = false;
-  stopWeather();
 }
 
-function showReaderPoem() {
-  const poem = allPoems[currentReaderIndex];
-  if (!poem) return;
+function changeReader(direction) {
+  if (!state.readerOpen || !state.filteredPoems.length) return;
 
-  readerPoem.textContent = poem.text;
-  readerAuthor.textContent = `— ${poem.author || "Alfaaz"}`;
+  state.readerIndex =
+    (state.readerIndex + direction + state.filteredPoems.length) %
+    state.filteredPoems.length;
 
-  setReaderImage(currentImageNumber);
-
-  weatherType = ["snow", "rain", "wind", "glow"][
-    Math.floor(Math.random() * 4)
-  ];
-
-  createParticles();
-  resetAutoTimer();
-}
-
-function nextReaderPoem(direction = 1) {
-  if (!allPoems.length) return;
-
-  const total = allPoems.length;
-
-  currentReaderIndex =
-    (currentReaderIndex + direction + total) % total;
-
-  currentImageNumber = getRandomImage(currentImageNumber);
-
+  state.elapsedBeforePause = 0;
   showReaderPoem();
+
+  if (!state.paused) {
+    startReaderTimer();
+  }
 }
 
-function resetAutoTimer() {
-  clearTimeout(autoTimer);
-  autoTimer = null;
+$("#backBtn").addEventListener("click", closeReader);
 
-  if (!reader.classList.contains("open") || isHolding) return;
+/* =========================
+   15 SECOND AUTO CHANGE
+========================= */
 
-  autoTimer = setTimeout(() => {
-    nextReaderPoem(1);
-  }, SETTINGS.changeInterval);
+function stopReaderTimer() {
+  clearInterval(state.timerId);
+  clearInterval(state.progressId);
+  state.timerId = null;
+  state.progressId = null;
 }
 
-backBtn.addEventListener("click", closeReader);
+function startReaderTimer() {
+  stopReaderTimer();
 
-/* =========================================
-   SWIPE, HOLD AND DOUBLE TAP
-========================================= */
+  if (!state.readerOpen || state.paused) return;
 
-readerContent.addEventListener("pointerdown", (event) => {
-  pointerStartX = event.clientX;
-  pointerStartY = event.clientY;
-  pointerStartTime = Date.now();
+  const duration = CONFIG.autoChangeSeconds * 1000;
+  state.timerStartedAt = Date.now() - state.elapsedBeforePause;
 
-  isHolding = true;
+  state.progressId = setInterval(() => {
+    const elapsed = Date.now() - state.timerStartedAt;
+    const percent = Math.min((elapsed / duration) * 100, 100);
+    readerProgress.style.width = `${percent}%`;
+  }, 80);
 
-  clearTimeout(autoTimer);
-  autoTimer = null;
-});
+  state.timerId = setInterval(() => {
+    state.elapsedBeforePause = 0;
+    changeReader(1);
+  }, Math.max(100, duration - state.elapsedBeforePause));
+}
 
-readerContent.addEventListener("pointerup", (event) => {
-  const dx = event.clientX - pointerStartX;
-  const dy = event.clientY - pointerStartY;
-  const elapsed = Date.now() - pointerStartTime;
+function pauseReaderTimer() {
+  if (state.paused || !state.readerOpen) return;
 
-  const isSwipe =
-    Math.abs(dx) > 55 &&
-    Math.abs(dx) > Math.abs(dy);
+  state.paused = true;
+  state.elapsedBeforePause = Math.min(
+    Date.now() - state.timerStartedAt,
+    CONFIG.autoChangeSeconds * 1000
+  );
 
-  isHolding = false;
+  stopReaderTimer();
+  pauseWeather();
+}
 
-  if (isSwipe) {
-    lastTapTime = 0;
-    nextReaderPoem(dx < 0 ? 1 : -1);
-    return;
+function resumeReaderTimer() {
+  if (!state.paused || !state.readerOpen) return;
+
+  state.paused = false;
+  resumeWeather();
+  startReaderTimer();
+}
+
+/* =========================
+   TOUCH / SWIPE / DOUBLE TAP
+========================= */
+
+reader.addEventListener("touchstart", (event) => {
+  if (!state.readerOpen) return;
+
+  state.touchStartX = event.changedTouches[0].clientX;
+  state.touchStartY = event.changedTouches[0].clientY;
+
+  pauseReaderTimer();
+}, { passive: true });
+
+reader.addEventListener("touchend", (event) => {
+  if (!state.readerOpen) return;
+
+  const deltaX = event.changedTouches[0].clientX - state.touchStartX;
+  const deltaY = event.changedTouches[0].clientY - state.touchStartY;
+
+  if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
+    changeReader(deltaX < 0 ? 1 : -1);
   }
 
-  const now = Date.now();
+  resumeReaderTimer();
+}, { passive: true });
 
-  if (elapsed < 350 && now - lastTapTime < 320) {
-    closeReader();
-    lastTapTime = 0;
-    return;
-  }
-
-  lastTapTime = now;
-  resetAutoTimer();
+reader.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.target.closest("button")) return;
+  pauseReaderTimer();
 });
 
-readerContent.addEventListener("pointercancel", () => {
-  isHolding = false;
-  resetAutoTimer();
+reader.addEventListener("pointerup", (event) => {
+  if (event.pointerType === "mouse") resumeReaderTimer();
 });
 
-readerContent.addEventListener("contextmenu", (event) => {
-  event.preventDefault();
+reader.addEventListener("pointercancel", resumeReaderTimer);
+
+reader.addEventListener("dblclick", (event) => {
+  if (event.target.closest("button")) return;
+  closeReader();
 });
 
 document.addEventListener("keydown", (event) => {
-  if (!reader.classList.contains("open")) return;
+  if (!state.readerOpen) return;
 
-  if (event.key === "Escape" || event.key === "Backspace") {
-    closeReader();
-  }
-
-  if (event.key === "ArrowRight") {
-    nextReaderPoem(1);
-  }
-
-  if (event.key === "ArrowLeft") {
-    nextReaderPoem(-1);
-  }
+  if (event.key === "Escape") closeReader();
+  if (event.key === "ArrowRight") changeReader(1);
+  if (event.key === "ArrowLeft") changeReader(-1);
 });
 
-/* =========================================
-   NATURAL WEATHER ANIMATIONS
-========================================= */
+/* =========================
+   BACKGROUND WEATHER EFFECT
+   Snow-like particles
+========================= */
 
-function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+const ctx = weatherCanvas.getContext("2d");
+let particles = [];
+let weatherFrame = null;
+let weatherPaused = false;
 
-  canvasWidth = window.innerWidth;
-  canvasHeight = window.innerHeight;
+function resizeWeatherCanvas() {
+  const ratio = window.devicePixelRatio || 1;
 
-  weatherCanvas.width = canvasWidth * ratio;
-  weatherCanvas.height = canvasHeight * ratio;
+  weatherCanvas.width = window.innerWidth * ratio;
+  weatherCanvas.height = window.innerHeight * ratio;
 
-  const ctx = weatherCanvas.getContext("2d");
+  weatherCanvas.style.width = `${window.innerWidth}px`;
+  weatherCanvas.style.height = `${window.innerHeight}px`;
+
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-}
 
-function createParticles() {
-  resizeCanvas();
-
-  const count = Math.min(
-    100,
-    Math.floor((canvasWidth * canvasHeight) / 12500)
-  );
-
-  particles = Array.from({ length: count }, () => ({
-    x: Math.random() * canvasWidth,
-    y: Math.random() * canvasHeight,
-    size: Math.random() * 3 + 1,
-    speed: Math.random() * 1.1 + 0.35,
-    drift: Math.random() * 1.1 - 0.55,
-    alpha: Math.random() * 0.5 + 0.2,
-    phase: Math.random() * Math.PI * 2
+  particles = Array.from({ length: 65 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    size: Math.random() * 2.5 + 1,
+    speed: Math.random() * 1.1 + .35,
+    drift: Math.random() * .7 - .35,
+    opacity: Math.random() * .5 + .25
   }));
 }
 
 function drawWeather() {
-  if (!reader.classList.contains("open")) {
-    animationFrame = null;
-    return;
-  }
+  if (!state.readerOpen || weatherPaused) return;
 
-  const ctx = weatherCanvas.getContext("2d");
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  particles.forEach((particle) => {
+    particle.y += particle.speed;
+    particle.x += particle.drift;
 
-  if (!isHolding) {
-    particles.forEach((particle) => {
-      particle.phase += 0.012;
+    if (particle.y > window.innerHeight + 5) {
+      particle.y = -5;
+      particle.x = Math.random() * window.innerWidth;
+    }
 
-      if (weatherType === "snow") {
-        particle.y += particle.speed;
-        particle.x += Math.sin(particle.phase) * 0.5 + particle.drift;
+    if (particle.x > window.innerWidth + 5) particle.x = -5;
+    if (particle.x < -5) particle.x = window.innerWidth + 5;
 
-        ctx.fillStyle = `rgba(255,255,255,${particle.alpha})`;
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${particle.opacity})`;
+    ctx.fill();
+  });
 
-      if (weatherType === "rain") {
-        particle.y += particle.speed * 5;
-        particle.x += 1;
-
-        ctx.strokeStyle = `rgba(210,230,255,${particle.alpha * 0.5})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(particle.x, particle.y);
-        ctx.lineTo(particle.x - 4, particle.y + 13);
-        ctx.stroke();
-      }
-
-      if (weatherType === "wind") {
-        particle.x += particle.speed * 2 + particle.drift;
-        particle.y += Math.sin(particle.phase) * 0.6;
-
-        ctx.strokeStyle = `rgba(255,255,255,${particle.alpha * 0.4})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(particle.x, particle.y);
-        ctx.lineTo(particle.x - 30, particle.y - 3);
-        ctx.stroke();
-      }
-
-      if (weatherType === "glow") {
-        particle.y -= particle.speed * 0.45;
-        particle.x += Math.sin(particle.phase) * 0.6;
-
-        ctx.fillStyle = `rgba(255,230,175,${particle.alpha})`;
-        ctx.shadowColor = "rgba(255,220,150,.6)";
-        ctx.shadowBlur = 12;
-
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.shadowBlur = 0;
-      }
-
-      if (particle.y > canvasHeight + 20) {
-        particle.y = -10;
-        particle.x = Math.random() * canvasWidth;
-      }
-
-      if (particle.y < -20) {
-        particle.y = canvasHeight + 10;
-        particle.x = Math.random() * canvasWidth;
-      }
-
-      if (particle.x > canvasWidth + 30) particle.x = -20;
-      if (particle.x < -30) particle.x = canvasWidth + 20;
-    });
-  }
-
-  animationFrame = requestAnimationFrame(drawWeather);
+  weatherFrame = requestAnimationFrame(drawWeather);
 }
 
 function startWeather() {
-  stopWeather();
-  createParticles();
-  animationFrame = requestAnimationFrame(drawWeather);
+  resizeWeatherCanvas();
+  weatherPaused = false;
+  cancelAnimationFrame(weatherFrame);
+  drawWeather();
 }
 
 function stopWeather() {
-  if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);
-    animationFrame = null;
-  }
+  cancelAnimationFrame(weatherFrame);
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
 
-  const ctx = weatherCanvas.getContext("2d");
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+function pauseWeather() {
+  weatherPaused = true;
+  cancelAnimationFrame(weatherFrame);
+}
+
+function resumeWeather() {
+  weatherPaused = false;
+  drawWeather();
 }
 
 window.addEventListener("resize", () => {
-  if (reader.classList.contains("open")) {
-    createParticles();
-  }
+  if (state.readerOpen) resizeWeatherCanvas();
 });
 
-/* =========================================
-   LIGHT AND DARK THEME
-========================================= */
+/* =========================
+   DOWNLOAD SHAYARI POSTER
+========================= */
 
-function updateThemeIcon() {
-  const dark = document.body.classList.contains("dark");
+function downloadPoem(poem, imageNumber) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
 
-  const themeIcon = $("themeIcon");
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    const width = 1080;
+    const height = 1350;
 
-  themeIcon.innerHTML = dark
-    ? `
-      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path>
-    `
-    : `
-      <circle cx="12" cy="12" r="4"></circle>
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-    `;
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    const scale = Math.max(width / img.width, height / img.height);
+    const drawWidth = img.width * scale;
+    const drawHeight = img.height * scale;
+
+    context.drawImage(
+      img,
+      (width - drawWidth) / 2,
+      (height - drawHeight) / 2,
+      drawWidth,
+      drawHeight
+    );
+
+    context.fillStyle = "rgba(10, 8, 22, .53)";
+    context.fillRect(0, 0, width, height);
+
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#ffffff";
+    context.shadowColor = "rgba(0,0,0,.65)";
+    context.shadowBlur = 12;
+
+    let fontSize = 48;
+    const maxWidth = 900;
+    const words = poem.text.split(/\s+/);
+    let lines = [];
+    let line = "";
+
+    context.font = `${fontSize}px Georgia`;
+
+    words.forEach((word) => {
+      const testLine = line ? `${line} ${word}` : word;
+
+      if (context.measureText(testLine).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = testLine;
+      }
+    });
+
+    if (line) lines.push(line);
+
+    while (lines.length * fontSize * 1.55 > height * .65 && fontSize > 25) {
+      fontSize -= 2;
+      context.font = `${fontSize}px Georgia`;
+    }
+
+    const lineHeight = fontSize * 1.55;
+    const startY = height / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+    lines.forEach((lineText, index) => {
+      context.fillText(lineText, width / 2, startY + index * lineHeight, maxWidth);
+    });
+
+    context.shadowBlur = 0;
+    context.font = "24px Arial";
+    context.fillStyle = "rgba(255,255,255,.8)";
+    context.fillText("ALFAAZ", width / 2, height - 75);
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showToast("Poster download nahi ho paya.");
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "alfaaz-shayari.png";
+      link.click();
+
+      URL.revokeObjectURL(url);
+      showToast("Shayari downloaded!");
+    }, "image/png");
+  };
+
+  img.onerror = () => {
+    showToast("Image load nahi hui. Dobara try karo.");
+  };
+
+  img.src = imagePath(imageNumber);
 }
 
-function loadTheme() {
-  const savedTheme = localStorage.getItem("alfaaz-theme");
+/* =========================
+   MUSIC PLAYER - WEBM
+========================= */
 
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-  }
+const songs = Array.from(
+  { length: CONFIG.totalSongs },
+  (_, index) => songPath(index + 1)
+);
 
-  updateThemeIcon();
+function updateMusicButton() {
+  musicBtn.textContent = audio.paused ? "♫" : "Ⅱ";
 }
 
-$("themeBtn").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
+function loadSong(index) {
+  state.currentSong =
+    (index + songs.length) % songs.length;
 
-  const theme = document.body.classList.contains("dark")
-    ? "dark"
-    : "light";
-
-  localStorage.setItem("alfaaz-theme", theme);
-  updateThemeIcon();
-});
-
-/* =========================================
-   29 WEBM SONGS
-========================================= */
-
-function setSong(index) {
-  songIndex = (index + SETTINGS.songs.length) % SETTINGS.songs.length;
-
-  music.src = SETTINGS.songs[songIndex];
-  music.load();
+  audio.src = songs[state.currentSong];
+  audio.load();
 }
 
 async function playMusic() {
-  if (!music.src) {
-    setSong(songIndex);
-  }
-
   try {
-    await music.play();
-    musicBtn.title = "Pause music";
-    showToast(`Playing song ${songIndex + 1}`);
+    if (!audio.src) {
+      loadSong(state.currentSong);
+    }
+
+    await audio.play();
+    state.musicStarted = true;
+    updateMusicButton();
   } catch (error) {
-    console.warn(error);
-    showToast("This WEBM file could not be played.");
+    console.error("Music playback error:", error);
+    showToast("Song play nahi hua. WEBM file ka naam check karo.");
+    updateMusicButton();
   }
 }
 
 function pauseMusic() {
-  music.pause();
-  musicBtn.title = "Play music";
+  audio.pause();
+  updateMusicButton();
+}
+
+async function nextSong() {
+  loadSong(state.currentSong + 1);
+  await playMusic();
 }
 
 musicBtn.addEventListener("click", () => {
-  if (music.paused) {
+  if (audio.paused) {
     playMusic();
   } else {
     pauseMusic();
   }
 });
 
-nextSongBtn.addEventListener("click", async () => {
-  const wasPlaying = !music.paused;
+nextSongBtn.addEventListener("click", nextSong);
 
-  setSong(songIndex + 1);
+audio.addEventListener("play", updateMusicButton);
+audio.addEventListener("pause", updateMusicButton);
 
-  if (wasPlaying) {
-    await playMusic();
-  } else {
-    showToast(`Song ${songIndex + 1} selected`);
+audio.addEventListener("ended", () => {
+  nextSong();
+});
+
+audio.addEventListener("error", () => {
+  console.error("Audio file could not be loaded:", audio.src);
+  showToast("Song file nahi mili. songs folder check karo.");
+  updateMusicButton();
+});
+
+/* =========================
+   THEME SWITCH
+========================= */
+
+function setTheme(isDark) {
+  document.body.classList.toggle("dark", isDark);
+  themeIcon.textContent = isDark ? "☀" : "☾";
+
+  try {
+    localStorage.setItem("alfaaz-theme", isDark ? "dark" : "light");
+  } catch (_) {}
+}
+
+try {
+  setTheme(localStorage.getItem("alfaaz-theme") === "dark");
+} catch (_) {
+  setTheme(false);
+}
+
+themeBtn.addEventListener("click", () => {
+  setTheme(!document.body.classList.contains("dark"));
+});
+
+/* =========================
+   TOAST MESSAGE
+========================= */
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(state.toastTimer);
+
+  state.toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2200);
+}
+
+/* =========================
+   START WEBSITE
+========================= */
+
+async function init() {
+  preloadImages();
+
+  const heroImage = $("#heroImage");
+  if (heroImage) {
+    heroImage.src = imagePath(1);
   }
-});
 
-music.addEventListener("ended", () => {
-  setSong(songIndex + 1);
-  playMusic();
-});
+  loadSong(0);
+  await loadAllPoems();
+}
 
-music.addEventListener("error", () => {
-  showToast("Song file not found or unsupported format.");
-});
-
-/* =========================================
-   START
-========================================= */
-
-loadTheme();
-setSong(0);
-
-/* Load the first image immediately. */
-preloadImage(1);
-
-loadAllPoems();
+init();
