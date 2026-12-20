@@ -9,9 +9,9 @@ const CONFIG = {
   totalImages: 49,
   totalSongs: 29,
   autoChangeSeconds: 15,
-  poemsPerPage: 9,
+  poemsPerPage: 20,
   imageFolder: "images/",
-  songFolder: "songs/",
+  songFolder: "song/",
   dataFolder: "data/"
 };
 
@@ -157,7 +157,7 @@ function normalizePoem(item, category = "general") {
 
 async function loadTextFile(filename, category) {
   try {
-    const response = await fetch(CONFIG.dataFolder + filename);
+    const response = await fetch(CONFIG.dataFolder + filename, { cache: "no-store" });
 
     if (!response.ok) {
       throw new Error(`Could not load ${filename}`);
@@ -176,7 +176,7 @@ async function loadTextFile(filename, category) {
 
 async function loadJsonFile() {
   try {
-    const response = await fetch(CONFIG.dataFolder + "shayaris.json");
+    const response = await fetch(CONFIG.dataFolder + "shayaris.json", { cache: "no-store" });
 
     if (!response.ok) {
       throw new Error("JSON file not available");
@@ -213,35 +213,45 @@ async function loadJsonFile() {
 }
 
 async function loadAllPoems() {
-  const jsonPoems = await loadJsonFile();
+  const categories = [
+    ["love.txt", "love"],
+    ["attitude.txt", "attitude"],
+    ["heart.txt", "heart"],
+    ["sad.txt", "sad"]
+  ];
 
-  if (jsonPoems.length) {
-    state.poems = jsonPoems;
-  } else {
-    const categories = [
-      ["love.txt", "love"],
-      ["attitude.txt", "attitude"],
-      ["heart.txt", "heart"],
-      ["sad.txt", "sad"]
-    ];
+  // Load every source. JSON poems and TXT collections are both kept.
+  const [jsonPoems, ...textCollections] = await Promise.all([
+    loadJsonFile(),
+    ...categories.map(([file, category]) => loadTextFile(file, category))
+  ]);
 
-    const results = await Promise.all(
-      categories.map(([file, category]) =>
-        loadTextFile(file, category)
-      )
-    );
+  const combined = [...jsonPoems, ...textCollections.flat()];
+  const seen = new Set();
 
-    state.poems = results.flat();
-  }
+  state.poems = combined.filter((poem) => {
+    const key = poem.text
+      .toLocaleLowerCase()
+      .replace(/\\s+/g, " ")
+      .trim();
+
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   if (!state.poems.length) {
     emptyState.hidden = false;
     emptyState.textContent =
-      "Shayari load nahi hui. Data folder aur files check karo.";
+      "Shayari load nahi hui. Data files ya GitHub Pages deployment check karo.";
+    moreBtn.hidden = true;
+    console.error("ALFAAZ: No poems loaded from JSON or TXT files.");
     return;
   }
 
   state.filteredPoems = [...state.poems];
+  state.visibleCount = CONFIG.poemsPerPage;
+  window.scrollTo({ top: 0, behavior: "instant" });
   renderCards();
 }
 
@@ -313,7 +323,9 @@ function renderCards() {
     preloadImage(imageNumber);
   });
 
-  moreBtn.hidden = state.visibleCount >= state.filteredPoems.length;
+  // Infinite scroll is used instead of a manual Load more button.
+  moreBtn.hidden = true;
+  maybeAutoLoadMore();
 }
 
 /* =========================
@@ -354,10 +366,38 @@ chips.addEventListener("click", (event) => {
 
 searchInput.addEventListener("input", applyFilters);
 
-moreBtn.addEventListener("click", () => {
-  state.visibleCount += CONFIG.poemsPerPage;
+function loadNextBatch() {
+  if (state.visibleCount >= state.filteredPoems.length) return;
+  state.visibleCount = Math.min(
+    state.visibleCount + CONFIG.poemsPerPage,
+    state.filteredPoems.length
+  );
   renderCards();
-});
+}
+
+let autoLoadScheduled = false;
+
+function maybeAutoLoadMore() {
+  if (autoLoadScheduled) return;
+
+  autoLoadScheduled = true;
+  requestAnimationFrame(() => {
+    autoLoadScheduled = false;
+
+    const nearBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 700;
+
+    if (nearBottom && state.visibleCount < state.filteredPoems.length) {
+      loadNextBatch();
+    }
+  });
+}
+
+window.addEventListener("scroll", maybeAutoLoadMore, { passive: true });
+
+// Keep the button functional as a fallback if scripts are used without scrolling.
+moreBtn.addEventListener("click", loadNextBatch);
 
 /* =========================
    READER
