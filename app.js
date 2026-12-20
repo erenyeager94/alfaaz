@@ -358,7 +358,7 @@ function renderCards() {
 
     const text = document.createElement("div");
     text.className = "card-poem";
-    text.textContent = poem.text;
+    text.innerHTML = formatPoemMarkup(poem.text);
 
     const menuWrap = document.createElement("div");
     menuWrap.className = "poem-menu-wrap";
@@ -913,20 +913,24 @@ window.addEventListener("resize", () => {
 
 function highlightedPoemParts(text) {
   const keywords = /^(ishq|mohabbat|muhabbat|pyaar|pyar|dil|yaad|yaadein|dard|khwab|khwaab|zindagi|waqt|tanha|tanhai|bewafa|wafa|intezaar|aansu|khushi|safar|rooh)$/i;
+  const palette = ["red", "yellow", "blue", "pink"];
   let wordIndex = 0;
   return String(text).split(/(\s+)/).map((part) => {
-    if (!part || /^\s+$/.test(part)) return { text: part, red: false };
+    if (!part || /^\s+$/.test(part)) return { text: part, color: null };
     const clean = part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
     const isWord = /[\p{L}\p{N}]/u.test(clean);
-    const red = isWord && (keywords.test(clean) || (++wordIndex % 5 === 0));
-    return { text: part, red };
+    const currentIndex = wordIndex++;
+    const highlighted = isWord && (keywords.test(clean) || ((currentIndex + 1) % 5 === 0));
+    let hash = currentIndex * 31;
+    for (let i = 0; i < clean.length; i++) hash = (hash * 33 + clean.charCodeAt(i)) >>> 0;
+    return { text: part, color: highlighted ? palette[hash % palette.length] : null };
   });
 }
 
 function formatPoemMarkup(text) {
   return highlightedPoemParts(text).map((part) =>
-    part.red
-      ? '<span class="poem-highlight">' + escapeHTML(part.text) + '</span>'
+    part.color
+      ? '<span class="poem-color-' + part.color + '">' + escapeHTML(part.text) + '</span>'
       : escapeHTML(part.text)
   ).join("");
 }
@@ -951,13 +955,15 @@ function downloadPoem(poem, imageNumber) {
     const scale = Math.max(width / img.width, height / img.height);
     const drawWidth = img.width * scale;
     const drawHeight = img.height * scale;
-    ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-    // Keep the artwork clearly visible in the exported poster.
-    // A soft gradient gives the poem contrast without hiding the photo.
+    // Match the same image treatment used by cards and reader.
+    ctx.filter = "blur(3px) brightness(0.72) saturate(0.92)";
+    ctx.drawImage(img, (width - drawWidth) / 2 - 8, (height - drawHeight) / 2 - 8, drawWidth + 16, drawHeight + 16);
+    ctx.filter = "none";
+    // One shared soft black gradient keeps the photo visible and text readable.
     const overlay = ctx.createLinearGradient(0, 0, 0, height);
-    overlay.addColorStop(0, "rgba(0,0,0,.28)");
-    overlay.addColorStop(.48, "rgba(0,0,0,.38)");
-    overlay.addColorStop(1, "rgba(0,0,0,.52)");
+    overlay.addColorStop(0, "rgba(0,0,0,.18)");
+    overlay.addColorStop(.48, "rgba(0,0,0,.28)");
+    overlay.addColorStop(1, "rgba(0,0,0,.42)");
     ctx.fillStyle = overlay;
     ctx.fillRect(0, 0, width, height);
 
@@ -977,7 +983,7 @@ function downloadPoem(poem, imageNumber) {
           if (chunk) {
             const w = ctx.measureText(chunk).width;
             if (lineWidth + w > maxWidth && line.length && !/^\s+$/.test(chunk)) pushLine();
-            line.push({ text: chunk, red: part.red });
+            line.push({ text: chunk, color: part.color });
             lineWidth += ctx.measureText(chunk).width;
           }
           if (i < chunks.length - 1) pushLine();
@@ -1000,9 +1006,16 @@ function downloadPoem(poem, imageNumber) {
       const lineWidth = line.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
       let x = (width - lineWidth) / 2;
       line.forEach((part) => {
-        ctx.shadowBlur = part.red ? 24 : 18;
-        ctx.shadowColor = part.red ? "rgba(255,65,88,.62)" : "rgba(255,255,255,.28)";
-        ctx.fillStyle = part.red ? "#ff5368" : "#fff";
+        const colors = {
+          red: { fill: "#ff5268", glow: "rgba(255,65,88,.68)" },
+          yellow: { fill: "#ffe36e", glow: "rgba(255,220,80,.66)" },
+          blue: { fill: "#72c8ff", glow: "rgba(75,175,255,.68)" },
+          pink: { fill: "#ff91cf", glow: "rgba(255,105,190,.68)" }
+        };
+        const colorStyle = part.color ? colors[part.color] : null;
+        ctx.shadowBlur = colorStyle ? 24 : 18;
+        ctx.shadowColor = colorStyle ? colorStyle.glow : "rgba(255,255,255,.28)";
+        ctx.fillStyle = colorStyle ? colorStyle.fill : "#fff";
         ctx.fillText(part.text, x, y);
         x += ctx.measureText(part.text).width;
       });
