@@ -1168,7 +1168,7 @@ async function init() {
     heroImage.src = imagePath(1);
   }
 
-  loadSong(0);
+  loadSong(Math.floor(Math.random() * songs.length));
   await loadAllPoems();
 }
 
