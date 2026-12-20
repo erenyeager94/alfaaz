@@ -264,6 +264,15 @@ async function loadAllPoems() {
   state.visibleCount = CONFIG.poemsPerPage;
   window.scrollTo({ top: 0, behavior: "auto" });
   renderCards();
+
+  // Open a directly shared shayari link after the collection has loaded.
+  if (location.hash.startsWith("#poem=")) {
+    try {
+      const sharedText = decodeURIComponent(location.hash.slice(6));
+      const sharedIndex = state.filteredPoems.findIndex((item) => item.text === sharedText);
+      if (sharedIndex >= 0) openReader(sharedIndex, false);
+    } catch (_) {}
+  }
 }
 
 /* =========================
@@ -317,17 +326,17 @@ function getImageNumber(index) {
 
 function renderCards() {
   feed.innerHTML = "";
-
   const visible = state.filteredPoems.slice(0, state.visibleCount);
-
   emptyState.hidden = visible.length > 0;
 
   visible.forEach((poem, index) => {
     const globalIndex = state.filteredPoems.indexOf(poem);
     const imageNumber = getImageNumber(globalIndex);
-
     const card = document.createElement("article");
     card.className = "poem-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", "Open shayari");
 
     const img = document.createElement("img");
     img.className = "card-image";
@@ -343,32 +352,102 @@ function renderCards() {
     text.className = "card-poem";
     text.textContent = poem.text;
 
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
+    const menuWrap = document.createElement("div");
+    menuWrap.className = "poem-menu-wrap";
 
-    const viewBtn = document.createElement("button");
-    viewBtn.type = "button";
-    viewBtn.textContent = "View";
-    viewBtn.addEventListener("click", () => openReader(globalIndex));
+    const menuToggle = document.createElement("button");
+    menuToggle.type = "button";
+    menuToggle.className = "poem-menu-toggle";
+    menuToggle.textContent = "⋮";
+    menuToggle.setAttribute("aria-label", "Shayari options");
+    menuToggle.setAttribute("aria-expanded", "false");
 
-    const downloadBtn = document.createElement("button");
-    downloadBtn.type = "button";
-    downloadBtn.textContent = "Download";
-    downloadBtn.addEventListener("click", () => {
-      downloadPoem(poem, imageNumber);
+    const menu = document.createElement("div");
+    menu.className = "poem-menu";
+    menu.hidden = true;
+
+    const addMenuAction = (label, action) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        menu.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        action();
+      });
+      menu.appendChild(button);
+    };
+
+    addMenuAction("Copy link", () => copyPoemLink(poem));
+    addMenuAction("Share", () => sharePoem(poem));
+    addMenuAction("Download", () => downloadPoem(poem, imageNumber));
+
+    menuToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const opening = menu.hidden;
+      feed.querySelectorAll(".poem-menu").forEach((item) => item.hidden = true);
+      feed.querySelectorAll(".poem-menu-toggle").forEach((item) => item.setAttribute("aria-expanded", "false"));
+      menu.hidden = !opening;
+      menuToggle.setAttribute("aria-expanded", String(opening));
     });
 
-    actions.append(viewBtn, downloadBtn);
-    card.append(img, overlay, text, actions);
-    feed.append(card);
+    menu.addEventListener("click", (event) => event.stopPropagation());
+    menuWrap.append(menuToggle, menu);
+    card.addEventListener("click", () => openReader(globalIndex));
+    card.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target === card) {
+        event.preventDefault();
+        openReader(globalIndex);
+      }
+    });
 
+    card.append(img, overlay, text, menuWrap);
+    feed.append(card);
     preloadImage(imageNumber);
   });
 
-  // Infinite scroll is used instead of a manual Load more button.
   moreBtn.hidden = true;
   moreBtn.style.display = "none";
   maybeAutoLoadMore();
+}
+
+function makePoemLink(poem) {
+  const url = new URL(window.location.href);
+  url.hash = "poem=" + encodeURIComponent(poem.text);
+  return url.toString();
+}
+
+async function copyPoemLink(poem) {
+  const link = makePoemLink(poem);
+  try {
+    await navigator.clipboard.writeText(link);
+    showToast("Shayari link copied!");
+  } catch (_) {
+    const field = document.createElement("textarea");
+    field.value = link;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    showToast(copied ? "Shayari link copied!" : "Link copy nahi ho paya.");
+  }
+}
+
+async function sharePoem(poem) {
+  const url = makePoemLink(poem);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Alfaaz Shayari", text: poem.text, url });
+    } catch (error) {
+      if (error.name !== "AbortError") showToast("Share nahi ho paya.");
+    }
+  } else {
+    await copyPoemLink(poem);
+    showToast("Share supported nahi; link copy kar diya.");
+  }
 }
 
 /* =========================
@@ -406,6 +485,17 @@ chips.addEventListener("click", (event) => {
   state.category = button.dataset.category;
   applyFilters();
 });
+
+const mobileCategory = $("#mobileCategory");
+if (mobileCategory) {
+  mobileCategory.addEventListener("change", () => {
+    state.category = mobileCategory.value;
+    chips.querySelectorAll(".chip").forEach((chip) => {
+      chip.classList.toggle("active", chip.dataset.category === state.category);
+    });
+    applyFilters();
+  });
+}
 
 searchInput.addEventListener("input", applyFilters);
 
@@ -476,7 +566,7 @@ function showReaderPoem() {
   readerProgress.style.width = "0%";
 }
 
-function openReader(index) {
+function openReader(index, updateUrl = true) {
   if (!state.filteredPoems.length) return;
 
   state.readerIndex = index;
@@ -489,6 +579,10 @@ function openReader(index) {
   document.body.style.overflow = "hidden";
 
   showReaderPoem();
+  if (updateUrl) {
+    const poem = state.filteredPoems[state.readerIndex];
+    if (poem) history.replaceState(null, "", makePoemLink(poem));
+  }
   playRandomSong();
   startReaderTimer();
   startWeather();
@@ -504,6 +598,7 @@ function closeReader() {
   reader.classList.remove("open");
   reader.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
+  if (location.hash.startsWith("#poem=")) history.replaceState(null, "", location.pathname + location.search);
 }
 
 function changeReader(direction) {
