@@ -772,7 +772,7 @@ reader.addEventListener("click", (event) => {
 });
 
 /* =========================
-   15 SECOND AUTO CHANGE
+   25–30 SECOND AUTO CHANGE
 ========================= */
 
 function stopReaderTimer() {
@@ -1220,7 +1220,7 @@ async function downloadPoem(poem, imageNumber, button = null) {
     }
     if (menu) menu.hidden = true;
 
-    // Resume from a fresh 15 seconds only if the reader was playing before download.
+    // Resume from a fresh 25–30 seconds only if the reader was playing before download.
     if (readerWasOpen && state.readerOpen && !readerWasPaused) {
       state.paused = false;
       state.elapsedBeforePause = 0;
