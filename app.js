@@ -69,6 +69,30 @@ const themeBtn = $("#themeBtn");
 const themeIcon = $("#themeIcon");
 const toast = $("#toast");
 
+let videoDownloadOverlay = null;
+
+function showVideoDownloadOverlay() {
+  if (!videoDownloadOverlay) {
+    videoDownloadOverlay = document.createElement("div");
+    videoDownloadOverlay.className = "video-download-overlay";
+    videoDownloadOverlay.setAttribute("role", "status");
+    videoDownloadOverlay.setAttribute("aria-live", "polite");
+    videoDownloadOverlay.innerHTML = `
+      <div class="video-download-panel">
+        <div class="video-download-spinner" aria-hidden="true"></div>
+        <p class="video-download-title">Video taiyar ho rahi hai</p>
+        <p class="video-download-subtitle">Please wait... is dauran page ko open rakhein</p>
+        <div class="video-download-track"><span></span></div>
+      </div>`;
+  }
+  if (!videoDownloadOverlay.isConnected) reader.appendChild(videoDownloadOverlay);
+  videoDownloadOverlay.classList.add("show");
+}
+
+function hideVideoDownloadOverlay() {
+  if (videoDownloadOverlay) videoDownloadOverlay.classList.remove("show");
+}
+
 /* =========================
    FILE PATHS
 ========================= */
@@ -1248,6 +1272,7 @@ async function downloadReaderVideo(button) {
   }
 
   state.downloadInProgress = true;
+  showVideoDownloadOverlay();
   const wasPaused = state.paused;
   const oldButtonText = button.textContent;
   stopReaderTimer();
@@ -1474,6 +1499,7 @@ async function downloadReaderVideo(button) {
     if (combinedStream) combinedStream.getVideoTracks().forEach(track => track.stop());
     if (audioStream) audioStream.getTracks().forEach(track => track.stop());
     state.downloadInProgress = false;
+    hideVideoDownloadOverlay();
     state.timerDuration = 0;
     state.elapsedBeforePause = 0;
     readerPartFinished = false;
