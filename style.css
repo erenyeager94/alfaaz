@@ -2280,3 +2280,27 @@ body.dark .hero { background: transparent; }
   .poem-card .card-poem,.reader-poem{overflow-wrap:anywhere !important;}
 }
 @media(max-height:520px) and (orientation:landscape){.reader-background{background-position:center center !important;}}
+
+
+/* Full-screen waiting animation while an MP4 is being rendered. */
+.video-download-overlay {
+  position:absolute; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
+  padding:24px; background:rgba(8,7,12,.84); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s ease, visibility .25s ease;
+}
+.video-download-overlay.show { opacity:1; visibility:visible; pointer-events:auto; }
+.video-download-panel { width:min(340px,100%); display:flex; flex-direction:column; align-items:center; text-align:center; }
+.video-download-spinner {
+  width:58px; height:58px; border:3px solid rgba(255,255,255,.18); border-top-color:#fff;
+  border-right-color:rgba(255,255,255,.72); border-radius:50%; animation:videoDownloadSpin .85s linear infinite;
+  box-shadow:0 0 24px rgba(255,255,255,.12);
+}
+.video-download-title { margin:24px 0 7px; color:#fff; font:600 22px "Cormorant Garamond",Georgia,serif; letter-spacing:.3px; }
+.video-download-subtitle { margin:0; color:rgba(255,255,255,.72); font:400 12px/1.6 system-ui,sans-serif; }
+.video-download-track { width:min(230px,80%); height:3px; margin-top:24px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.18); }
+.video-download-track span { display:block; width:38%; height:100%; border-radius:99px; background:#fff; animation:videoDownloadSweep 1.25s ease-in-out infinite; }
+@keyframes videoDownloadSpin { to { transform:rotate(360deg); } }
+@keyframes videoDownloadSweep { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
+@media(prefers-reduced-motion:reduce) {
+  .video-download-spinner,.video-download-track span { animation-duration:3s; }
+}
