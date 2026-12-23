@@ -1354,7 +1354,7 @@ async function downloadReaderVideo(button) {
     const highlights = getPoemHighlight(poem);
     const wordState = { wordIndex: 0 };
     const startTime = performance.now();
-    const durationMs = 12000; // Short, quick-to-download social video.
+    const durationMs = (25 + Math.floor(Math.random() * 6)) * 1000; // Keep each shayari video 25–30 seconds.
 
     const drawFrame = (now) => {
       const elapsed = Math.min(now - startTime, durationMs);
