@@ -80,7 +80,7 @@ function showVideoDownloadOverlay() {
     videoDownloadOverlay.innerHTML = `
       <div class="video-download-panel">
         <div class="video-download-spinner" aria-hidden="true"></div>
-        <p class="video-download-title">Video taiyar ho rahi hai</p>
+        <p class="video-download-title">Preparing your video</p>
         <p class="video-download-subtitle">Please wait... is dauran page ko open rakhein</p>
         <div class="video-download-track"><span></span></div>
       </div>`;
@@ -294,7 +294,7 @@ async function loadAllPoems() {
   if (!state.poems.length) {
     emptyState.hidden = false;
     emptyState.textContent =
-      "Shayari load nahi hui. Data files ya GitHub Pages deployment check karo.";
+      "Shayari could not be loaded. Please check the data files or GitHub Pages deployment.";
     moreBtn.hidden = true;
     moreBtn.style.display = "none";
     console.error("ALFAAZ: No poems loaded from JSON or TXT files.");
@@ -488,7 +488,7 @@ async function copyPoemText(poem) {
       showToast("Shayari Copied!");
     } catch (error) {
       console.warn("Shayari copy failed:", error || clipboardError);
-      showToast("Shayari copy nahi ho payi.");
+      showToast("Could not copy the shayari.");
     } finally {
       if (field) field.remove();
     }
@@ -509,7 +509,7 @@ async function copyPoemLink(poem) {
     field.select();
     const copied = document.execCommand("copy");
     field.remove();
-    showToast(copied ? "Shayari link copied!" : "Link copy nahi ho paya.");
+    showToast(copied ? "Shayari link copied!" : "Could not copy the link.");
   }
 }
 
@@ -519,11 +519,11 @@ async function sharePoem(poem) {
     try {
       await navigator.share({ title: "Alfaaz Shayari", text: poem.text, url });
     } catch (error) {
-      if (error.name !== "AbortError") showToast("Share nahi ho paya.");
+      if (error.name !== "AbortError") showToast("Sharing failed.");
     }
   } else {
     await copyPoemLink(poem);
-    showToast("Share supported nahi; link copy kar diya.");
+    showToast("Sharing is not supported in this browser. The link has been copied instead.");
   }
 }
 
@@ -1050,7 +1050,7 @@ function drawPoemCanvasLine(ctx,line,centerX,y,highlights,state) {
 
 async function downloadPoem(poem, imageNumber, button = null) {
   if (state.downloadInProgress) {
-    showToast("Poster abhi download ho raha hai.");
+    showToast("Your poster is already downloading. Please wait.");
     return;
   }
   if (!poem) return;
@@ -1071,29 +1071,29 @@ async function downloadPoem(poem, imageNumber, button = null) {
     button.textContent = "Downloading...";
     button.setAttribute("aria-busy", "true");
   }
-  showToast("Poster prepare ho raha hai...");
+  showToast("Preparing your poster...");
 
   try {
     const choice = window.prompt(
-      "Kis size mein download karna hai?\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080",
+      "Choose a download size:\n\nMOBILE = 1080 × 1920\nLAPTOP = 1920 × 1080",
       "mobile"
     );
     if (choice === null) return;
 
     const format = choice.trim().toLowerCase();
     if (format !== "mobile" && format !== "laptop") {
-      showToast("Mobile ya Laptop type karo.");
+      showToast("Please enter MOBILE or LAPTOP.");
       return;
     }
 
     const mobile = format === "mobile";
     const img = await preloadImage(imageNumber);
     if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) {
-      throw new Error("Background image load nahi hui.");
+      throw new Error("The background image could not be loaded.");
     }
     if (img.decode) {
       try { await img.decode(); } catch (_) {
-        if (!img.naturalWidth) throw new Error("Background image decode nahi hui.");
+        if (!img.naturalWidth) throw new Error("The background image could not be processed.");
       }
     }
 
@@ -1113,7 +1113,7 @@ async function downloadPoem(poem, imageNumber, button = null) {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Poster canvas create nahi ho paya.");
+    if (!ctx) throw new Error("Could not create the poster canvas.");
 
     const artworkStyles = getComputedStyle(document.documentElement);
     const blur = artworkStyles.getPropertyValue("--alfaaz-art-blur").trim() || "3px";
@@ -1218,7 +1218,7 @@ async function downloadPoem(poem, imageNumber, button = null) {
     ctx.shadowBlur = 0;
 
     const blob = await new Promise((resolve,reject) => {
-      canvas.toBlob(result => result ? resolve(result) : reject(new Error("PNG generate nahi ho paya.")), "image/png");
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not generate the PNG image.")), "image/png");
     });
     if (!blob || blob.size < 1000) throw new Error("Poster file empty ya incomplete hai.");
 
@@ -1234,7 +1234,7 @@ async function downloadPoem(poem, imageNumber, button = null) {
     showToast("Shayari downloaded!");
   } catch (error) {
     console.error("ALFAAZ poster download failed:", error);
-    showToast(error.message || "Poster download nahi ho paya. Dobara try karo.");
+    showToast(error.message || "Poster download failed. Please try again.");
   } finally {
     state.downloadInProgress = false;
     if (button) {
@@ -1665,7 +1665,7 @@ async function fadeAudioVolume(target, duration, token) {
 
 async function playMusic(token = songTransitionId) {
   try {
-    if (!songs.length) { showToast('Playlist mein MP3 files nahi mili.'); return; }
+    if (!songs.length) { showToast('No MP3 files were found in the playlist.'); return; }
     if (!audio.getAttribute('src')) loadSong(state.currentSong);
     audio.muted = false;
     audio.volume = 0;
@@ -1677,7 +1677,7 @@ async function playMusic(token = songTransitionId) {
     updateMusicButton();
   } catch (error) {
     console.error('Music playback error:', error);
-    showToast(error && error.name === 'NotAllowedError' ? 'Music ke liye upar ♫ button ek baar dabao.' : 'MP3 load nahi hui. Internet aur songs folder check karo.');
+    showToast(error && error.name === 'NotAllowedError' ? 'Click the music button above to start playback.' : 'The MP3 could not be loaded. Please check your internet connection and the songs folder.');
     updateMusicButton();
   }
 }
@@ -1726,7 +1726,7 @@ audio.addEventListener("ended", () => {
 
 audio.addEventListener("error", () => {
   console.error("Audio file could not be loaded:", audio.src);
-  showToast("Selected MP3 load nahi hui. song/ folder check karo.");
+  showToast("The selected MP3 could not be loaded. Please check the songs folder.");
   updateMusicButton();
 });
 
