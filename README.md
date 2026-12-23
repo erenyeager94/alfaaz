@@ -10,12 +10,13 @@ ALFAAZ is a responsive shayari collection built with HTML, CSS and vanilla JavaS
 - Browse shayari loaded from local JSON and UTF-8 text files.
 - Search poem text and filter by category.
 - Full-screen reader with typing animation, swipe/keyboard navigation and pause/play.
-- Start the 15-second auto-change countdown only after the complete poem has appeared.
+- Start a random 25–30-second auto-change countdown only after the complete poem has appeared.
 - Highlight 3–7 complete words in dark red per shayari; all remaining poem words stay pure white.
 - Reuse the same random highlights across cards, reader and downloaded posters for each poem during a page visit.
 - Full-cover responsive artwork with shared filters and overlay.
 - Download 1080 × 1920 mobile and 1920 × 1080 desktop PNG posters with a loading state, image/font readiness checks and failure recovery.
-- Random music rotation without repeats until every selected track has played.
+- Download the current reader shayari as a 25–30-second animated portrait video with the matching artwork, snow effect, word highlights and currently playing music.
+- Random music rotation without repeats until every available track has played, with a fresh shuffled song for each reader shayari.
 - Light/dark theme, copy/share, rotating artwork and reader visual effects.
 
 ## Shayari collection and categories
@@ -59,7 +60,7 @@ The featured artwork rotates independently and the layout adapts to desktop, tab
 ## Reader and automatic progression
 
 - The first reader poem begins typing immediately when opened.
-- The 15-second countdown begins only after the complete poem is visible.
+- The random 25–30-second countdown begins only after the complete poem is visible.
 - Each next poem starts a fresh countdown only after its typing animation finishes.
 - Previous/next buttons, swipe and supported keyboard navigation remain available.
 - Manual navigation resets the countdown for the newly displayed poem.
@@ -74,6 +75,10 @@ Choose **Download** from the three-dot menu on a card or in the reader:
 - `laptop`: 1920 × 1080 PNG.
 
 Posters use the same assigned 3–7 dark-red word highlights, white remaining text, image filters and black overlay as the website. The background is cover-fitted without distortion and explicit poem line breaks are retained.
+
+## Download animated video
+
+Open a shayari in the full-screen reader and choose **Download Video** from its three-dot menu. ALFAAZ records a 25–30-second portrait video with the current poem, reader artwork, animated snow, existing word highlights and audio captured from the playing background track. The poem and reader timer are held during recording. The browser must support Canvas capture, audio-element capture and MediaRecorder; current desktop and Android Chromium browsers are the most reliable. Browsers that cannot capture both video and audio show an explanatory message instead of creating a silent file.
 
 ## Music
 
