@@ -1404,7 +1404,7 @@ async function downloadReaderVideo(button) {
       "video/webm",
       "video/mp4"
     ];
-    const mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
+    const mimeType = typeof MediaRecorder.isTypeSupported === "function" ? mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) : "";
     recorder = mimeType
       ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 })
       : new MediaRecorder(combinedStream);
