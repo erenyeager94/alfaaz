@@ -1284,8 +1284,29 @@ async function downloadReaderVideo(button) {
     const canvas = document.createElement("canvas");
     canvas.width = 720;
     canvas.height = 1280;
-    const context = canvas.getContext("2d", { alpha: false });
+    const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
     if (!context) throw new Error("Video canvas could not be created.");
+
+    // Pre-render the expensive background and poem once; animate only snow and progress.
+    const backgroundCanvas = document.createElement("canvas");
+    backgroundCanvas.width = canvas.width;
+    backgroundCanvas.height = canvas.height;
+    const backgroundContext = backgroundCanvas.getContext("2d", { alpha: false });
+    const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    backgroundContext.fillStyle = "#17151b";
+    backgroundContext.fillRect(0, 0, canvas.width, canvas.height);
+    backgroundContext.save();
+    backgroundContext.filter = "brightness(0.42) saturate(0.86)";
+    backgroundContext.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+    backgroundContext.restore();
+    const backgroundShade = backgroundContext.createLinearGradient(0, 0, 0, canvas.height);
+    backgroundShade.addColorStop(0, "rgba(0,0,0,.48)");
+    backgroundShade.addColorStop(0.44, "rgba(0,0,0,.40)");
+    backgroundShade.addColorStop(1, "rgba(0,0,0,.72)");
+    backgroundContext.fillStyle = backgroundShade;
+    backgroundContext.fillRect(0, 0, canvas.width, canvas.height);
 
     const poemLines = [];
     const maxTextWidth = canvas.width * 0.84;
@@ -1321,7 +1342,7 @@ async function downloadReaderVideo(button) {
     }
     poemLines.push(...lines);
 
-    const snow = Array.from({ length: 65 }, () => ({
+    const snow = Array.from({ length: 38 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       size: Math.random() * 2.5 + 1,
@@ -1333,27 +1354,11 @@ async function downloadReaderVideo(button) {
     const highlights = getPoemHighlight(poem);
     const wordState = { wordIndex: 0 };
     const startTime = performance.now();
-    const durationMs = (25 + Math.floor(Math.random() * 6)) * 1000;
+    const durationMs = 12000; // Short, quick-to-download social video.
 
     const drawFrame = (now) => {
       const elapsed = Math.min(now - startTime, durationMs);
-      context.fillStyle = "#17151b";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-
-      const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-      const drawWidth = image.naturalWidth * scale;
-      const drawHeight = image.naturalHeight * scale;
-      context.save();
-      context.filter = "brightness(0.42) saturate(0.86)";
-      context.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
-      context.restore();
-
-      const shade = context.createLinearGradient(0, 0, 0, canvas.height);
-      shade.addColorStop(0, "rgba(0,0,0,.48)");
-      shade.addColorStop(0.44, "rgba(0,0,0,.40)");
-      shade.addColorStop(1, "rgba(0,0,0,.72)");
-      context.fillStyle = shade;
-      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(backgroundCanvas, 0, 0);
 
       snow.forEach(particle => {
         particle.y += particle.speed;
@@ -1370,15 +1375,23 @@ async function downloadReaderVideo(button) {
         context.fill();
       });
 
-      context.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
-      context.textBaseline = "middle";
-      const textHeight = poemLines.length * lineHeight;
-      let y = (canvas.height - textHeight) / 2 + lineHeight / 2;
-      wordState.wordIndex = 0;
-      poemLines.forEach(line => {
-        drawPoemCanvasLine(context, line, canvas.width / 2, y, highlights, wordState);
-        y += lineHeight;
-      });
+      if (!drawFrame.poemLayer) {
+        const poemLayer = document.createElement("canvas");
+        poemLayer.width = canvas.width;
+        poemLayer.height = canvas.height;
+        const poemContext = poemLayer.getContext("2d");
+        poemContext.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
+        poemContext.textBaseline = "middle";
+        const textHeight = poemLines.length * lineHeight;
+        let y = (canvas.height - textHeight) / 2 + lineHeight / 2;
+        wordState.wordIndex = 0;
+        poemLines.forEach(line => {
+          drawPoemCanvasLine(poemContext, line, canvas.width / 2, y, highlights, wordState);
+          y += lineHeight;
+        });
+        drawFrame.poemLayer = poemLayer;
+      }
+      context.drawImage(drawFrame.poemLayer, 0, 0);
 
       context.fillStyle = "rgba(255,255,255,.35)";
       context.fillRect(0, canvas.height - 3, canvas.width, 3);
@@ -1388,7 +1401,7 @@ async function downloadReaderVideo(button) {
       if (elapsed < durationMs) animationFrame = requestAnimationFrame(drawFrame);
     };
 
-    const videoStream = canvas.captureStream(30);
+    const videoStream = canvas.captureStream(24);
     audioStream = audioCapture.call(audio);
     const audioTracks = audioStream.getAudioTracks();
     if (!audioTracks.length) throw new Error("This browser cannot capture the playing music. Try Chrome or Edge.");
@@ -1406,7 +1419,7 @@ async function downloadReaderVideo(button) {
     ];
     const mimeType = typeof MediaRecorder.isTypeSupported === "function" ? mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) : "";
     recorder = mimeType
-      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 })
+      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2000000 })
       : new MediaRecorder(combinedStream);
 
     const chunks = [];
