@@ -7,8 +7,8 @@
 
 const CONFIG = {
   totalImages: 49,
-  totalSongs: 29,
-  autoChangeSeconds: 15,
+  totalSongs: 10,
+  autoChangeSeconds: 27,
   poemsPerPage: 20,
   imageFolder: "images/",
   songFolder: "songs/",
@@ -642,7 +642,7 @@ function showReaderPoem() {
   const poem=state.filteredPoems[state.readerIndex];
   if(!poem)return;
   stopReaderTimer();stopTyping();state.elapsedBeforePause=0;
-  state.typingText=poem.text;state.typingIndex=0;readerPoem.textContent="";
+  state.typingText=poem.text;state.typingIndex=0;state.timerDuration=0;readerPoem.textContent="";
   readerAuthor.textContent=poem.author?`— ${poem.author}`:"";
   const imageNumber=getImageNumber(state.readerIndex);
   setReaderImage(imageNumber);readerProgress.style.width="0%";
@@ -762,6 +762,11 @@ $("#readerDownload").addEventListener("click", (event) => {
   if (poem) downloadPoem(poem, getImageNumber(state.readerIndex), event.currentTarget);
 });
 
+$("#readerDownloadVideo").addEventListener("click", (event) => {
+  closeReaderMenu();
+  downloadReaderVideo(event.currentTarget);
+});
+
 reader.addEventListener("click", (event) => {
   if (!readerMenuWrap.contains(event.target)) closeReaderMenu();
 });
@@ -786,13 +791,13 @@ function startReaderTimer() {
     return;
   }
 
-  // Match the shayari countdown to the remaining length of its selected song part.
-  const partRemaining = currentSongPartEnd > 0 && !audio.paused
-    ? Math.max(0, (currentSongPartEnd - audio.currentTime) * 1000)
-    : CONFIG.autoChangeSeconds * 1000;
-  const duration = Math.max(100, partRemaining + state.elapsedBeforePause);
-  const remaining = Math.max(100, partRemaining);
-  state.timerDuration = duration;
+  // Each shayari stays on screen for a fresh random 25–30 seconds,
+  // independent of the selected song segment.
+  if (!state.timerDuration) {
+    state.timerDuration = (25 + Math.floor(Math.random() * 6)) * 1000;
+  }
+  const duration = state.timerDuration;
+  const remaining = Math.max(100, duration - state.elapsedBeforePause);
   state.timerStartedAt = Date.now() - state.elapsedBeforePause;
   state.progressId=setInterval(()=>{
     const elapsed=Date.now()-state.timerStartedAt;
@@ -1225,6 +1230,249 @@ async function downloadPoem(poem, imageNumber, button = null) {
   }
 }
 
+
+/* =========================
+   DOWNLOAD READER AS VIDEO
+========================= */
+
+async function downloadReaderVideo(button) {
+  if (state.downloadInProgress || !state.readerOpen) return;
+  const poem = state.filteredPoems[state.readerIndex];
+  if (!poem) return;
+
+  const canvasCaptureSupported = HTMLCanvasElement.prototype.captureStream;
+  const audioCapture = audio.captureStream || audio.mozCaptureStream;
+  if (!window.MediaRecorder || !canvasCaptureSupported || !audioCapture) {
+    showToast("Video with music is not supported in this browser. Try Chrome or Edge.");
+    return;
+  }
+
+  state.downloadInProgress = true;
+  const wasPaused = state.paused;
+  const oldButtonText = button.textContent;
+  stopReaderTimer();
+  stopTyping();
+  state.typingText = poem.text;
+  state.typingIndex = poem.text.length;
+  readerPoem.innerHTML = formatPoemMarkup(poem.text, poem);
+  button.disabled = true;
+  button.textContent = "Preparing...";
+  button.setAttribute("aria-busy", "true");
+
+  let animationFrame = null;
+  let recorder = null;
+  let combinedStream = null;
+  let audioStream = null;
+  let recordingPromise = null;
+
+  try {
+    if (audio.paused) {
+      await playMusic();
+      if (audio.paused) throw new Error("Start music first, then try the video download again.");
+    }
+
+    const imageNumber = getImageNumber(state.readerIndex);
+    const image = await preloadImage(imageNumber);
+    if (!image || !image.naturalWidth) throw new Error("Background image could not be loaded.");
+    if (document.fonts) {
+      try {
+        await document.fonts.load('600 44px "Cormorant Garamond"');
+        await document.fonts.ready;
+      } catch (_) {}
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 720;
+    canvas.height = 1280;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Video canvas could not be created.");
+
+    const poemLines = [];
+    const maxTextWidth = canvas.width * 0.84;
+    let fontSize = 44;
+    let lineHeight = 0;
+
+    const buildVideoLines = () => {
+      context.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
+      const result = [];
+      String(poem.text).split("\n").forEach(paragraph => {
+        if (!paragraph.trim()) { result.push(""); return; }
+        let line = "";
+        paragraph.trim().split(/\s+/).forEach(word => {
+          const candidate = line ? line + " " + word : word;
+          if (line && context.measureText(candidate).width > maxTextWidth) {
+            result.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        });
+        if (line) result.push(line);
+      });
+      return result;
+    };
+
+    let lines = buildVideoLines();
+    lineHeight = fontSize * 1.48;
+    while (lines.length * lineHeight > canvas.height * 0.76 && fontSize > 25) {
+      fontSize -= 1;
+      lines = buildVideoLines();
+      lineHeight = fontSize * 1.48;
+    }
+    poemLines.push(...lines);
+
+    const snow = Array.from({ length: 65 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2.5 + 1,
+      speed: Math.random() * 1.1 + 0.35,
+      drift: Math.random() * 0.7 - 0.35,
+      opacity: Math.random() * 0.5 + 0.25
+    }));
+
+    const highlights = getPoemHighlight(poem);
+    const wordState = { wordIndex: 0 };
+    const startTime = performance.now();
+    const durationMs = (25 + Math.floor(Math.random() * 6)) * 1000;
+
+    const drawFrame = (now) => {
+      const elapsed = Math.min(now - startTime, durationMs);
+      context.fillStyle = "#17151b";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      context.save();
+      context.filter = "brightness(0.42) saturate(0.86)";
+      context.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+      context.restore();
+
+      const shade = context.createLinearGradient(0, 0, 0, canvas.height);
+      shade.addColorStop(0, "rgba(0,0,0,.48)");
+      shade.addColorStop(0.44, "rgba(0,0,0,.40)");
+      shade.addColorStop(1, "rgba(0,0,0,.72)");
+      context.fillStyle = shade;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      snow.forEach(particle => {
+        particle.y += particle.speed;
+        particle.x += particle.drift;
+        if (particle.y > canvas.height + 5) {
+          particle.y = -5;
+          particle.x = Math.random() * canvas.width;
+        }
+        if (particle.x > canvas.width + 5) particle.x = -5;
+        if (particle.x < -5) particle.x = canvas.width + 5;
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        context.fillStyle = "rgba(255,255,255," + particle.opacity + ")";
+        context.fill();
+      });
+
+      context.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
+      context.textBaseline = "middle";
+      const textHeight = poemLines.length * lineHeight;
+      let y = (canvas.height - textHeight) / 2 + lineHeight / 2;
+      wordState.wordIndex = 0;
+      poemLines.forEach(line => {
+        drawPoemCanvasLine(context, line, canvas.width / 2, y, highlights, wordState);
+        y += lineHeight;
+      });
+
+      context.fillStyle = "rgba(255,255,255,.35)";
+      context.fillRect(0, canvas.height - 3, canvas.width, 3);
+      context.fillStyle = "rgba(255,255,255,.82)";
+      context.fillRect(0, canvas.height - 3, canvas.width * (elapsed / durationMs), 3);
+
+      if (elapsed < durationMs) animationFrame = requestAnimationFrame(drawFrame);
+    };
+
+    const videoStream = canvas.captureStream(30);
+    audioStream = audioCapture.call(audio);
+    const audioTracks = audioStream.getAudioTracks();
+    if (!audioTracks.length) throw new Error("This browser cannot capture the playing music. Try Chrome or Edge.");
+
+    combinedStream = new MediaStream([
+      ...videoStream.getVideoTracks(),
+      ...audioTracks
+    ]);
+
+    const mimeTypes = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+      "video/mp4"
+    ];
+    const mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
+    recorder = mimeType
+      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 })
+      : new MediaRecorder(combinedStream);
+
+    const chunks = [];
+    recordingPromise = new Promise((resolve, reject) => {
+      recorder.ondataavailable = event => {
+        if (event.data && event.data.size) chunks.push(event.data);
+      };
+      recorder.onerror = event => reject(event.error || new Error("Video recording failed."));
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+        resolve(blob);
+      };
+    });
+
+    drawFrame(startTime);
+    recorder.start(250);
+    button.textContent = "Recording...";
+    showToast("Video recording started. Please keep this tab open.");
+
+    await new Promise(resolve => window.setTimeout(resolve, durationMs));
+    if (recorder.state !== "inactive") recorder.stop();
+    const videoBlob = await recordingPromise;
+    if (!videoBlob || videoBlob.size < 10000) throw new Error("Video file could not be generated.");
+
+    const extension = (recorder.mimeType || "").includes("mp4") ? "mp4" : "webm";
+    const safeName = String(poem.text)
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 55) || "shayari";
+    const url = URL.createObjectURL(videoBlob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "alfaaz-" + safeName + "." + extension;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    showToast("Shayari video downloaded!");
+  } catch (error) {
+    console.error("ALFAAZ video download failed:", error);
+    showToast(error.message || "Video download failed. Please try again.");
+  } finally {
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    if (recorder && recorder.state !== "inactive") {
+      try { recorder.stop(); } catch (_) {}
+    }
+    if (combinedStream) combinedStream.getVideoTracks().forEach(track => track.stop());
+    if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+    state.downloadInProgress = false;
+    state.timerDuration = 0;
+    state.elapsedBeforePause = 0;
+    readerPartFinished = false;
+    button.disabled = false;
+    button.textContent = oldButtonText;
+    button.removeAttribute("aria-busy");
+    if (state.readerOpen && !wasPaused) {
+      state.paused = false;
+      startReaderTimer();
+    }
+    updateReaderPlaybackButton();
+  }
+}
+
 /* =========================
    MUSIC PLAYER - MP3
 ========================= */
@@ -1316,12 +1564,20 @@ async function prepareRandomSongStart() {
     playedParts.push(selectedPart);
     playedPartsBySong.set(songKey, playedParts);
 
-    const partLength = audio.duration / SONG_PART_COUNT;
-    const start = selectedPart * partLength;
+    let start;
+    if (state.readerOpen) {
+      // Keep one random track segment running for the full shayari display.
+      const segmentLength = Math.min(40, audio.duration);
+      start = Math.random() * Math.max(0, audio.duration - segmentLength);
+      currentSongPartEnd = Math.min(audio.duration, start + segmentLength);
+    } else {
+      const partLength = audio.duration / SONG_PART_COUNT;
+      start = selectedPart * partLength;
+      currentSongPartEnd = selectedPart === SONG_PART_COUNT - 1
+        ? audio.duration
+        : (selectedPart + 1) * partLength;
+    }
     readerPartFinished = false;
-    currentSongPartEnd = selectedPart === SONG_PART_COUNT - 1
-      ? audio.duration
-      : (selectedPart + 1) * partLength;
     audio.currentTime = Math.min(start + 0.05, Math.max(0, audio.duration - 0.1));
   }
   pendingRandomSongStart = false;
