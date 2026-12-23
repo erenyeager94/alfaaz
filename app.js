@@ -1610,59 +1610,53 @@ async function playNextRandomPart() {
   changingSongPart = false;
 }
 
-async function playMusic() {
+let songTransitionId = 0;
+
+async function fadeAudioVolume(target, duration, token) {
+  const start = audio.volume;
+  const steps = 12;
+  for (let step = 1; step <= steps; step++) {
+    if (token !== songTransitionId) return;
+    audio.volume = start + (target - start) * (step / steps);
+    await new Promise(resolve => window.setTimeout(resolve, duration / steps));
+  }
+}
+
+async function playMusic(token = songTransitionId) {
   try {
-    if (!songs.length) {
-      showToast("Playlist mein MP3 files nahi mili.");
-      return;
-    }
-
-    if (!audio.getAttribute("src")) loadSong(state.currentSong);
+    if (!songs.length) { showToast('Playlist mein MP3 files nahi mili.'); return; }
+    if (!audio.getAttribute('src')) loadSong(state.currentSong);
     audio.muted = false;
-    audio.volume = 0.32;
-
-    // Start playback directly from the user's click, then jump to the chosen
-    // random part as soon as track metadata is ready.
+    audio.volume = 0;
     const playRequest = audio.play();
-    if (playRequest && typeof playRequest.then === "function") {
-      await playRequest;
-    }
+    if (playRequest && typeof playRequest.then === 'function') await playRequest;
     await prepareRandomSongStart();
-
+    if (token === songTransitionId) await fadeAudioVolume(0.32, 220, token);
     state.musicStarted = true;
     updateMusicButton();
   } catch (error) {
-    console.error("Music playback error:", error);
-    showToast(
-      error && error.name === "NotAllowedError"
-        ? "Music ke liye upar ♫ button ek baar dabao."
-        : "MP3 load nahi hui. Internet aur songs folder check karo."
-    );
+    console.error('Music playback error:', error);
+    showToast(error && error.name === 'NotAllowedError' ? 'Music ke liye upar ♫ button ek baar dabao.' : 'MP3 load nahi hui. Internet aur songs folder check karo.');
     updateMusicButton();
   }
 }
 
-function pauseMusic() {
-  audio.pause();
-  updateMusicButton();
+function pauseMusic() { audio.pause(); updateMusicButton(); }
+
+async function transitionToSong(index) {
+  const token = ++songTransitionId;
+  if (!audio.paused) await fadeAudioVolume(0, 180, token);
+  if (token !== songTransitionId) return;
+  loadSong(index);
+  await playMusic(token);
 }
 
-async function nextSong() {
-  loadSong(state.currentSong + 1);
-  await playMusic();
-}
-
-async function previousSong() {
-  loadSong(state.currentSong - 1);
-  await playMusic();
-}
-
+async function nextSong() { await transitionToSong(state.currentSong + 1); }
+async function previousSong() { await transitionToSong(state.currentSong - 1); }
 async function playRandomSong() {
-  if(!songs.length)return;
-  loadSong(chooseRandomSongIndex());
-  await playMusic();
+  if (!songs.length) return;
+  await transitionToSong(chooseRandomSongIndex());
 }
-
 musicBtn.addEventListener("click", () => {
   if (audio.paused) {
     if (!audio.getAttribute("src")) loadSong(state.currentSong);
