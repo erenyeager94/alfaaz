@@ -1411,16 +1411,18 @@ async function downloadReaderVideo(button) {
       ...audioTracks
     ]);
 
-    const mimeTypes = [
-      "video/webm;codecs=vp9,opus",
-      "video/webm;codecs=vp8,opus",
-      "video/webm",
+    // MP4 only: never silently fall back to WebM.
+    const mp4Types = [
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
       "video/mp4"
     ];
-    const mimeType = typeof MediaRecorder.isTypeSupported === "function" ? mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) : "";
-    recorder = mimeType
-      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2000000 })
-      : new MediaRecorder(combinedStream);
+    const mimeType = typeof MediaRecorder.isTypeSupported === "function"
+      ? mp4Types.find(type => MediaRecorder.isTypeSupported(type))
+      : "";
+    if (!mimeType) {
+      throw new Error("MP4 recording is not supported in this browser. Please use an updated Chrome or Edge browser that supports MP4 recording.");
+    }
+    recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2000000 });
 
     const chunks = [];
     recordingPromise = new Promise((resolve, reject) => {
@@ -1444,7 +1446,7 @@ async function downloadReaderVideo(button) {
     const videoBlob = await recordingPromise;
     if (!videoBlob || videoBlob.size < 10000) throw new Error("Video file could not be generated.");
 
-    const extension = (recorder.mimeType || "").includes("mp4") ? "mp4" : "webm";
+    const extension = "mp4";
     const safeName = String(poem.text)
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
