@@ -1267,7 +1267,7 @@ async function downloadReaderVideo(button) {
   const canvasCaptureSupported = HTMLCanvasElement.prototype.captureStream;
   const audioCapture = audio.captureStream || audio.mozCaptureStream;
   if (!window.MediaRecorder || !canvasCaptureSupported || !audioCapture) {
-    showToast("Video with music is not supported in this browser. Try Chrome or Edge.");
+    showToast("Video recording is not supported in this browser. Please use an updated Chrome or Edge browser.");
     return;
   }
 
@@ -1288,17 +1288,21 @@ async function downloadReaderVideo(button) {
   let recorder = null;
   let combinedStream = null;
   let audioStream = null;
+  let videoStream = null;
   let recordingPromise = null;
+  let recordingStarted = false;
 
   try {
     if (audio.paused) {
       await playMusic();
-      if (audio.paused) throw new Error("Start music first, then try the video download again.");
+      if (audio.paused) throw new Error("Music could not start. Press Play and try the video download again.");
     }
 
     const imageNumber = getImageNumber(state.readerIndex);
     const image = await preloadImage(imageNumber);
-    if (!image || !image.naturalWidth) throw new Error("Background image could not be loaded.");
+    if (!image || !image.complete || !image.naturalWidth) {
+      throw new Error("Background image could not be loaded. Please try again.");
+    }
     if (document.fonts) {
       try {
         await document.fonts.load('600 44px "Cormorant Garamond"');
@@ -1309,14 +1313,15 @@ async function downloadReaderVideo(button) {
     const canvas = document.createElement("canvas");
     canvas.width = 720;
     canvas.height = 1280;
-    const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
+    const context = canvas.getContext("2d", { alpha: false });
     if (!context) throw new Error("Video canvas could not be created.");
 
-    // Pre-render the expensive background and poem once; animate only snow and progress.
     const backgroundCanvas = document.createElement("canvas");
     backgroundCanvas.width = canvas.width;
     backgroundCanvas.height = canvas.height;
     const backgroundContext = backgroundCanvas.getContext("2d", { alpha: false });
+    if (!backgroundContext) throw new Error("Video background could not be prepared.");
+
     const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const drawWidth = image.naturalWidth * scale;
     const drawHeight = image.naturalHeight * scale;
@@ -1326,6 +1331,7 @@ async function downloadReaderVideo(button) {
     backgroundContext.filter = "brightness(0.42) saturate(0.86)";
     backgroundContext.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
     backgroundContext.restore();
+
     const backgroundShade = backgroundContext.createLinearGradient(0, 0, 0, canvas.height);
     backgroundShade.addColorStop(0, "rgba(0,0,0,.48)");
     backgroundShade.addColorStop(0.44, "rgba(0,0,0,.40)");
@@ -1333,11 +1339,9 @@ async function downloadReaderVideo(button) {
     backgroundContext.fillStyle = backgroundShade;
     backgroundContext.fillRect(0, 0, canvas.width, canvas.height);
 
-    const poemLines = [];
     const maxTextWidth = canvas.width * 0.84;
     let fontSize = 44;
-    let lineHeight = 0;
-
+    let lineHeight = fontSize * 1.48;
     const buildVideoLines = () => {
       context.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
       const result = [];
@@ -1349,23 +1353,19 @@ async function downloadReaderVideo(button) {
           if (line && context.measureText(candidate).width > maxTextWidth) {
             result.push(line);
             line = word;
-          } else {
-            line = candidate;
-          }
+          } else line = candidate;
         });
         if (line) result.push(line);
       });
       return result;
     };
 
-    let lines = buildVideoLines();
-    lineHeight = fontSize * 1.48;
-    while (lines.length * lineHeight > canvas.height * 0.76 && fontSize > 25) {
+    let poemLines = buildVideoLines();
+    while (poemLines.length * lineHeight > canvas.height * 0.76 && fontSize > 25) {
       fontSize -= 1;
-      lines = buildVideoLines();
       lineHeight = fontSize * 1.48;
+      poemLines = buildVideoLines();
     }
-    poemLines.push(...lines);
 
     const snow = Array.from({ length: 38 }, () => ({
       x: Math.random() * canvas.width,
@@ -1378,13 +1378,24 @@ async function downloadReaderVideo(button) {
 
     const highlights = getPoemHighlight(poem);
     const wordState = { wordIndex: 0 };
+    const durationMs = (25 + Math.floor(Math.random() * 6)) * 1000;
     const startTime = performance.now();
-    const durationMs = (25 + Math.floor(Math.random() * 6)) * 1000; // Keep each shayari video 25–30 seconds.
+    const poemLayer = document.createElement("canvas");
+    poemLayer.width = canvas.width;
+    poemLayer.height = canvas.height;
+    const poemContext = poemLayer.getContext("2d");
+    if (!poemContext) throw new Error("Shayari text layer could not be prepared.");
+    poemContext.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
+    poemContext.textBaseline = "middle";
+    let y = (canvas.height - poemLines.length * lineHeight) / 2 + lineHeight / 2;
+    poemLines.forEach(line => {
+      drawPoemCanvasLine(poemContext, line, canvas.width / 2, y, highlights, wordState);
+      y += lineHeight;
+    });
 
     const drawFrame = (now) => {
       const elapsed = Math.min(now - startTime, durationMs);
       context.drawImage(backgroundCanvas, 0, 0);
-
       snow.forEach(particle => {
         particle.y += particle.speed;
         particle.x += particle.drift;
@@ -1399,79 +1410,73 @@ async function downloadReaderVideo(button) {
         context.fillStyle = "rgba(255,255,255," + particle.opacity + ")";
         context.fill();
       });
-
-      if (!drawFrame.poemLayer) {
-        const poemLayer = document.createElement("canvas");
-        poemLayer.width = canvas.width;
-        poemLayer.height = canvas.height;
-        const poemContext = poemLayer.getContext("2d");
-        poemContext.font = '600 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
-        poemContext.textBaseline = "middle";
-        const textHeight = poemLines.length * lineHeight;
-        let y = (canvas.height - textHeight) / 2 + lineHeight / 2;
-        wordState.wordIndex = 0;
-        poemLines.forEach(line => {
-          drawPoemCanvasLine(poemContext, line, canvas.width / 2, y, highlights, wordState);
-          y += lineHeight;
-        });
-        drawFrame.poemLayer = poemLayer;
-      }
-      context.drawImage(drawFrame.poemLayer, 0, 0);
-
+      context.drawImage(poemLayer, 0, 0);
       context.fillStyle = "rgba(255,255,255,.35)";
       context.fillRect(0, canvas.height - 3, canvas.width, 3);
       context.fillStyle = "rgba(255,255,255,.82)";
       context.fillRect(0, canvas.height - 3, canvas.width * (elapsed / durationMs), 3);
-
       if (elapsed < durationMs) animationFrame = requestAnimationFrame(drawFrame);
     };
 
-    const videoStream = canvas.captureStream(24);
+    // Capture both streams from the same page session so the downloaded video
+    // contains the existing animated snow, poem and currently playing music.
+    videoStream = canvas.captureStream(24);
     audioStream = audioCapture.call(audio);
     const audioTracks = audioStream.getAudioTracks();
-    if (!audioTracks.length) throw new Error("This browser cannot capture the playing music. Try Chrome or Edge.");
+    if (!audioTracks.length) throw new Error("The browser did not provide an audio track. Try again after starting the music.");
 
     combinedStream = new MediaStream([
       ...videoStream.getVideoTracks(),
       ...audioTracks
     ]);
 
-    // MP4 only: never silently fall back to WebM.
-    const mp4Types = [
-      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-      "video/mp4"
+    // Prefer MP4 when supported, otherwise use WebM with a matching file extension.
+    // Chromium builds commonly support WebM recording even when MP4 recording is unavailable.
+    const recorderTypes = [
+      { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
+      { mime: "video/mp4", extension: "mp4" },
+      { mime: "video/webm;codecs=vp9,opus", extension: "webm" },
+      { mime: "video/webm;codecs=vp8,opus", extension: "webm" },
+      { mime: "video/webm", extension: "webm" }
     ];
-    const mimeType = typeof MediaRecorder.isTypeSupported === "function"
-      ? mp4Types.find(type => MediaRecorder.isTypeSupported(type))
-      : "";
-    if (!mimeType) {
-      throw new Error("MP4 recording is not supported in this browser. Please use an updated Chrome or Edge browser that supports MP4 recording.");
-    }
-    recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2000000 });
+    const supportedType = recorderTypes.find(item =>
+      typeof MediaRecorder.isTypeSupported === "function" &&
+      MediaRecorder.isTypeSupported(item.mime)
+    );
+    if (!supportedType) throw new Error("This browser cannot record a downloadable video. Please update your browser.");
+
+    recorder = new MediaRecorder(combinedStream, {
+      mimeType: supportedType.mime,
+      videoBitsPerSecond: 2500000,
+      audioBitsPerSecond: 128000
+    });
 
     const chunks = [];
     recordingPromise = new Promise((resolve, reject) => {
       recorder.ondataavailable = event => {
-        if (event.data && event.data.size) chunks.push(event.data);
+        if (event.data && event.data.size > 0) chunks.push(event.data);
       };
       recorder.onerror = event => reject(event.error || new Error("Video recording failed."));
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+        const blob = new Blob(chunks, { type: recorder.mimeType || supportedType.mime });
         resolve(blob);
       };
     });
 
+    // Draw a real first frame before recording starts; this avoids a blank opening frame.
     drawFrame(startTime);
-    recorder.start(250);
+    recorder.start(1000);
+    recordingStarted = true;
     button.textContent = "Recording...";
     showToast("Video recording started. Please keep this tab open.");
 
     await new Promise(resolve => window.setTimeout(resolve, durationMs));
     if (recorder.state !== "inactive") recorder.stop();
     const videoBlob = await recordingPromise;
-    if (!videoBlob || videoBlob.size < 10000) throw new Error("Video file could not be generated.");
+    if (!videoBlob || videoBlob.size < 10000) {
+      throw new Error("The video file was empty or incomplete. Please try downloading again.");
+    }
 
-    const extension = "mp4";
     const safeName = String(poem.text)
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
@@ -1481,7 +1486,7 @@ async function downloadReaderVideo(button) {
     const url = URL.createObjectURL(videoBlob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "alfaaz-" + safeName + "." + extension;
+    link.download = "alfaaz-" + safeName + "." + supportedType.extension;
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
@@ -1496,7 +1501,8 @@ async function downloadReaderVideo(button) {
     if (recorder && recorder.state !== "inactive") {
       try { recorder.stop(); } catch (_) {}
     }
-    if (combinedStream) combinedStream.getVideoTracks().forEach(track => track.stop());
+    if (combinedStream) combinedStream.getTracks().forEach(track => track.stop());
+    if (videoStream) videoStream.getTracks().forEach(track => track.stop());
     if (audioStream) audioStream.getTracks().forEach(track => track.stop());
     state.downloadInProgress = false;
     hideVideoDownloadOverlay();
