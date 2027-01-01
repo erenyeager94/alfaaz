@@ -6,7 +6,7 @@
 ========================= */
 
 const CONFIG = {
-  totalImages: 49,
+  totalImages: 53,
   totalSongs: 10,
   autoChangeSeconds: 27,
   poemsPerPage: 20,
@@ -97,7 +97,19 @@ function hideVideoDownloadOverlay() {
    FILE PATHS
 ========================= */
 
+// Four additional atmospheric photos hosted by Unsplash. The first 49
+// backgrounds remain local; these extend the shuffled image deck.
+const extraImageUrls = [
+  "https://images.unsplash.com/photo-1703196436663-2d997a67051c?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1569581342161-c359b28e683c?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1789539382502-b49e96773a43?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1786185459869-99019200b537?auto=format&fit=crop&w=1800&q=85"
+];
+
 function imagePath(number) {
+  if (number > 49 && number <= 49 + extraImageUrls.length) {
+    return extraImageUrls[number - 50];
+  }
   return CONFIG.imageFolder +
     encodeURIComponent(`img (${number}).jpg`);
 }
@@ -130,6 +142,7 @@ function preloadImage(number) {
   const promise = new Promise((resolve) => {
     const img = new Image();
     img.decoding = "async";
+    img.crossOrigin = "anonymous";
     img.fetchPriority = "high";
 
     img.onload = async () => {
