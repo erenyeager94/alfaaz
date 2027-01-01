@@ -11,7 +11,7 @@ const CONFIG = {
   autoChangeSeconds: 27,
   poemsPerPage: 20,
   imageFolder: "images/",
-  songFolder: "songs/",
+  songFolder: "song/",
   dataFolder: "data/"
 };
 
@@ -170,7 +170,10 @@ function splitPoems(text) {
   if (!content) return [];
 
   // Preserve endings such as ......!!! and !!!
-  const chunks = content.split(/(?<=\.{6}!!!|!!!)\s*(?:\n+|$)/g);
+  // Split on the collection's !!! delimiter without relying on a variable-length
+  // lookbehind (which can fail on older Chromium builds). Re-attach the marker
+  // through cleanPoem so every item keeps the same internal format.
+  const chunks = content.split(/!!![ \t]*(?:\r?\n+|$)/g);
 
   return chunks
     .map(cleanPoem)
@@ -1470,7 +1473,16 @@ async function downloadReaderVideo(button) {
     button.textContent = "Recording...";
     showToast("Video recording started. Please keep this tab open.");
 
+    // Periodically flush encoded chunks. This keeps long recordings from
+    // holding all encoded data until the final stop event.
+    const flushTimer = window.setInterval(() => {
+      if (recorder && recorder.state === "recording") {
+        try { recorder.requestData(); } catch (_) {}
+      }
+    }, 1000);
+
     await new Promise(resolve => window.setTimeout(resolve, durationMs));
+    window.clearInterval(flushTimer);
     if (recorder.state !== "inactive") recorder.stop();
     const videoBlob = await recordingPromise;
     if (!videoBlob || videoBlob.size < 10000) {
