@@ -10,6 +10,7 @@ const CONFIG = {
   totalSongs: 10,
   autoChangeSeconds: 27,
   poemsPerPage: 20,
+  
   songFolder: "songs/",
   dataFolder: "data/"
 };
@@ -96,11 +97,18 @@ function hideVideoDownloadOverlay() {
    FILE PATHS
 ========================= */
 
-// All 400 shayari backgrounds are loaded from stable, distinct image URLs.
-// No local images folder is required.
 function imagePath(number) {
   const safeNumber = Math.max(1, Math.min(CONFIG.totalImages, Number(number) || 1));
   return `https://picsum.photos/seed/alfaaz-background-${safeNumber}/1800/1200`;
+}
+
+function songPath(number) {
+  // Build a same-origin absolute URL so GitHub Pages subpaths and spaces
+  // in filenames are handled consistently.
+  return new URL(
+    CONFIG.songFolder + encodeURIComponent(`song (${number}).mp3`),
+    document.baseURI
+  ).href;
 }
 
 /* =========================
@@ -122,8 +130,8 @@ function preloadImage(number) {
   const promise = new Promise((resolve) => {
     const img = new Image();
     img.decoding = "async";
-    img.crossOrigin = "anonymous";
     img.fetchPriority = "high";
+    img.crossOrigin = "anonymous";
 
     img.onload = async () => {
       try { if (img.decode) await img.decode(); } catch (_) {}
@@ -335,7 +343,7 @@ function shuffleArray(items) {
   return result;
 }
 
-// A fresh shuffled deck of all 400 remote background images is created on every page load.
+// A fresh shuffled deck of all 49 images is created on every page load.
 // Each shayari gets its own random image, reused by its card and full-screen reader.
 const poemImageAssignments = new WeakMap();
 let shuffledImageNumbers = shuffleArray(
@@ -1528,11 +1536,6 @@ async function downloadReaderVideo(button) {
 /* =========================
    MUSIC PLAYER - MP3
 ========================= */
-
-// Build the exact GitHub Pages URL for the MP3 files in /songs.
-function songPath(number) {
-  return CONFIG.songFolder + encodeURIComponent(`song (${number}).mp3`);
-}
 
 // Only these selected MP3 tracks are allowed in the random playlist.
 const allowedSongNumbers = [3, 5, 6, 9, 12, 13, 14, 15, 26, 28];
