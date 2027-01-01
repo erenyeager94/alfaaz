@@ -1529,6 +1529,11 @@ async function downloadReaderVideo(button) {
    MUSIC PLAYER - MP3
 ========================= */
 
+// Build the exact GitHub Pages URL for the MP3 files in /songs.
+function songPath(number) {
+  return CONFIG.songFolder + encodeURIComponent(`song (${number}).mp3`);
+}
+
 // Only these selected MP3 tracks are allowed in the random playlist.
 const allowedSongNumbers = [3, 5, 6, 9, 12, 13, 14, 15, 26, 28];
 const songs = allowedSongNumbers.map(songPath);
