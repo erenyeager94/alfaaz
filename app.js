@@ -10,7 +10,6 @@ const CONFIG = {
   totalSongs: 10,
   autoChangeSeconds: 27,
   poemsPerPage: 20,
-  imageFolder: "images/",
   songFolder: "songs/",
   dataFolder: "data/"
 };
@@ -97,33 +96,11 @@ function hideVideoDownloadOverlay() {
    FILE PATHS
 ========================= */
 
-// First 49 backgrounds are stored in the repository. Remaining images
-// use stable seeded image URLs so the shuffled deck contains 400 visuals.
-const extraImageUrls = [
-  "https://images.unsplash.com/photo-1703196436663-2d997a67051c?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1569581342161-c359b28e683c?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1789539382502-b49e96773a43?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1786185459869-99019200b537?auto=format&fit=crop&w=1800&q=85"
-];
-
+// All 400 shayari backgrounds are loaded from stable, distinct image URLs.
+// No local images folder is required.
 function imagePath(number) {
-  if (number >= 50 && number <= 53) {
-    return extraImageUrls[number - 50];
-  }
-  if (number >= 54 && number <= CONFIG.totalImages) {
-    return `https://picsum.photos/seed/alfaaz-${number}/1800/1200`;
-  }
-  return CONFIG.imageFolder +
-    encodeURIComponent(`img (${number}).jpg`);
-}
-
-function songPath(number) {
-  // Build a same-origin absolute URL so GitHub Pages subpaths and spaces
-  // in filenames are handled consistently.
-  return new URL(
-    CONFIG.songFolder + encodeURIComponent(`song (${number}).mp3`),
-    document.baseURI
-  ).href;
+  const safeNumber = Math.max(1, Math.min(CONFIG.totalImages, Number(number) || 1));
+  return `https://picsum.photos/seed/alfaaz-background-${safeNumber}/1800/1200`;
 }
 
 /* =========================
@@ -358,7 +335,7 @@ function shuffleArray(items) {
   return result;
 }
 
-// A fresh shuffled deck of all 400 images is created on every page load.
+// A fresh shuffled deck of all 400 remote background images is created on every page load.
 // Each shayari gets its own random image, reused by its card and full-screen reader.
 const poemImageAssignments = new WeakMap();
 let shuffledImageNumbers = shuffleArray(
