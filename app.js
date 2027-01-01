@@ -6,12 +6,12 @@
 ========================= */
 
 const CONFIG = {
-  totalImages: 53,
+  totalImages: 400,
   totalSongs: 10,
   autoChangeSeconds: 27,
   poemsPerPage: 20,
   imageFolder: "images/",
-  songFolder: "song/",
+  songFolder: "songs/",
   dataFolder: "data/"
 };
 
@@ -97,8 +97,8 @@ function hideVideoDownloadOverlay() {
    FILE PATHS
 ========================= */
 
-// Four additional atmospheric photos hosted by Unsplash. The first 49
-// backgrounds remain local; these extend the shuffled image deck.
+// First 49 backgrounds are stored in the repository. Remaining images
+// use stable seeded image URLs so the shuffled deck contains 400 visuals.
 const extraImageUrls = [
   "https://images.unsplash.com/photo-1703196436663-2d997a67051c?auto=format&fit=crop&w=1800&q=85",
   "https://images.unsplash.com/photo-1569581342161-c359b28e683c?auto=format&fit=crop&w=1800&q=85",
@@ -107,8 +107,11 @@ const extraImageUrls = [
 ];
 
 function imagePath(number) {
-  if (number > 49 && number <= 49 + extraImageUrls.length) {
+  if (number >= 50 && number <= 53) {
     return extraImageUrls[number - 50];
+  }
+  if (number >= 54 && number <= CONFIG.totalImages) {
+    return `https://picsum.photos/seed/alfaaz-${number}/1800/1200`;
   }
   return CONFIG.imageFolder +
     encodeURIComponent(`img (${number}).jpg`);
@@ -355,7 +358,7 @@ function shuffleArray(items) {
   return result;
 }
 
-// A fresh shuffled deck of all 49 images is created on every page load.
+// A fresh shuffled deck of all 400 images is created on every page load.
 // Each shayari gets its own random image, reused by its card and full-screen reader.
 const poemImageAssignments = new WeakMap();
 let shuffledImageNumbers = shuffleArray(
